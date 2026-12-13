@@ -33,11 +33,12 @@ namespace CheatsSelfTest
 
         private ConfigEntry<bool> _auto, _quit;
         private ConfigEntry<int> _slot;
+        private ConfigEntry<bool> _space;
         private static int _pass, _fail, _skip, _shot;
         private static string _shotDir;
         private bool _started, _island;
 
-        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney" };
+        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel" };
 
         private BaseUnityPlugin _mod;
         private WorldConfigFile _wc;
@@ -49,6 +50,7 @@ namespace CheatsSelfTest
             _auto = Config.Bind("SelfTest", "Auto", false, "Run every check by itself from the main menu, then quit. Loads a save slot and changes its per-world settings: use a copy.");
             _quit = Config.Bind("SelfTest", "QuitWhenDone", true, "Quit the game after the automatic run.");
             _slot = Config.Bind("SelfTest", "SaveSlot", 5, new ConfigDescription("Save slot the automatic run loads (1-5).", new AcceptableValueRange<int>(1, 5)));
+            _space = Config.Bind("SelfTest", "Space", false, "Also travel to Space and back (needs a world with the astronaut training done). Travelling saves the world: run with FULL_RESTORE=1.");
             _shotDir = System.IO.Path.Combine(Paths.GameRootPath, "CheatsSelfTest-shots");
             Directory.CreateDirectory(_shotDir);
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -70,7 +72,7 @@ namespace CheatsSelfTest
 
         private IEnumerator Run()
         {
-            yield return Guard("cheats", AllChecks(), 900f);
+            yield return Guard("cheats", AllChecks(), _space.Value ? 1800f : 900f);
             Finish();
         }
 
@@ -241,6 +243,144 @@ namespace CheatsSelfTest
                     && DayNightCycle.Instance.GetDayNum() == day0 + _timeDays + (time0 >= 270f ? 1 : 0))),
                 $"money {(emp ? emp.GetLocalMoney() : -1)} (was {money0}), speed {(pcm ? pcm.GetSpeedMultiplier() : -1)}, jump {(pcm ? pcm.GetJumpMultiplier() : -1)}, noclip {(pcm ? pcm.IsNoClipEnabled() : false)}"
                 + (DayNightCycle.InstanceExists ? $", time {DayNightCycle.Instance.GetTimeOfDay():0.0} deg (was {time0:0.0}), day {DayNightCycle.Instance.GetDayNum()} (was {day0})" : ""));
+
+            if (_space.Value) yield return Guard("space", SpaceChecks(), 900f);
+        }
+
+        // ---- Space (only with Space = true; travelling saves the world) ----
+
+        private IEnumerator SpaceChecks()
+        {
+            var gi = UnitySingleton<GameInstance>.Instance;
+            var tr = UnityEngine.Object.FindObjectOfType<WobblySceneTransition>();
+            if (!tr) { Check("space: the island has its trip to Space", false); yield break; }
+            if (!tr.IsRequirementsMet()) { Skip("space: travel, teleport and spawning in Space", $"slot {_slot.Value} hasn't done the astronaut training"); yield break; }
+            Info($"space: slot {_slot.Value} has done the astronaut training");
+
+            _wc.Activation.Value = true;
+            yield return Settle();
+            foreach (var r in new[] { "Travel", "Spawning", "ClearSpawned", "Teleport", "TimeOfDay", "Weather" }) Rule(r, true);
+            yield return Settle();
+
+            yield return MenuRowsNow();
+            var rows = _rows;
+            Info("space: island menu rows: " + string.Join(" | ", rows));
+            Check("space: on the island the menu offers \"Go to space\", time and weather", rows.Any(t => t.StartsWith("Go to space")) && rows.Any(t => t.StartsWith("Time of day")) && rows.Any(t => t.StartsWith("Weather")), string.Join(" | ", rows));
+
+            // There.
+            yield return TravelAndWait("there", LoadScene.Space);
+            if (gi.GetActiveLoadScene() != LoadScene.Space) yield break;
+            float asked = Time.realtimeSinceStartup;
+            yield return Shot("space-arrived");
+
+            yield return MenuRowsNow();
+            rows = _rows;
+            Info("space: Space menu rows: " + string.Join(" | ", rows));
+            Check("space: in Space the menu offers \"Back to the island\" and no time or weather", rows.Any(t => t.StartsWith("Back to the island")) && !rows.Any(t => t.StartsWith("Time of day")) && !rows.Any(t => t.StartsWith("Weather")), string.Join(" | ", rows));
+
+            // Teleport a few metres along the station floor (refused everywhere in Space before 0.1.3).
+            var start = Feet();
+            var target = start + new Vector3(6f, 0f, 6f);
+            Cmd($"tp {target.x.ToString("0.0", CultureInfo.InvariantCulture)} {start.y.ToString("0.0", CultureInfo.InvariantCulture)} {target.z.ToString("0.0", CultureInfo.InvariantCulture)}");
+            var wt = new W();
+            yield return Until(() => Flat(Feet(), target) < 7.5f && Flat(Feet(), start) > 2f, 12f, wt);
+            Check("space: `tp` near the arrival spot lands there", wt.ok, $"from {V(start)} to {V(Feet())}, target {V(target)}");
+
+            // Every Space vehicle, one at a time (cleared in between, so the overlap vanish can't hide a failure).
+            var sm = UnityEngine.Object.FindObjectOfType<SandboxManager>();
+            var listField = typeof(SandboxManager).GetField("spawnedObjects", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+            Func<int> count = () => sm && listField != null ? (listField.GetValue(sm) as ICollection)?.Count ?? -1 : -1;
+            var keys = SpaceCatalogKeys();
+            Check("space: the mod's catalog lists Space vehicles", keys.Count > 0, $"{keys.Count}: {string.Join(", ", keys)}");
+            int ok = 0; var failed = new List<string>();
+            foreach (var key in keys)
+            {
+                Cmd("clearspawned");
+                yield return Until(() => count() == 0, 8f, new W());
+                Cmd("spawn " + key);
+                var ws = new W();
+                yield return Until(() => count() > 0, 15f, ws);
+                if (ws.ok) ok++; else failed.Add(key);
+                yield return Wait(1.5f);
+                if (key == keys[0]) yield return Shot("space-vehicle");
+            }
+            Check("space: every Space vehicle spawns in Space", failed.Count == 0, $"{ok}/{keys.Count} spawned; failed: {string.Join(", ", failed)}");
+            Cmd("clearspawned");
+            yield return Until(() => count() == 0, 8f, new W());
+
+            // Back (the mod's 30 s cooldown counts from the first request).
+            float wait = 31f - (Time.realtimeSinceStartup - asked);
+            if (wait > 0f) yield return Wait(wait);
+            yield return TravelAndWait("back", LoadScene.WobblyIsland);
+
+            RulesAllOff();
+            yield return Settle();
+            _wc.Activation.Value = false;
+            yield return Settle();
+        }
+
+        /// <summary>`travel`, then Yes on the game's own prompt, then wait for the scene and the player.</summary>
+        private IEnumerator TravelAndWait(string tag, LoadScene to)
+        {
+            var gi = UnitySingleton<GameInstance>.Instance;
+            Cmd("travel");
+            var wp = new W();
+            yield return Until(() => PromptButtons().Count > 0, 10f, wp);
+            var buttons = PromptButtons();
+            Check($"space: `travel` ({tag}) shows the game's own Yes/No prompt", buttons.Count >= 2, $"{buttons.Count} buttons");
+            if (buttons.Count == 0) yield break;
+            yield return Shot("travel-prompt-" + tag);
+            buttons[0].onClick.Invoke();   // Yes comes first
+            var wl = new W();
+            yield return Until(() => gi.GetActiveLoadScene() == to && Pc() != null && Ch() != null, 180f, wl);
+            Check($"space: travel {tag} arrives ({to})", wl.ok, $"scene {gi.GetActiveLoadScene()} after {wl.t:0} s");
+            if (wl.ok) yield return Wait(15f);   // chunks and the arrival cutscene
+        }
+
+        private static List<UnityEngine.UI.Button> PromptButtons()
+        {
+            var list = new List<UnityEngine.UI.Button>();
+            foreach (var p in UnityEngine.Object.FindObjectsOfType<UIPlayerBasedPromptBasicPrompt>())
+                foreach (var b in p.GetComponentsInChildren<UnityEngine.UI.Button>())
+                    if (b && b.isActiveAndEnabled && b.interactable) list.Add(b);
+            return list;
+        }
+
+        private List<string> _rows = new List<string>();
+
+        /// <summary>Opens player 1's mods menu, keeps its rows in _rows, closes it.</summary>
+        private IEnumerator MenuRowsNow()
+        {
+            _rows = new List<string>();
+            var player = Net.LocalPlayers.FirstOrDefault();
+            var pc = Pc();
+            if (player == null || pc == null) yield break;
+            ModMenu.Open(player);
+            yield return WaitFor(() => ModMenu.IsOpen(player), 8f);
+            yield return new WaitForSecondsRealtime(1f);
+            _rows = Rows(CanvasFor(pc));
+            ModMenu.Close(player);
+            yield return WaitFor(() => !ModMenu.IsOpen(player), 4f);
+        }
+
+        private static List<string> SpaceCatalogKeys()
+        {
+            var keys = new List<string>();
+            try
+            {
+                var cat = Type.GetType("CheatsMenu.SpawnCatalog, CheatsMenu");
+                var entries = cat?.GetMethod("Entries", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static)?.Invoke(null, null) as IList;
+                if (entries != null)
+                    foreach (var e in entries)
+                    {
+                        var t = e.GetType(); const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                        string g = t.GetField("Group", F)?.GetValue(e) as string ?? "";
+                        string k = t.GetField("Key", F)?.GetValue(e) as string;
+                        if (!string.IsNullOrEmpty(k) && g.IndexOf("Space", StringComparison.OrdinalIgnoreCase) >= 0) keys.Add(k);
+                    }
+            }
+            catch (Exception e) { Info("space: reading the catalog failed: " + e.Message); }
+            return keys;
         }
 
         // ---- 1. activation off ----

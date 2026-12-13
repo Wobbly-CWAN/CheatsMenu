@@ -25,6 +25,7 @@ tk_dll="$tk_repo/src/ModdingToolkit/bin/Release/net472/ModdingToolkit.dll"
 tk_xml="${tk_dll%.dll}.xml"
 mod_dll="$mod_dir/CheatsMenu/bin/Release/net472/CheatsMenu.dll"
 # ST_DLL=<dll>: deploy another plugin in place of the self-test (it must log "[selftest] RESULT" when done). EXTRA_ARGS: more exe arguments.
+# ST_SLOT=<1-5>: the world to load (default 5). ST_SPACE=1: also travel to Space and back. Both change the world: they need FULL_RESTORE=1.
 st_dll="${ST_DLL:-$here/bin/Release/net472/CheatsSelfTest.dll}"
 ts=$(date +%Y%m%d-%H%M%S)
 out="$WORK/cheatsmenu-selftest/runs/$ts"; mkdir -p "$out" "$WORK/backups"
@@ -38,6 +39,8 @@ launcher=""
 # The world the tests play (slot 5 of the copy's own saves). Its Mods folder holds per-world files the tests write,
 # including the toolkit's achievements mark, so it's saved before the run and put back after it.
 copy_id=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["id"])' "$copy/CWAN/instance.json" 2>/dev/null || true)
+[ -n "$copy_id" ] || { echo "$copy has no CWAN/instance.json: not a CWAN copy (its saves wouldn't be redirected). Use one of the cwan-copies made by the CWAN client." >&2; exit 1; }
+[ -f "$copy/winhttp.dll" ] || { echo "$copy has no BepInEx loader (winhttp.dll)." >&2; exit 1; }
 slot_mods=""
 [ -n "$copy_id" ] && slot_mods=$(ls -d "$ll/Wobbly Life/CWAN/$copy_id/Save"/*/GameSaves/SaveSlot_5 2>/dev/null | head -1)
 [ -n "$slot_mods" ] && slot_mods="$slot_mods/Mods"
@@ -45,6 +48,9 @@ cwan_backups=""; [ -n "$copy_id" ] && cwan_backups="$ll/Wobbly Life/CWAN/$copy_i
 mods_snap="$WORK/backups/SaveSlot_5-Mods.bak-$ts"
 full_restore=0; [ "$copy_name" != realcopy-1 ] && [ -n "$copy_id" ] && full_restore=1
 [ -n "${FULL_RESTORE:-}" ] && [ -n "$copy_id" ] && full_restore=1
+if { [ -n "${ST_SLOT:-}" ] || [ -n "${ST_SPACE:-}" ]; } && [ $full_restore != 1 ]; then
+  echo "ST_SLOT and ST_SPACE change the world (travel saves it): run with FULL_RESTORE=1." >&2; exit 1
+fi
 saves_dir="$ll/Wobbly Life/CWAN/$copy_id"
 saves_snap="$WORK/backups/saves-$copy_name.bak-$ts.tar.gz"
 cfg_snap="$WORK/backups/config-$copy_name.bak-$ts.tar.gz"
@@ -176,6 +182,9 @@ if [ -d "$plugins/ToolkitSelfTest" ]; then mv "$plugins/ToolkitSelfTest" "$park/
 # The test plugin defaults to Auto = false (hands-on); turn it on for this run only.
 if [ -f "$cfg" ]; then had_cfg=1; cp "$cfg" "$WORK/backups/cwan.cheatsselftest.cfg.bak-$ts"; sed -i 's/^Auto = false/Auto = true/' "$cfg"
 else mkdir -p "$(dirname "$cfg")"; printf '[SelfTest]\nAuto = true\n' > "$cfg"; fi
+set_key() { if grep -q "^$1 = " "$cfg"; then sed -i "s/^$1 = .*/$1 = $2/" "$cfg"; else sed -i "/^\[SelfTest\]/a $1 = $2" "$cfg"; fi; }
+[ -n "${ST_SLOT:-}" ] && set_key SaveSlot "$ST_SLOT" && echo "test world: slot $ST_SLOT"
+[ -n "${ST_SPACE:-}" ] && set_key Space true && echo "Space checks on"
 did_st=1
 mkdir -p "$plugins/CheatsSelfTest"
 cp "$st_dll" "$plugins/CheatsSelfTest/"
