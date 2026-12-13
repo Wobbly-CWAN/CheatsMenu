@@ -35,7 +35,8 @@ namespace CheatsMenu
         {
             var player = menu.Player;
             if (player == null) return;
-            if (Rules.On(Rule.TimeOfDay))
+            // Space looks the same at every time (its time only moves asteroid showers and the day count), so the item stays out there.
+            if (Rules.On(Rule.TimeOfDay) && !Where.InSpace())
                 menu.SubMenu("Time of day", page =>
                 {
                     page.Text("An earlier time starts the next day, like sleeping.");
@@ -45,7 +46,8 @@ namespace CheatsMenu
                         page.Button(PresetNames[i], () => RequestTime(player, hour));
                     }
                 });
-            if (Rules.On(Rule.Weather))
+            // Space has a single weather; a list of one is no choice.
+            if (Rules.On(Rule.Weather) && WeatherNames().Count >= 2)
                 menu.SubMenu("Weather", page =>
                 {
                     var names = WeatherNames();
@@ -70,9 +72,12 @@ namespace CheatsMenu
         {
             if (call.Player == null) { call.Error("No player."); return; }
             if (!Rules.On(Rule.TimeOfDay)) { call.Error(Rules.Loaded ? "Changing the time isn't allowed in this world." : "This world's cheat rules haven't arrived (does the host have Cheats Menu?)."); return; }
+            if (Where.InSpace()) { call.Error(SpaceTime); return; }
             if (!call.TryFloat(0, out float hour) || hour < 0f || hour > 24f) { call.Error("time <hour 0-24>, for example time 8."); return; }
             RequestTime(call.Player, hour);
         }
+
+        private const string SpaceTime = "Space looks the same at every time of day, so the time can't be changed here.";
 
         // 0 degrees = 6 am, 90 = noon, 180 = 6 pm, 270 = midnight.
         private static float HourToDegrees(float hour) => ((hour - 6f) % 24f + 24f) % 24f * 15f;
@@ -83,6 +88,7 @@ namespace CheatsMenu
             float hour = r.ReadSingle();
             if (!Net.IsAuthority || !Channel.Owns(from, player)) return;
             if (!Rules.On(Rule.TimeOfDay)) { Notice.Send(player, "Changing the time isn't allowed in this world."); return; }
+            if (Where.InSpace()) { Notice.Send(player, SpaceTime); return; }
             if (float.IsNaN(hour) || hour < 0f || hour > 24f) { Notice.Send(player, "Pick an hour from 0 to 24."); return; }
             try
             {

@@ -29,3 +29,5 @@ Game|VanishComponent|method|VanishAndDestroy|UnityEngine.GameObject
 Sandbox|SandboxManager|field|categoriesData|
 Sandbox|SandboxManager|field|spawnedObjects|
 Game|PlayerControllerInteractor|field|enteredAction|
+Sandbox|SandboxManager|field|validSpawnables|
+Sandbox|SandboxMenuPropScriptableObject|field|propPrefab|

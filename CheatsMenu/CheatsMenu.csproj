@@ -7,7 +7,7 @@
     <AssemblyName>CheatsMenu</AssemblyName>
     <RootNamespace>CheatsMenu</RootNamespace>
     <Product>CheatsMenu</Product>
-    <Version>0.1.2</Version>
+    <Version>0.1.3</Version>
     <!-- Used by BepInEx.PluginInfoProps to generate MyPluginInfo. -->
     <BepInExPluginGuid>cwan.cheatsmenu</BepInExPluginGuid>
     <BepInExPluginName>Cheats Menu</BepInExPluginName>

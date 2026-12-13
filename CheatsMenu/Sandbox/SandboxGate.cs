@@ -12,7 +12,7 @@ namespace CheatsMenu
     /// with Sandbox on). A prefix on each handler says which rule it needs; the postfix on <c>ValidateUser</c> turns a
     /// refusal into a yes only when that rule is on and the controller's owner is the sender. It never turns a yes into a
     /// no, so the arcade Sandbox is untouched. Speed and jump come as an unclamped delta, so the handler's finalizer clamps
-    /// the result to 0.5x-3x.
+    /// the result to 0.5x-3x. An opened spawn first makes sure the manager accepts Space vehicles (<see cref="SpaceVehicles"/>).
     /// </summary>
     internal static class SandboxGate
     {
@@ -97,6 +97,8 @@ namespace CheatsMenu
                 scope.Requester = playerController;
                 if (scope.Rule == Rule.SpeedBoost || scope.Rule == Rule.JumpBoost) TakeSnaps(scope.Rule == Rule.SpeedBoost);
                 else if (scope.Rule == Rule.ClearSpawned && spawnedRef != null && __instance) scope.SpawnedBefore = spawnedRef(__instance)?.Count ?? 0;
+                // Before the handler's own valid-spawnable check, which runs right after this returns.
+                else if (scope.Rule == Rule.Spawning) SpaceVehicles.Accept(__instance);
             }
             catch (Exception e) { Once("validate", "Sandbox: the request check failed: " + e); }
         }

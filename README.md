@@ -25,8 +25,9 @@ The page has two groups:
 | Allowed in the mods menu (on until you turn them off) | What players can do |
 |---|---|
 | Allow teleporting to the map marker | Land at the marker they placed on the map: on top of whatever is there, or on a flat open spot up to 6 m away when the marker is on a roof slope or under cover |
+| Allow travelling to space | "Go to space" on the island, "Back to the island" in Space: the game's own trip, so everyone votes Yes or No and the astronaut training must be done. This only hides the button; the NPC by the rocket is always there |
 | Allow adding money | Add 100, 1,000, 10,000 or 100,000 to their own balance. The money stays after cheats are off |
-| Allow spawning things | The arcade's menu of props and vehicles |
+| Allow spawning things | The arcade's menu of props and vehicles. In Space there's also a "Space vehicles" list: the 14 ships, three hovercraft, the Moon Buggy and the Asteroid Rover. The game has no names or icons for these, so the names are the mod's own (`spawn list` shows them) |
 | Allow clearing spawned things | Remove everything spawned from the menu, everyone's |
 | Allow noclip | Fly through walls |
 | Allow speed boost, Allow jump boost | 0.5x to 3x |
@@ -41,7 +42,7 @@ Teleporting takes the player out of a vehicle seat first. Seats the game locks (
 ## Console
 
 F6 opens the console.
-- Actions: `tp marker`, `tp x y z`, `money <amount>`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
+- Actions: `tp marker`, `tp x y z`, `travel`, `money <amount>`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
 - Rules, player 1 on the host: `config cwan.cheatsmenu` lists them, `config cwan.cheatsmenu Rules.InfiniteMoney on` changes one. Switching cheats on from the console is `config cwan.cheatsmenu Toolkit.Active on confirm`.
 
 ## Multiplayer

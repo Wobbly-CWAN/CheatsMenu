@@ -89,15 +89,24 @@ namespace CheatsMenu
         /// <summary>Why this vehicle mustn't be vanished, or null.</summary>
         private static string InUse(PlayerVehicle v)
         {
-            var interact = v.GetActionEnterExitInteract();
-            var seats = interact ? interact.GetSeats() : null;
-            // Traffic drivers and taxi passengers are NPCs and don't take seats; anyone in a seat is a player.
-            if (seats != null)
-                foreach (var seat in seats)
-                    if (seat && seat.IsVehicleSeatOccupied()) return "someone is in it";
+            // Every seat group: GetActionEnterExitInteract() is only the first one found, and some vehicles have more
+            // (the Wizard Camper ship: driver, toilet, back seats; the small cargo ship: three single seats).
+            if (Occupied(v.GetActionEnterExitInteract())) return "someone is in it";
+            foreach (var interact in v.GetComponentsInChildren<ActionEnterExitInteract>(true))
+                if (Occupied(interact)) return "someone is in it";
             if (v.IsPersonalVehicle() || IsSomeonesPersonal(v)) return "a personal vehicle";
             if (IsDeliveryJobVehicle(v)) return "a job vehicle";
             return null;
+        }
+
+        // Traffic drivers and taxi passengers are NPCs and don't take seats; anyone in a seat is a player.
+        private static bool Occupied(ActionEnterExitInteract interact)
+        {
+            var seats = interact ? interact.GetSeats() : null;
+            if (seats == null) return false;
+            foreach (var seat in seats)
+                if (seat && seat.IsVehicleSeatOccupied()) return true;
+            return false;
         }
 
         private static bool IsSomeonesPersonal(PlayerVehicle v)

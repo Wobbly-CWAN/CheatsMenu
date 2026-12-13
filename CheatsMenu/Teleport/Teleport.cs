@@ -230,7 +230,7 @@ namespace CheatsMenu
         // Games before 1.0 have neither member: no cutscene check (respawn rules still apply) and no loading-delay skip.
         private static bool noCutsceneCheck, noLoadingDelay;
 
-        private static bool InCutscene(PlayerCharacter ch)
+        internal static bool InCutscene(PlayerCharacter ch)
         {
             if (noCutsceneCheck) return false;
             try { return InCutsceneDirect(ch); }
@@ -289,7 +289,7 @@ namespace CheatsMenu
             var usable = new List<Surf>();
             foreach (var s in Measure(x, z).OrderByDescending(s => s.P.y))
             {
-                if (s.P.y >= w.Ceil - 2f || s.N.y < 0.3f) continue;
+                if (s.P.y >= w.Ceil - 2f || s.P.y <= w.Floor + 2f || s.N.y < 0.3f) continue;
                 if (!CapsuleFree(s.P.x, s.P.y, s.P.z) || CoveredAbove(s.P.x, s.P.y, s.P.z)) continue;
                 usable.Add(s);
             }
@@ -305,7 +305,7 @@ namespace CheatsMenu
         // ---- world checks (ported from the probe) ----
 
         private struct Surf { public Vector3 P; public Vector3 N; }
-        private struct Walls { public float MinX, MaxX, MinZ, MaxZ, Ceil; }
+        private struct Walls { public float MinX, MaxX, MinZ, MaxZ, Ceil, Floor; }
 
         private static int Mask => playerMask != 0 ? playerMask : LayerMask.GetMask(FallbackLayers);
 
@@ -323,18 +323,38 @@ namespace CheatsMenu
             playerMask = mask;
         }
 
+        /// <summary>
+        /// The play area from the scene's WorldBounds boxes. The island has one set. Space has a main area and a lower one stacked
+        /// below it (its "top" boxes sit at y 750 and around -1000), so only the band around y 0 counts: the lowest ceiling above 0,
+        /// the highest floor below 0, and the walls nearest that height.
+        /// </summary>
         private static Walls ReadWalls()
         {
-            var w = new Walls { MinX = -1495f, MaxX = 1495f, MinZ = -1495f, MaxZ = 1495f, Ceil = 495f };
+            var w = new Walls { MinX = -1495f, MaxX = 1495f, MinZ = -1495f, MaxZ = 1495f, Ceil = 495f, Floor = float.NegativeInfinity };
             var root = GameObject.Find("WorldBounds");
             if (root == null) return w;
+            float ceil = float.PositiveInfinity, floor = float.NegativeInfinity;
+            float dMinX = float.MaxValue, dMaxX = float.MaxValue, dMinZ = float.MaxValue, dMaxZ = float.MaxValue;
             foreach (var c in root.GetComponentsInChildren<Collider>())
             {
                 var b = c.bounds; var n = c.name.ToLowerInvariant();
-                if (n == "left" || n == "right") { if (b.center.x < 0) w.MinX = b.max.x; else w.MaxX = b.min.x; }
-                else if (n == "forward" || n == "back") { if (b.center.z < 0) w.MinZ = b.max.z; else w.MaxZ = b.min.z; }
-                else if (n == "top") w.Ceil = b.min.y;
+                // How far the box is from y 0 vertically: 0 when it spans it.
+                float d = b.min.y > 0f ? b.min.y : b.max.y < 0f ? -b.max.y : 0f;
+                if (n == "left" || n == "right")
+                {
+                    if (b.center.x < 0) { if (d < dMinX) { dMinX = d; w.MinX = b.max.x; } }
+                    else if (d < dMaxX) { dMaxX = d; w.MaxX = b.min.x; }
+                }
+                else if (n == "forward" || n == "back")
+                {
+                    if (b.center.z < 0) { if (d < dMinZ) { dMinZ = d; w.MinZ = b.max.z; } }
+                    else if (d < dMaxZ) { dMaxZ = d; w.MaxZ = b.min.z; }
+                }
+                else if (n == "top") { if (b.min.y > 0f && b.min.y < ceil) ceil = b.min.y; }
+                else if (n == "bottom") { if (b.max.y < 0f && b.max.y > floor) floor = b.max.y; }
             }
+            if (!float.IsInfinity(ceil)) w.Ceil = ceil;
+            w.Floor = floor;
             return w;
         }
 

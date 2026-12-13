@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.3
+
+Cheats Menu in Space (game 1.0 and later).
+- New: "Go to space" in the mods menu on the island, "Back to the island" in Space. It starts the game's own trip, so every player gets the game's Yes/No vote and the cutscene. The astronaut training still has to be done. If you're on a job, the game first asks whether to quit it. A new rule, "Allow travelling to space", hides the button. The console command is `travel`.
+- New: a "Space vehicles" list in the spawn menu while in Space, with the 14 ships, three hovercraft, the Moon Buggy and the Asteroid Rover (text rows; the game has no icons for them). It shows only when the host has Cheats Menu 0.1.3 or later.
+- Fixed: teleporting in Space was refused everywhere.
+- Fixed: spawning a vehicle next to one with someone in a back seat (the Wizard Camper ship, the small cargo ship) could make it vanish with them inside.
+- Time of day is hidden in Space (it looks the same at every time there), and Weather is hidden wherever the game has only one weather.
+
 ## 0.1.2
 
 - New: "Add money" in the mods menu adds 100, 1,000, 10,000 or 100,000 to your own balance, when the host allows it (a new rule, "Allow adding money"). Unlike infinite money, the money stays after cheats are off. The console command is `money <amount>`.

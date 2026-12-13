@@ -10,6 +10,7 @@ namespace CheatsMenu
     /// The game's spawn catalog: the same data the host bakes its list of valid spawnables from. From 1.0 it's
     /// <c>SandboxManager.categoriesData</c> (private), two spawner groups (props and vehicles) with icon categories.
     /// Before 1.0 the manager holds a flat category list (<c>GetCategories()</c>), grouped here by name.
+    /// The console's list (<see cref="Entries"/>) also has the Space vehicles where they're offered (<see cref="SpaceVehicles"/>).
     /// </summary>
     internal static class SpawnCatalog
     {
@@ -22,6 +23,7 @@ namespace CheatsMenu
         private static Func<SandboxManager, SandBoxMenuPropSpawnerCategory[]> source;
         private static SandboxManager manager;
         private static SandboxManager builtFor;
+        private static int builtSpace;   // how many Space vehicles the cached entries have
         private static readonly List<Entry> entries = new List<Entry>();
 
         internal static void Init()
@@ -113,14 +115,19 @@ namespace CheatsMenu
             return "Group " + (index + 1);
         }
 
-        /// <summary>Every valid prop in the catalog, named for the console.</summary>
+        /// <summary>Every valid prop in the catalog, named for the console, and the Space vehicles where they're offered.</summary>
         internal static List<Entry> Entries()
         {
             var sm = Manager;
             if (!sm) { entries.Clear(); builtFor = null; return entries; }
-            if (ReferenceEquals(builtFor, sm) && entries.Count > 0) return entries;
+            // The Space vehicles come and go without a new manager (the host's word arrives, a scene changes).
+            var space = SpaceVehicles.Offered();
+            if (ReferenceEquals(builtFor, sm) && builtSpace == space.Count && entries.Count > 0) return entries;
             entries.Clear();
             builtFor = sm;
+            builtSpace = space.Count;
+            foreach (var v in space)
+                entries.Add(new Entry { Name = v.Key, Key = Normalize(v.Key), Group = SpaceVehicles.Group, Prop = v.Value });
             var seen = new HashSet<SandboxMenuPropScriptableObject>();
             foreach (var g in Groups())
                 foreach (var cat in g.Value.sandboxMenuCategories)

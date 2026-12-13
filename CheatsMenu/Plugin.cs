@@ -47,6 +47,7 @@ namespace CheatsMenu
             StartFeature("Sandbox", SandboxCheats.Init, Rule.Spawning, Rule.Noclip, Rule.SpeedBoost, Rule.JumpBoost, Rule.ClearSpawned);
             StartFeature("TimeWeather", TimeWeather.Init, Rule.TimeOfDay, Rule.Weather);
             StartFeature("Teleport", Teleport.Init, Rule.Teleport);
+            StartFeature("Travel", Travel.Init, Rule.Travel);
 
             ModMenu.Add(this, "Cheats", BuildMenu);
             DebugScreen.AddSection(this, "Cheats Menu", DebugLines);
@@ -101,6 +102,7 @@ namespace CheatsMenu
             Notice.AddRows(menu);
             menu.Text(ForEveryoneLine());
             Teleport.AddMenuItems(menu);
+            Travel.AddMenuItems(menu);
             AddMoney.AddMenuItems(menu);
             SandboxCheats.AddMenuItems(menu);
             TimeWeather.AddMenuItems(menu);

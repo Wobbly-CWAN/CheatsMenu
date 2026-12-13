@@ -25,6 +25,10 @@ namespace CheatsMenu
             AddCommands();
             Plugin.Instance.gameObject.AddComponent<SandboxTicker>();
 
+            // Space vehicles are extra too: without them the spawn menu is the game's catalog, as before.
+            try { SpaceVehicles.Init(); }
+            catch (Exception e) { Plugin.L.LogWarning("Sandbox: Space vehicles can't be offered on this game version. " + e.Message); }
+
             // Vehicle protection is extra, and last: it has its own Harmony instance, which StartFeature wouldn't
             // remove if something after it threw. Without it, spawning works with the vanilla overlap vanish.
             var protect = new Harmony(harmony.Id + ".protect");
@@ -53,12 +57,13 @@ namespace CheatsMenu
                 menu.Button("Clear spawned things", () => Report(Clear(p)));
         }
 
-        // Arcade lists each spawner group (props, vehicles) as its own row that opens the group's icon grid.
+        // Arcade lists each spawner group (props, vehicles) as its own row that opens the group's icon grid. The Space
+        // vehicles, which the game's catalog lacks, follow as a text submenu where they're offered.
         private static void AddSpawnRows(MenuPage menu)
         {
             var groups = SpawnCatalog.Groups();
             if (groups.Count == 0) { menu.Text("Spawn things: the game's catalog isn't loaded here."); return; }
-            if (groups.Count == 1)
+            if (groups.Count == 1 && SpaceVehicles.Offered().Count == 0)
             {
                 var only = groups[0];
                 menu.GamePage("Spawn things", _ => new SandboxPropCategoryMenu("Spawn things", only.Value));
@@ -71,7 +76,20 @@ namespace CheatsMenu
                     var group = g;
                     page.GamePage(group.Key, _ => new SandboxPropCategoryMenu(group.Key, group.Value));
                 }
+                if (SpaceVehicles.Offered().Count > 0) page.SubMenu(SpaceVehicles.Group, AddSpaceRows);
             });
+        }
+
+        private static void AddSpaceRows(MenuPage page)
+        {
+            var p = page.Player;
+            var offered = SpaceVehicles.Offered();
+            if (offered.Count == 0) { page.Text("Space vehicles aren't offered here."); return; }
+            foreach (var v in offered)
+            {
+                var prop = v.Value;
+                page.Button(v.Key, () => Report(Spawn(p, prop)));
+            }
         }
 
         private static void Report(string error)
