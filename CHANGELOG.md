@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- Works on game 0.9.6.5, 1.0 and 1.1 as well as 1.2. An automated in-game test passed every check on each, both executables where there are two.
+- On 0.9, the spawn menu is built from that game's own spawn list, and teleport skips two checks the game doesn't have yet (cutscenes, the loading delay). There's no Space there.
+- Needs ModdingToolkit 0.3.1, which brings the Mods window to 0.9.
+
 ## 0.1.0
 
 First version, for free-roam worlds on game 1.2.

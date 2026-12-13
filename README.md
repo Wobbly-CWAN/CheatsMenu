@@ -2,7 +2,7 @@
 
 Cheats for Wobbly Life's free-roam worlds. The host turns them on per world and decides which ones players may use; everyone uses those from the in-game mods menu.
 
-Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.3.0 or later.
+Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.3.1 or later. Works on game 0.9.6.5 to 1.2.
 
 ## Turning cheats on
 

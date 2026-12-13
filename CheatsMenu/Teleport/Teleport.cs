@@ -209,7 +209,7 @@ namespace CheatsMenu
             var move = ch.GetPlayerCharacterMovement();
             bool noclip = move != null && move.IsNoClipEnabled();
             if (noclip) move.SetNoClipEnabled(false);
-            UnitySingleton<GameInstance>.Instance.ForceNoLoadingDelay();
+            NoLoadingDelay();
             ch.SetPlayerPositionAndRotation(new Vector3(pick.P.x, chosen + 0.15f, pick.P.z), ch.GetPlayerTransform().rotation, true);
             if (noclip) move.SetNoClipEnabled(true);
             yield return "";
@@ -223,9 +223,32 @@ namespace CheatsMenu
             if (ch == null || ch.IsDead()) return "You can't teleport while you are dead.";
             var rag = ch.GetRagdollController();
             if (rag != null && rag.IsKnockedout()) return "You can't teleport while you are knocked out.";
-            if (ch.IsInCutscene() || !pc.IsAllowedToRespawn()) return "You can't teleport right now.";
+            if (InCutscene(ch) || !pc.IsAllowedToRespawn()) return "You can't teleport right now.";
             return null;
         }
+
+        // Games before 1.0 have neither member: no cutscene check (respawn rules still apply) and no loading-delay skip.
+        private static bool noCutsceneCheck, noLoadingDelay;
+
+        private static bool InCutscene(PlayerCharacter ch)
+        {
+            if (noCutsceneCheck) return false;
+            try { return InCutsceneDirect(ch); }
+            catch (MissingMethodException) { noCutsceneCheck = true; Plugin.L.LogInfo("Teleport: this game has no cutscene check (before 1.0); the respawn rule alone decides."); return false; }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool InCutsceneDirect(PlayerCharacter ch) => ch.IsInCutscene();
+
+        private static void NoLoadingDelay()
+        {
+            if (noLoadingDelay) return;
+            try { NoLoadingDelayDirect(); }
+            catch (MissingMethodException) { noLoadingDelay = true; Plugin.L.LogInfo("Teleport: this game can't skip the loading delay (before 1.0)."); }
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void NoLoadingDelayDirect() => UnitySingleton<GameInstance>.Instance.ForceNoLoadingDelay();
 
         // Ring offsets around the target, nearest first: a flat, open surface close by beats a roof slope at the exact spot.
         private static readonly Vector2[] Ring = BuildRing();

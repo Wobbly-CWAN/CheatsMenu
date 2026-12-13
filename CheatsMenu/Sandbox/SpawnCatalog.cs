@@ -7,8 +7,9 @@ using HarmonyLib;
 namespace CheatsMenu
 {
     /// <summary>
-    /// The game's spawn catalog, from <c>SandboxManager.categoriesData</c> (private): the same data the host bakes its
-    /// list of valid spawnables from. Two spawner groups today (props and vehicles), each with icon categories.
+    /// The game's spawn catalog: the same data the host bakes its list of valid spawnables from. From 1.0 it's
+    /// <c>SandboxManager.categoriesData</c> (private), two spawner groups (props and vehicles) with icon categories.
+    /// Before 1.0 the manager holds a flat category list (<c>GetCategories()</c>), grouped here by name.
     /// </summary>
     internal static class SpawnCatalog
     {
@@ -18,14 +19,64 @@ namespace CheatsMenu
             internal SandboxMenuPropScriptableObject Prop;
         }
 
-        private static AccessTools.FieldRef<SandboxManager, SandboxMenuPropSpawnerCategoriesData> categoriesRef;
+        private static Func<SandboxManager, SandBoxMenuPropSpawnerCategory[]> source;
         private static SandboxManager manager;
         private static SandboxManager builtFor;
         private static readonly List<Entry> entries = new List<Entry>();
 
         internal static void Init()
         {
-            categoriesRef = AccessTools.FieldRefAccess<SandboxManager, SandboxMenuPropSpawnerCategoriesData>("categoriesData");
+            Exception modern = null;
+            try { source = ModernSource(); }
+            catch (Exception e) { modern = e; }
+            if (source != null) return;
+            var flat = AccessTools.Method(typeof(SandboxManager), "GetCategories", Type.EmptyTypes);
+            if (flat == null || flat.ReturnType != typeof(SandboxMenuCategoryScriptableObject[]))
+                throw new MissingFieldException("SandboxManager.categoriesData (and no GetCategories()): " + modern?.Message);
+            SandboxManager flatFor = null;
+            SandBoxMenuPropSpawnerCategory[] flatGroups = null;
+            source = sm =>
+            {
+                if (!ReferenceEquals(flatFor, sm)) { flatFor = sm; flatGroups = GroupFlat((SandboxMenuCategoryScriptableObject[])flat.Invoke(sm, null)); }
+                return flatGroups;
+            };
+            Plugin.L.LogInfo("Spawn catalog: this game lists spawnables without groups (before 1.0); grouped by category name.");
+        }
+
+        // Its own class and method: on a game without SandboxMenuPropSpawnerCategoriesData only these fail to load.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static Func<SandboxManager, SandBoxMenuPropSpawnerCategory[]> ModernSource() => ModernCatalog.Source();
+
+        private static class ModernCatalog
+        {
+            private static AccessTools.FieldRef<SandboxManager, SandboxMenuPropSpawnerCategoriesData> categoriesRef;
+
+            internal static Func<SandboxManager, SandBoxMenuPropSpawnerCategory[]> Source()
+            {
+                categoriesRef = AccessTools.FieldRefAccess<SandboxManager, SandboxMenuPropSpawnerCategoriesData>("categoriesData");
+                return sm =>
+                {
+                    var data = categoriesRef(sm);
+                    return data ? data.GetPropSpawners() : null;
+                };
+            }
+        }
+
+        /// <summary>A flat category list as spawner groups, one per name prefix ("PropSpawner_..." and "VehicleSpawner_..."), in first-seen order.</summary>
+        private static SandBoxMenuPropSpawnerCategory[] GroupFlat(SandboxMenuCategoryScriptableObject[] cats)
+        {
+            if (cats == null) return null;
+            var order = new List<string>();
+            var byKey = new Dictionary<string, List<SandboxMenuCategoryScriptableObject>>();
+            foreach (var c in cats)
+            {
+                if (!c) continue;
+                int at = c.name.IndexOf("Spawner_", StringComparison.OrdinalIgnoreCase);
+                string key = at > 0 ? c.name.Substring(0, at).ToLowerInvariant() : "";
+                if (!byKey.TryGetValue(key, out var list)) { byKey[key] = list = new List<SandboxMenuCategoryScriptableObject>(); order.Add(key); }
+                list.Add(c);
+            }
+            return order.Select(k => new SandBoxMenuPropSpawnerCategory { sandboxMenuCategories = byKey[k].ToArray() }).ToArray();
         }
 
         /// <summary>This scene's SandboxManager (every gamemode spawns one), or null.</summary>
@@ -43,8 +94,7 @@ namespace CheatsMenu
         {
             var list = new List<KeyValuePair<string, SandBoxMenuPropSpawnerCategory>>();
             var sm = Manager;
-            var data = sm && categoriesRef != null ? categoriesRef(sm) : null;
-            var spawners = data ? data.GetPropSpawners() : null;
+            var spawners = sm && source != null ? source(sm) : null;
             if (spawners == null) return list;
             foreach (var g in spawners)
                 if (g != null && g.sandboxMenuCategories != null && g.sandboxMenuCategories.Any(c => c))
