@@ -1,0 +1,18 @@
+# Game references Cheats Menu may lack on some builds: each sits behind a version guard (a feature that switches off,
+# a NoInlining method in a try, or a fallback path), so its absence turns one thing off instead of breaking the mod.
+# RefCheck --allow prints these as ALLOWED; anything else missing fails the check.
+
+# Spawn catalog: 1.0 and later group categories (categoriesData); 0.9.6.5 has a flat GetCategories() list. Either one is enough.
+SandboxManager::GetCategories()
+SandboxManager::categoriesData
+Sandbox|SandboxManager|field|categoriesData
+SandboxMenuPropSpawnerCategoriesData
+
+# No Space before 1.0: Space money, Space vehicles and travel switch off.
+assembly Space
+SpacePlayerControllerEmployment
+WobblySceneTransition
+
+# Teleport: newer-build helpers, called from NoInlining methods in a try; 0.9.6.5 teleports without them.
+PlayerCharacter::IsInCutscene()
+GameInstance::ForceNoLoadingDelay()

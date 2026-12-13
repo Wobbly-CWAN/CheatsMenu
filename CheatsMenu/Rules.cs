@@ -28,7 +28,6 @@ namespace CheatsMenu
         private static readonly Dictionary<Rule, WorldSetting<bool>> settings = new Dictionary<Rule, WorldSetting<bool>>();
         private static readonly Dictionary<Rule, string> unavailable = new Dictionary<Rule, string>();
         private static readonly bool[] effective = new bool[All.Length];
-        private static bool freeRoam;
         private static bool markTried;
 
         internal static WorldConfigFile File { get; private set; }
@@ -106,7 +105,8 @@ namespace CheatsMenu
         /// <summary>Cheats are switched on in this world.</summary>
         internal static bool Activated => File != null && File.IsActivated;
 
-        internal static bool InFreeRoam => freeRoam;
+        /// <summary>Free roam: the island, Space, interiors and missions, not the menu or arcade (the toolkit's ModWorld.IsFreeRoam).</summary>
+        internal static bool InFreeRoam => ModWorld.IsFreeRoam;
 
         /// <summary>A feature that failed to start (a game update renamed something) marks its rules unavailable.</summary>
         internal static void MarkUnavailable(Rule r, string why) => unavailable[r] = why;
@@ -133,9 +133,9 @@ namespace CheatsMenu
         /// <summary>Called every frame by the plugin: recomputes <see cref="On"/> and fires <see cref="Changed"/>.</summary>
         internal static void Tick()
         {
-            try { freeRoam = FreeRoam.Now(); } catch { freeRoam = false; }
             MarkAchievements();
-            bool world = freeRoam && Loaded && Activated;
+            // ActiveHere: this world's values are loaded and activated, and it's free roam (false during a loading screen).
+            bool world = File != null && File.ActiveHere;
             foreach (var r in All)
             {
                 var s = Setting(r);

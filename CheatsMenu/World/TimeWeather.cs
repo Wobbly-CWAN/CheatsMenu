@@ -1,3 +1,4 @@
+using BepInEx.Logging;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -15,7 +16,6 @@ namespace CheatsMenu
     internal static class TimeWeather
     {
         private const byte MsgTime = 20, MsgWeather = 21;
-        private static bool failedLogged;
 
         private static readonly string[] PresetNames = { "Morning (8 am)", "Noon", "Evening (6 pm)", "Night (10 pm)" };
         private static readonly float[] PresetHours = { 8f, 12f, 18f, 22f };
@@ -166,11 +166,6 @@ namespace CheatsMenu
             catch (Exception e) { LogOnce(e); Notice.Send(player, "That didn't work."); }
         }
 
-        private static void LogOnce(Exception e)
-        {
-            if (failedLogged) return;
-            failedLogged = true;
-            Plugin.L.LogError("Time/weather failed: " + e);
-        }
+        private static void LogOnce(Exception e) => Plugin.L.LogOnce("time/weather failed", "Time/weather failed: " + e, LogLevel.Error);
     }
 }

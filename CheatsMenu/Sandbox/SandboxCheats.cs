@@ -15,12 +15,12 @@ namespace CheatsMenu
     /// </summary>
     internal static class SandboxCheats
     {
-        internal static void Init(Harmony harmony)
+        internal static void Init(PatchGroup group)
         {
-            // Patches first: if any target is missing this throws, and StartFeature removes them and marks the rules
+            // Patches first: if any target is missing this throws, and the group removes them and the rules are marked
             // unavailable before anything below is registered.
             SpawnCatalog.Init();
-            SandboxGate.Patch(harmony);
+            SandboxGate.Patch(group.Harmony);
             SandboxState.Init();
             AddCommands();
             Plugin.Instance.gameObject.AddComponent<SandboxTicker>();
@@ -29,15 +29,11 @@ namespace CheatsMenu
             try { SpaceVehicles.Init(); }
             catch (Exception e) { Plugin.L.LogWarning("Sandbox: Space vehicles can't be offered on this game version. " + e.Message); }
 
-            // Vehicle protection is extra, and last: it has its own Harmony instance, which StartFeature wouldn't
-            // remove if something after it threw. Without it, spawning works with the vanilla overlap vanish.
-            var protect = new Harmony(harmony.Id + ".protect");
-            try { SpawnProtection.Patch(protect); }
-            catch (Exception e)
-            {
-                try { protect.UnpatchSelf(); } catch { }
-                Plugin.L.LogWarning("Sandbox: vehicle protection isn't available on this game version, so a spawned vehicle vanishes any vehicle it overlaps, as in vanilla. " + e.Message);
-            }
+            // Vehicle protection is extra: an optional child, off alone if it fails (and removed with the Sandbox group if that
+            // fails). Without it, spawning works with the vanilla overlap vanish.
+            var protect = group.Optional("Vehicle protection", c => SpawnProtection.Patch(c.Harmony));
+            if (!protect.Active)
+                Plugin.L.LogWarning("Sandbox: vehicle protection isn't available on this game version, so a spawned vehicle vanishes any vehicle it overlaps, as in vanilla.");
         }
 
         // ---- menu ----

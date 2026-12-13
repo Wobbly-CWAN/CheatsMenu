@@ -17,7 +17,6 @@ namespace CheatsMenu
     {
         private static ModChannel ch;
         private static readonly Dictionary<byte, Action<ModPeer, BinaryReader>> handlers = new Dictionary<byte, Action<ModPeer, BinaryReader>>();
-        private static readonly HashSet<string> logged = new HashSet<string>();
 
         internal static void Init(BaseUnityPlugin mod)
         {
@@ -95,6 +94,6 @@ namespace CheatsMenu
             catch (Exception e) { Once("fail " + data[0], $"Message type {data[0]} from {(from == null ? "this machine" : from.ToString())} failed: {e}"); }
         }
 
-        private static void Once(string key, string message) { if (logged.Add(key)) Plugin.L.LogWarning(message); }
+        private static void Once(string key, string message) => Plugin.L.LogOnce("channel " + key, message);
     }
 }

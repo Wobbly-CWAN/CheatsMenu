@@ -1,3 +1,5 @@
+using ModdingToolkit;
+using BepInEx.Logging;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -24,7 +26,6 @@ namespace CheatsMenu
         private static AccessTools.FieldRef<UIPlayerBasedElement, PlayerController> PlayerRef;
         private static MethodInfo MoneyChanged;
         private static readonly Dictionary<TMP_FontAsset, bool> HasInfinity = new Dictionary<TMP_FontAsset, bool>();
-        private static bool logged;
 
         internal static void Init(Harmony harmony)
         {
@@ -114,11 +115,6 @@ namespace CheatsMenu
         [MethodImpl(MethodImplOptions.NoInlining)]
         private static bool FontHas(TMP_FontAsset font, char c) => font.HasCharacter(c, true, true);
 
-        private static void LogOnce(Exception e)
-        {
-            if (logged) return;
-            logged = true;
-            Plugin.L.LogError("Money counter: " + e);
-        }
+        private static void LogOnce(Exception e) => Plugin.L.LogOnce("money counter failed", "Money counter: " + e, LogLevel.Error);
     }
 }

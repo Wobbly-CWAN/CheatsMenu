@@ -1,3 +1,4 @@
+using ModdingToolkit;
 using System;
 using System.Collections.Generic;
 using HarmonyLib;
@@ -35,7 +36,6 @@ namespace CheatsMenu
         private static readonly List<Snap> snaps = new List<Snap>();
 
         private static AccessTools.FieldRef<SandboxManager, LinkedList<HawkNetworkBehaviour>> spawnedRef;
-        private static readonly HashSet<string> logged = new HashSet<string>();
 
         /// <summary>True while <c>ServerSpawnProp</c> runs for a request this gate let through.</summary>
         internal static bool SpawnOpened => scope.Active && scope.Opened && scope.Rule == Rule.Spawning;
@@ -170,7 +170,7 @@ namespace CheatsMenu
 
         internal static void Once(string key, string message)
         {
-            if (logged.Add(key)) Plugin.L.LogWarning(message);
+            Plugin.L.LogOnce("sandbox " + key, message);
         }
     }
 }

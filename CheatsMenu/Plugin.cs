@@ -11,7 +11,7 @@ namespace CheatsMenu
     // Cheat rules for free-roam worlds. Player 1 on the host turns them on per world (pause > Mods > This world);
     // everyone uses the allowed ones from the in-game mods menu. The host enforces every rule.
     [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-    [BepInDependency("cwan.moddingtoolkit", "0.3.0")]
+    [BepInDependency("cwan.moddingtoolkit", "0.4.0")]
     [ModNetwork(NetworkSide.Host)]
     [TestedGameVersions("0.9.6.5", "1.0.0.3", "1.1.0.0", "1.2.0.0")]
     public class Plugin : ToolkitMod
@@ -19,7 +19,7 @@ namespace CheatsMenu
         internal static Plugin Instance;
         internal static ManualLogSource L;
 
-        // Each feature patches on its own (StartFeature), so a game update that breaks one leaves the others working.
+        // Each feature is its own patch group (StartFeature), so a game update that breaks one leaves the others working.
         protected override bool AutoPatch => false;
 
         private void Awake()
@@ -39,15 +39,16 @@ namespace CheatsMenu
             Channel.Init(this);
             Notice.Init();
 
-            StartFeature("Money", Money.Init, Rule.InfiniteMoney);
-            StartFeature("AddMoney", AddMoney.Init, Rule.AddMoney);
-            StartFeature("Timers", Timers.Init, Rule.NoTimeLimits);
-            StartFeature("Knockout", Knockout.Init, Rule.NoKnockout);
-            StartFeature("Water", Water.Init, Rule.NoWaterDeath);
+            // The names are what players see when a group is off ("Teleport isn't available on this game version").
+            StartFeature("Infinite money", g => Money.Init(g.Harmony), Rule.InfiniteMoney);
+            StartFeature("Add money", g => AddMoney.Init(g.Harmony), Rule.AddMoney);
+            StartFeature("No time limits", g => Timers.Init(g.Harmony), Rule.NoTimeLimits);
+            StartFeature("No knockout", g => Knockout.Init(g.Harmony), Rule.NoKnockout);
+            StartFeature("No water death", g => Water.Init(g.Harmony), Rule.NoWaterDeath);
             StartFeature("Sandbox", SandboxCheats.Init, Rule.Spawning, Rule.Noclip, Rule.SpeedBoost, Rule.JumpBoost, Rule.ClearSpawned);
-            StartFeature("TimeWeather", TimeWeather.Init, Rule.TimeOfDay, Rule.Weather);
-            StartFeature("Teleport", Teleport.Init, Rule.Teleport);
-            StartFeature("Travel", Travel.Init, Rule.Travel);
+            StartFeature("Time and weather", g => TimeWeather.Init(g.Harmony), Rule.TimeOfDay, Rule.Weather);
+            StartFeature("Teleport", g => Teleport.Init(g.Harmony), Rule.Teleport);
+            StartFeature("Travel", g => Travel.Init(g.Harmony), Rule.Travel);
 
             ModMenu.Add(this, "Cheats", BuildMenu);
             DebugScreen.AddSection(this, "Cheats Menu", DebugLines);
@@ -84,17 +85,15 @@ namespace CheatsMenu
             }
         }
 
-        /// <summary>Starts one feature with its own Harmony instance. If it throws, its patches are removed and its rules marked unavailable.</summary>
-        private static void StartFeature(string name, Action<Harmony> init, params Rule[] rules)
+        /// <summary>
+        /// Starts one feature as its own patch group. If it throws, the toolkit removes its patches, logs why and shows it as off;
+        /// its rules are marked unavailable here.
+        /// </summary>
+        private void StartFeature(string name, Action<PatchGroup> init, params Rule[] rules)
         {
-            var harmony = new Harmony(MyPluginInfo.PLUGIN_GUID + "." + name.ToLowerInvariant());
-            try { init(harmony); }
-            catch (Exception e)
-            {
-                L.LogError($"{name} couldn't start on this game version; its cheats stay off. {e}");
-                try { harmony.UnpatchSelf(); } catch { }
-                foreach (var r in rules) Rules.MarkUnavailable(r, "not available on this game version");
-            }
+            var g = ModPatches.Group(this, name, init);
+            if (g.Active) return;
+            foreach (var r in rules) Rules.MarkUnavailable(r, "not available on this game version");
         }
 
         private static void BuildMenu(MenuPage menu)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4
+
+Built on ModdingToolkit 0.4.0, which it now needs. Nothing changes in play.
+- A cheat whose game code changed in a game update now shows as off on the Cheats Menu settings page, and in the debug screen and the console's `mods` command ("Teleport isn't available on this game version"), as well as on its own rules.
+- Free roam, Space and the island are read from the toolkit, the same for every mod. During a loading screen no world counts, so rules switch off until the next world is in.
+
 ## 0.1.3
 
 Cheats Menu in Space (game 1.0 and later).
