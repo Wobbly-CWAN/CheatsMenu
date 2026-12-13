@@ -212,8 +212,15 @@ cp "$log" "$out/LogOutput.log" 2>/dev/null
 cp -r "$copy/CheatsSelfTest-shots" "$out/shots" 2>/dev/null
 cp "$ll/Wobbly Life/Player.log" "$out/Player.log" 2>/dev/null
 hashes > "$out/steam-saves-after.sha256"
-diff -q "$out/steam-saves-before.sha256" "$out/steam-saves-after.sha256" >/dev/null && echo "Steam saves: unchanged" || echo "Steam saves: CHANGED"
+saves_ok=1
+diff -q "$out/steam-saves-before.sha256" "$out/steam-saves-after.sha256" >/dev/null && echo "Steam saves: unchanged" || { echo "Steam saves: CHANGED"; saves_ok=0; }
 grep -oE '\[selftest\] (PASS|FAIL|SKIP)' "$out/LogOutput.log" | sort | uniq -c
 grep -E '\[selftest\] (FAIL|SKIP|RESULT)' "$out/LogOutput.log" | head -60
 any_bad=$(grep -cE "MissingMethodException|TypeLoadException|MissingFieldException|MethodAccessException|FieldAccessException" "$out/LogOutput.log")
 echo "load/access exceptions anywhere in the log: $any_bad"
+
+# Exit 1 unless the self-test passed and the real Steam saves are unchanged.
+rc=0
+grep -q '\[selftest\] RESULT PASS' "$out/LogOutput.log" 2>/dev/null || { echo "FAILED: no RESULT PASS line"; rc=1; }
+[ $saves_ok = 1 ] || { echo "FAILED: the real Steam saves changed (backup: $out)"; rc=1; }
+exit $rc
