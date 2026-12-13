@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0
+
+First version, for free-roam worlds on game 1.2.
+
+- Per-world cheats, switched on by player 1 on the host in pause > Mods > This world. Switching them on asks first: Steam achievements are then off in that world for good, and the save is backed up.
+- For everyone: infinite money, no job time limits, no knockouts, no drowning.
+- In the mods menu (R3 / Tab / F2), when the host allows them: teleport to the map marker, the arcade's spawn menu, clear spawned things, noclip, speed and jump boosts, time of day, weather.
+- Console commands for each action; the rules through the toolkit's `config` command.
+- Multiplayer: the host enforces everything. Players without the mod still get the host-side rules.

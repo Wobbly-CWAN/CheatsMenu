@@ -1,0 +1,61 @@
+# Cheats Menu
+
+Cheats for Wobbly Life's free-roam worlds. The host turns them on per world and decides which ones players may use; everyone uses those from the in-game mods menu.
+
+Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.3.0 or later.
+
+## Turning cheats on
+
+1. Load a world.
+2. Pause, then **Mods**. On the **This world** tab, pick **Cheats Menu**.
+3. Switch on **Cheats on in this world**, choose the rules, and press **Apply**.
+4. Confirm. **Turning cheats on switches Steam achievements off in that world for good**, even if you turn cheats off later. The toolkit backs the world's save up first, to `CWAN-backups` next to your saves.
+
+Each world keeps its own choices; a new world starts with cheats off. Only player 1 on the host's PC can change them.
+
+The page has two groups:
+
+| For everyone (off until you turn them on) | What it does |
+|---|---|
+| Infinite money | Purchases are free and money never goes down |
+| No job time limits | Jobs don't fail when the time runs out |
+| No knockouts | Hits, falls and explosions don't knock anyone out |
+| No drowning | Nobody drowns in deep water |
+
+| Allowed in the mods menu (on until you turn them off) | What players can do |
+|---|---|
+| Allow teleporting to the map marker | Land at the marker they placed on the map: on top of whatever is there, or on a flat open spot up to 6 m away when the marker is on a roof slope or under cover |
+| Allow spawning things | The arcade's menu of props and vehicles |
+| Allow clearing spawned things | Remove everything spawned from the menu, everyone's |
+| Allow noclip | Fly through walls |
+| Allow speed boost, Allow jump boost | 0.5x to 3x |
+| Allow changing the time, Allow changing the weather | For everyone in the world. An earlier time starts the next day, like sleeping |
+
+## Using them
+
+Open the mods menu with **R3** (click the right stick), **Tab** or **F2**, then **Cheats**. It lists the actions the host allows, and a line saying which "for everyone" rules are on. Cheats work in free roam only, never in arcade.
+
+Teleporting takes the player out of a vehicle seat first. Seats the game locks (taxi, news and quiz jobs, the magic carpet and a few in Space) can't be left, so the teleport is refused there. Leaving a seat at speed knocks the player out, as in the game, unless "No knockouts" is on.
+
+## Console
+
+F6 opens the console.
+- Actions: `tp marker`, `tp x y z`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
+- Rules, player 1 on the host: `config cwan.cheatsmenu` lists them, `config cwan.cheatsmenu Rules.InfiniteMoney on` changes one. Switching cheats on from the console is `config cwan.cheatsmenu Toolkit.Active on confirm`.
+
+## Multiplayer
+
+The host decides. With Cheats Menu on the host:
+
+- Players who have the mod get every action the host allows, and infinite money if it's on. Their own achievements are switched off in that world too.
+- Players without it still get no knockouts, no drowning and no job time limits (the host runs those), but not the menu or infinite money.
+
+If the host doesn't have Cheats Menu, nothing applies.
+
+## Building
+
+`dotnet build CheatsMenu/CheatsMenu.csproj`. Game types come from the WobblyLife.GameLibs package; private game members are reached through HarmonyLib only.
+
+## License
+
+LGPL-3.0.
