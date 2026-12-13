@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- Cheats Menu: a magic wand with sparkles. Original artwork, Wobbly-CWAN. -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8B5CF6"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="url(#bg)" stroke="#2A1B47" stroke-width="10"/>
+  <!-- wand -->
+  <g transform="rotate(45 128 128)">
+    <rect x="112" y="92" width="32" height="150" rx="14" fill="#2A1B47"/>
+    <rect x="118" y="98" width="20" height="138" rx="9" fill="#3B2A5E"/>
+    <rect x="112" y="92" width="32" height="38" rx="14" fill="#FFFFFF" stroke="#2A1B47" stroke-width="8"/>
+  </g>
+  <!-- big star at the wand tip -->
+  <path d="M96 22 L113 61 L155 64 L123 91 L133 132 L96 110 L59 132 L69 91 L37 64 L79 61 Z"
+        fill="#FFD23F" stroke="#2A1B47" stroke-width="10" stroke-linejoin="round"/>
+  <!-- sparkles -->
+  <path d="M190 52 L198 74 L220 82 L198 90 L190 112 L182 90 L160 82 L182 74 Z"
+        fill="#FFFFFF" stroke="#2A1B47" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M204 140 L209 153 L222 158 L209 163 L204 176 L199 163 L186 158 L199 153 Z"
+        fill="#FFE98A" stroke="#2A1B47" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M40 160 L45 173 L58 178 L45 183 L40 196 L35 183 L22 178 L35 173 Z"
+        fill="#FFE98A" stroke="#2A1B47" stroke-width="6" stroke-linejoin="round"/>
+</svg>
