@@ -5,10 +5,10 @@ using ModdingToolkit;
 
 namespace CheatsMenu
 {
-    internal enum Rule { InfiniteMoney, NoTimeLimits, NoKnockout, NoWaterDeath, Spawning, Noclip, SpeedBoost, JumpBoost, TimeOfDay, Weather, ClearSpawned, Teleport }
+    internal enum Rule { InfiniteMoney, NoTimeLimits, NoKnockout, NoWaterDeath, Spawning, Noclip, SpeedBoost, JumpBoost, TimeOfDay, Weather, ClearSpawned, Teleport, AddMoney }
 
     /// <summary>
-    /// The twelve cheat rules, stored per world (SaveSlot_N/Mods/cwan.cheatsmenu.cfg) and edited by player 1 on the host in
+    /// The cheat rules, stored per world (SaveSlot_N/Mods/cwan.cheatsmenu.cfg) and edited by player 1 on the host in
     /// pause > Mods > This world. On a modded client the toolkit delivers the host's values, read-only.
     /// Two kinds: <see cref="ForEveryone"/> change the game for every player (off by default); <see cref="Allowed"/> decide which
     /// actions players may use from the in-game mods menu (on by default, so turning cheats on makes the menu useful at once).
@@ -21,7 +21,7 @@ namespace CheatsMenu
         internal static readonly Rule[] ForEveryone = { Rule.InfiniteMoney, Rule.NoTimeLimits, Rule.NoKnockout, Rule.NoWaterDeath };
 
         /// <summary>Rules that let players use an action from the mods menu; page order.</summary>
-        internal static readonly Rule[] Allowed = { Rule.Teleport, Rule.Spawning, Rule.ClearSpawned, Rule.Noclip, Rule.SpeedBoost, Rule.JumpBoost, Rule.TimeOfDay, Rule.Weather };
+        internal static readonly Rule[] Allowed = { Rule.Teleport, Rule.AddMoney, Rule.Spawning, Rule.ClearSpawned, Rule.Noclip, Rule.SpeedBoost, Rule.JumpBoost, Rule.TimeOfDay, Rule.Weather };
 
         internal static bool IsAllowRule(Rule r) => Array.IndexOf(Allowed, r) >= 0;
 
@@ -56,6 +56,7 @@ namespace CheatsMenu
                 case Rule.Weather: return "Changing the weather";
                 case Rule.ClearSpawned: return "Clearing spawned things";
                 case Rule.Teleport: return "Teleporting to the map marker";
+                case Rule.AddMoney: return "Adding money";
                 default: return r.ToString();
             }
         }
@@ -76,6 +77,7 @@ namespace CheatsMenu
                 case Rule.Weather: return "Players may set the weather from the mods menu.";
                 case Rule.ClearSpawned: return "Players may remove everything spawned from the mods menu.";
                 case Rule.Teleport: return "Players may teleport to the marker they put on the map, from the mods menu.";
+                case Rule.AddMoney: return "Players may add a fixed amount of money to their own balance from the mods menu.";
                 default: return r.ToString();
             }
         }

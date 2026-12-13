@@ -31,8 +31,18 @@ namespace CheatsMenu
         private static void OnMessage(ModPeer from, BinaryReader r)
         {
             if (!Channel.FromHost(from)) return;
-            uint id = r.ReadUInt32();
-            string text = r.ReadString();
+            Display(r.ReadUInt32(), r.ReadString());
+        }
+
+        /// <summary>Shows a notice to a local player of this machine, with no host involved (things a player does to their own save).</summary>
+        internal static void Show(ModPlayer player, string text)
+        {
+            if (player == null || !player.IsLocal || string.IsNullOrEmpty(text)) return;
+            Display(player.NetworkId, text);
+        }
+
+        private static void Display(uint id, string text)
+        {
             last[id] = new KeyValuePair<string, float>(text, Time.unscaledTime);
             Plugin.L.LogInfo($"[notice] {text}");
             ModConsole.Print(text);

@@ -17,7 +17,7 @@ The page has two groups:
 
 | For everyone (off until you turn them on) | What it does |
 |---|---|
-| Infinite money | Purchases are free and money never goes down |
+| Infinite money | Purchases are free and money never goes down. The money counter shows ∞ |
 | No job time limits | Jobs don't fail when the time runs out |
 | No knockouts | Hits, falls and explosions don't knock anyone out |
 | No drowning | Nobody drowns in deep water |
@@ -25,6 +25,7 @@ The page has two groups:
 | Allowed in the mods menu (on until you turn them off) | What players can do |
 |---|---|
 | Allow teleporting to the map marker | Land at the marker they placed on the map: on top of whatever is there, or on a flat open spot up to 6 m away when the marker is on a roof slope or under cover |
+| Allow adding money | Add 100, 1,000, 10,000 or 100,000 to their own balance. The money stays after cheats are off |
 | Allow spawning things | The arcade's menu of props and vehicles |
 | Allow clearing spawned things | Remove everything spawned from the menu, everyone's |
 | Allow noclip | Fly through walls |
@@ -40,15 +41,15 @@ Teleporting takes the player out of a vehicle seat first. Seats the game locks (
 ## Console
 
 F6 opens the console.
-- Actions: `tp marker`, `tp x y z`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
+- Actions: `tp marker`, `tp x y z`, `money <amount>`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
 - Rules, player 1 on the host: `config cwan.cheatsmenu` lists them, `config cwan.cheatsmenu Rules.InfiniteMoney on` changes one. Switching cheats on from the console is `config cwan.cheatsmenu Toolkit.Active on confirm`.
 
 ## Multiplayer
 
 The host decides. With Cheats Menu on the host:
 
-- Players who have the mod get every action the host allows, and infinite money if it's on. Their own achievements are switched off in that world too.
-- Players without it still get no knockouts, no drowning and no job time limits (the host runs those), but not the menu or infinite money.
+- Players who have the mod get every action the host allows, and infinite money if it's on. Money they add goes into their own save. Their own achievements are switched off in that world too.
+- Players without it still get no knockouts, no drowning and no job time limits (the host runs those), but not the menu or any money cheat.
 
 If the host doesn't have Cheats Menu, nothing applies.
 

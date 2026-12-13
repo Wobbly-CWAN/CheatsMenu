@@ -40,6 +40,7 @@ namespace CheatsMenu
             Notice.Init();
 
             StartFeature("Money", Money.Init, Rule.InfiniteMoney);
+            StartFeature("AddMoney", AddMoney.Init, Rule.AddMoney);
             StartFeature("Timers", Timers.Init, Rule.NoTimeLimits);
             StartFeature("Knockout", Knockout.Init, Rule.NoKnockout);
             StartFeature("Water", Water.Init, Rule.NoWaterDeath);
@@ -100,6 +101,7 @@ namespace CheatsMenu
             Notice.AddRows(menu);
             menu.Text(ForEveryoneLine());
             Teleport.AddMenuItems(menu);
+            AddMoney.AddMenuItems(menu);
             SandboxCheats.AddMenuItems(menu);
             TimeWeather.AddMenuItems(menu);
         }

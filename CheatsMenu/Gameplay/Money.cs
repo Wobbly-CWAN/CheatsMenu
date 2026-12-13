@@ -6,7 +6,7 @@ namespace CheatsMenu
 {
     /// <summary>
     /// Infinite money, for the local players of every modded machine: spends are skipped and the shown balance has a floor.
-    /// Payouts still apply, and the real balance (what is saved) is untouched.
+    /// Payouts still apply, and the real balance (what is saved) is untouched. The money counter shows ∞ (see MoneyHud).
     /// </summary>
     internal static class Money
     {
@@ -28,6 +28,10 @@ namespace CheatsMenu
             var spaceGet = space == null ? null : AccessTools.DeclaredMethod(space, "GetLocalMoney", Type.EmptyTypes);
             if (spaceGet == null) Plugin.L.LogInfo("Money: SpacePlayerControllerEmployment.GetLocalMoney not found, Space keeps its own balance display.");
             else harmony.Patch(spaceGet, postfix: new HarmonyMethod(typeof(Money), nameof(GetLocalMoneyPostfix)));
+
+            // The ∞ on the money counter is cosmetic: if it can't start, infinite money still works.
+            try { MoneyHud.Init(harmony); }
+            catch (Exception e) { Plugin.L.LogWarning("Money: the counter keeps showing the balance (" + e.Message + ")."); }
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]

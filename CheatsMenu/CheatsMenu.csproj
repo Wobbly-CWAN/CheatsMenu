@@ -7,7 +7,7 @@
     <AssemblyName>CheatsMenu</AssemblyName>
     <RootNamespace>CheatsMenu</RootNamespace>
     <Product>CheatsMenu</Product>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <!-- Used by BepInEx.PluginInfoProps to generate MyPluginInfo. -->
     <BepInExPluginGuid>cwan.cheatsmenu</BepInExPluginGuid>
     <BepInExPluginName>Cheats Menu</BepInExPluginName>
@@ -37,6 +37,8 @@
     <Reference Include="HawkNetworking" HintPath="$(PkgWobblyLife_GameLibs)/lib/HawkNetworking.dll" Private="false" />
     <Reference Include="Unity.Addressables" HintPath="$(PkgWobblyLife_GameLibs)/lib/Unity.Addressables.dll" Private="false" />
     <Reference Include="Unity.ResourceManager" HintPath="$(PkgWobblyLife_GameLibs)/lib/Unity.ResourceManager.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(PkgWobblyLife_GameLibs)/lib/Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(PkgWobblyLife_GameLibs)/lib/UnityEngine.UI.dll" Private="false" />
   </ItemGroup>
 
   <!-- Or a local install, publicized at build time: -p:WobblyLifeDir="C:\path\to\Wobbly Life". -->
@@ -49,6 +51,8 @@
     <Reference Include="HawkNetworking" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/HawkNetworking.dll" Private="false" Publicize="true" />
     <Reference Include="Unity.Addressables" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Unity.Addressables.dll" Private="false" />
     <Reference Include="Unity.ResourceManager" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Unity.ResourceManager.dll" Private="false" />
+    <Reference Include="Unity.TextMeshPro" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Unity.TextMeshPro.dll" Private="false" />
+    <Reference Include="UnityEngine.UI" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/UnityEngine.UI.dll" Private="false" />
   </ItemGroup>
 
   <!-- Opt-in copy into the game: needs BOTH -p:WobblyLifeDir=... and -p:DeployToGame=true. -->

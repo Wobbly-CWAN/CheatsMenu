@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- New: "Add money" in the mods menu adds 100, 1,000, 10,000 or 100,000 to your own balance, when the host allows it (a new rule, "Allow adding money"). Unlike infinite money, the money stays after cheats are off. The console command is `money <amount>`.
+- With infinite money on, the money counter at the top right shows ∞ instead of the balance.
+
 ## 0.1.1
 
 - Works on game 0.9.6.5, 1.0 and 1.1 as well as 1.2. An automated in-game test passed every check on each, both executables where there are two.
