@@ -31,3 +31,26 @@ Sandbox|SandboxManager|field|spawnedObjects|
 Game|PlayerControllerInteractor|field|enteredAction|
 Sandbox|SandboxManager|field|validSpawnables|
 Sandbox|SandboxMenuPropScriptableObject|field|propPrefab|
+# Easy mini-games (CheatsMenu/Minigames). Patched or injected by name; the Space and Plumbers ones are found through Easy.FindType.
+Game|FishingRod|method|OnCatchableReady|*
+Game|FishingRod|method|DriverUpdateCatching|*
+Game|FishingRod|field|readyCatchable_Difficulty|
+Game|FishingRod|field|fishPullingValue|
+Game|FishingRod|field|bRealingInClicked|
+Game|FishingRod|field|fishTargetSpeed|
+Game|FishingRod|field|actionInteract|
+Game|FishingRod|field|fishingJobUI|
+Game|FishingRod|field|bIsCatching|
+Game|FishingSystem|method|UpdateAwaitCatchable|System.Single,FishingAwaitingCatchable
+Game|DiscoJobMission|method|ServerUpdateSuccessInterval|System.Single
+Game|JobMission|method|OnClientJobCompleted|PlayerController
+Space|SpeedwayArcadeGame|method|ClientRequestExit|*
+Space|SpeedwayArcadeGame|method|OnServerPlayerEntered|*
+Space|SpeedwayArcadeGame|field|acceleration|
+Space|WormBoppersArcade|method|OnFailedHit|*
+Space|WormBoppersArcade|method|OnSuccessHit|*
+Space|WormBoppersArcade|field|gameSpeed|
+Space|WormBoppersArcade|field|score|
+Space|WormBoppersArcade|method|OnPlayerEntered|*
+ArcadeMachine-Plumbers|PlumbersWater|method|StartWaterGrowing|
+ArcadeMachine-Plumbers|PlumbersWater|field|waterGrowingSpeed|

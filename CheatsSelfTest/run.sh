@@ -27,6 +27,9 @@ mod_dll="$mod_dir/CheatsMenu/bin/Release/net472/CheatsMenu.dll"
 # ST_DLL=<dll>: deploy another plugin in place of the self-test (it must log "[selftest] RESULT" when done). EXTRA_ARGS: more exe arguments.
 # ST_SLOT=<1-5>: the world to load (default 5). ST_SPACE=1: also travel to Space and back. ST_UNLOCK=1: also unlock the shop items
 # (clothes and the island's vehicles; with ST_SPACE the Space ships too). All three change the world: they need FULL_RESTORE=1.
+# ST_PRESENTS=1: also check presents on the map (island, and Space with ST_SPACE). It marks one present collected in memory and puts it
+# back, never saving, so it needs no FULL_RESTORE by itself.
+# ST_MINIGAMES=1: also check the easy mini-games (patches applied, easy fish, disco interval, Plumbers speed). Writes nothing to the save.
 st_dll="${ST_DLL:-$here/bin/Release/net472/CheatsSelfTest.dll}"
 ts=$(date +%Y%m%d-%H%M%S)
 out="$WORK/cheatsmenu-selftest/runs/$ts"; mkdir -p "$out" "$WORK/backups"
@@ -187,6 +190,8 @@ set_key() { if grep -q "^$1 = " "$cfg"; then sed -i "s/^$1 = .*/$1 = $2/" "$cfg"
 [ -n "${ST_SLOT:-}" ] && set_key SaveSlot "$ST_SLOT" && echo "test world: slot $ST_SLOT"
 [ -n "${ST_SPACE:-}" ] && set_key Space true && echo "Space checks on"
 [ -n "${ST_UNLOCK:-}" ] && set_key Unlock true && echo "unlock checks on"
+[ -n "${ST_PRESENTS:-}" ] && set_key Presents true && echo "presents checks on"
+[ -n "${ST_MINIGAMES:-}" ] && set_key Minigames true && echo "mini-game checks on"
 did_st=1
 mkdir -p "$plugins/CheatsSelfTest"
 cp "$st_dll" "$plugins/CheatsSelfTest/"
@@ -196,7 +201,7 @@ echo "deployed: toolkit $(sha256sum "$tk_dll" | cut -c1-16), CheatsMenu $(sha256
 # ---- 4. run ----
 "$tk_repo/tools/launch-proton.sh" "$copy" "$exe" ${EXTRA_ARGS:-} > "$out/launch.log" 2>&1 &
 launcher=$!; start=$(date +%s); result=""
-limit=1200; [ -n "${ST_UNLOCK:-}" ] && limit=$((limit + 600))
+limit=1200; [ -n "${ST_UNLOCK:-}" ] && limit=$((limit + 600)); [ -n "${ST_PRESENTS:-}" ] && limit=$((limit + 180))
 while kill -0 $launcher 2>/dev/null && [ $(( $(date +%s)-start )) -lt $limit ]; do
   sleep 5
   # Guard: no save redirect means the toolkit didn't load, and the game would write the real Steam saves.

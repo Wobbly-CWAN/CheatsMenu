@@ -25,7 +25,7 @@ namespace CheatsSelfTest
     [BepInPlugin(Guid, "Cheats SelfTest", "0.0.1")]
     [BepInDependency("cwan.moddingtoolkit")]
     [BepInDependency("cwan.cheatsmenu")]
-    public class SelfTest : BaseUnityPlugin
+    public partial class SelfTest : BaseUnityPlugin
     {
         internal const string Guid = "cwan.cheatsselftest";
         internal const string ModGuid = "cwan.cheatsmenu";
@@ -35,11 +35,13 @@ namespace CheatsSelfTest
         private ConfigEntry<int> _slot;
         private ConfigEntry<bool> _space;
         private ConfigEntry<bool> _unlock;
+        private ConfigEntry<bool> _presents;
+        private ConfigEntry<bool> _minigames;
         private static int _pass, _fail, _skip, _shot;
         private static string _shotDir;
         private bool _started, _island;
 
-        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel", "UnlockShopItems" };
+        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel", "UnlockShopItems", "PresentsOnMap", "EasyFishing", "EasyDisco", "EasyArcade" };
 
         private BaseUnityPlugin _mod;
         private WorldConfigFile _wc;
@@ -53,7 +55,9 @@ namespace CheatsSelfTest
             _slot = Config.Bind("SelfTest", "SaveSlot", 5, new ConfigDescription("Save slot the automatic run loads (1-5).", new AcceptableValueRange<int>(1, 5)));
             _space = Config.Bind("SelfTest", "Space", false, "Also travel to Space and back (needs a world with the astronaut training done). Travelling saves the world: run with FULL_RESTORE=1.");
             _unlock = Config.Bind("SelfTest", "Unlock", false, "Also unlock the shop items (clothes, the island's vehicles, and with Space the Space ships). It rewrites PlayerData_N.sav: run with FULL_RESTORE=1.");
-            if (_unlock.Value)
+            _presents = Config.Bind("SelfTest", "Presents", false, "Also check presents on the map (icon counts for player 1, one present marked collected in memory only, nothing saved). With Space it checks Space too.");
+            _minigames = Config.Bind("SelfTest", "Minigames", false, "Also check the easy mini-games (patches applied, easy fish, disco interval, Plumbers speed). Writes nothing to the save.");
+            if (_unlock.Value || _presents.Value)
             {
                 // For the whole run: a Guard that times out drops its enumerator without running finally blocks.
                 _log = new LogCapture();
@@ -254,7 +258,9 @@ namespace CheatsSelfTest
                 + (DayNightCycle.InstanceExists ? $", time {DayNightCycle.Instance.GetTimeOfDay():0.0} deg (was {time0:0.0}), day {DayNightCycle.Instance.GetDayNum()} (was {day0})" : ""));
 
             if (_unlock.Value) yield return Guard("unlock", UnlockChecks(), 900f);
+            if (_presents.Value) yield return Guard("presents", PresentsChecks(false), 300f);
             if (_space.Value) yield return Guard("space", SpaceChecks(), 900f);
+            if (_minigames.Value) yield return Guard("minigames", MinigameChecks(), 300f);
         }
 
         // ---- Space (only with Space = true; travelling saves the world) ----
@@ -320,6 +326,13 @@ namespace CheatsSelfTest
             yield return Until(() => count() == 0, 8f, new W());
 
             if (_unlock.Value) yield return SpaceShipsUnlock();
+            if (_presents.Value)
+            {
+                yield return Guard("presents (Space)", PresentsChecks(true), 300f);
+                // PresentsChecks ends with every rule off; the trip back needs Travel again.
+                Rule("Travel", true);
+                yield return Settle();
+            }
 
             // Back (the mod's 30 s cooldown counts from the first request).
             float wait = 31f - (Time.realtimeSinceStartup - asked);
@@ -394,6 +407,103 @@ namespace CheatsSelfTest
             }
             catch (Exception e) { Info("space: reading the catalog failed: " + e.Message); }
             return keys;
+        }
+
+        // ---- presents on the map (only with Presents = true; reads player 1's save in memory, marks one present collected there
+        // and puts it back, never saves) ----
+
+        private const System.Reflection.BindingFlags NonPublicStatic = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+
+        /// <summary>The state word on the "Presents on the map" row ("ON"/"OFF"), or null when there's no such row.</summary>
+        private IEnumerator PresentsChecks(bool inSpace)
+        {
+            string at = inSpace ? "presents (Space)" : "presents";
+            var pc = Pc();
+            var player = Net.LocalPlayers.FirstOrDefault();
+            var mod = Type.GetType("CheatsMenu.Presents, CheatsMenu");
+            var shownCount = mod?.GetMethod("ShownCount", NonPublicStatic);
+            var collected = mod?.GetMethod("OnCollected", NonPublicStatic);
+            Check($"{at}: player 1, and the mod's Presents class, are there", pc && player != null && shownCount != null && collected != null);
+            if (!(pc && player != null && shownCount != null && collected != null)) yield break;
+            Func<int> shown = () => (int)shownCount.Invoke(null, new object[] { player });
+
+            var seenG = new HashSet<string>();
+            var allList = new List<WizardPresent>();
+            foreach (var d in UnityEngine.Object.FindObjectsOfType<WizardPresentData>())
+                foreach (var wp in (d ? d.GetWizardPresents() : null) ?? new WizardPresent[0])
+                    if (wp != null && seenG.Add(wp.presentGuidStr ?? "")) allList.Add(wp);
+            var all = allList.ToArray();
+            Check($"{at}: this world lists presents", all != null && all.Length > 0, $"{all?.Length ?? -1} (expected 120 on the island, 51 in Space)");
+            if (all == null || all.Length == 0) yield break;
+            var misc = pc.GetPlayerPersistentData()?.MiscData;
+            Check($"{at}: player 1's save data is in memory", misc != null);
+            if (misc == null) yield break;
+            var guids = new List<System.Guid>();
+            foreach (var wp in all) if (wp != null && wp.bShowOnMap && System.Guid.TryParse(wp.presentGuidStr, out var parsed)) guids.Add(parsed);
+            Func<List<System.Guid>> uncollected = () => guids.Where(x => !misc.IsPresentUnlocked(x)).ToList();
+            int expected = uncollected().Count;
+            Info($"{at}: {all.Length} presents, {guids.Count} show on the map, {expected} not collected by player 1");
+
+            if (!inSpace) { _wc.Activation.Value = true; yield return Settle(); }
+            RulesAllOff();
+            yield return Settle();
+
+            // A world setting now (owner, 2026-12-14): rule off, nothing shows and the Cheats page has no row for it.
+            yield return Wait(2f);
+            Check($"{at}: with the world setting off, no icons", shown() == 0, $"{shown()} icons");
+            yield return MenuRowsNow();
+            Check($"{at}: the in-game Cheats page has no \"Presents on the map\" row", !_rows.Any(t => t.StartsWith("Presents on the map")), string.Join(" | ", _rows));
+
+            int n0 = _log.Count;
+            Rule("PresentsOnMap", true);
+            yield return Settle();
+            yield return Wait(3f);   // Tick switches every local player on within a second
+            var lines = _log.Since(n0);
+            var spriteLine = lines.FirstOrDefault(l => l.Contains("present sprite:"));
+            Info($"{at}: sprite case: {(spriteLine ?? "no sprite line logged (already logged earlier in this world)")}");
+            bool missing = spriteLine != null && spriteLine.Contains("missing");
+            if (missing)
+            {
+                Check($"{at}: sprite missing: no icons were added", shown() == 0, $"{shown()} icons");
+                Skip($"{at}: icon counts", "the present sprite isn't available in this world (logged)");
+            }
+            else
+            {
+                int got = shown();
+                Check($"{at}: with the world setting on, player 1 sees an icon for each uncollected present without switching anything", got == expected, $"{got} icons, {expected} expected");
+                var countLine = lines.FirstOrDefault(l => l.Contains("Presents:") && l.Contains("shown for"));
+                Check($"{at}: the mod logged \"Presents: N of M shown for <player>\"", countLine != null && countLine.Contains($"{expected} of {all.Length} shown"), countLine ?? "no line");
+
+                // One present collected, in memory only: the save data and the mod's handler, then the save data put back.
+                var todo = uncollected();
+                if (todo.Count == 0) Skip($"{at}: one fewer after a present is collected", "player 1 has collected every present here");
+                else
+                {
+                    var g = todo[0];
+                    misc.UnlockPresent(g);
+                    try
+                    {
+                        collected.Invoke(null, new object[] { pc, g });
+                        Check($"{at}: after one present is collected (in memory), one icon fewer", shown() == expected - 1, $"{shown()} icons, {expected - 1} expected");
+                    }
+                    finally { misc.LockPresent(g); }
+                    Check($"{at}: that present is uncollected again in memory", !misc.IsPresentUnlocked(g));
+                }
+
+                Rule("PresentsOnMap", false);
+                yield return Settle();
+                yield return Wait(1f);
+                Check($"{at}: turning the world setting off removes the icons", shown() == 0, $"{shown()} icons");
+                Rule("PresentsOnMap", true);
+                yield return Settle();
+                yield return Wait(3f);
+                Check($"{at}: turned on again, the icons are back", shown() == expected, $"{shown()} icons, {expected} expected");
+                Rule("PresentsOnMap", false);
+                yield return Settle();
+            }
+            RulesAllOff();
+            yield return Settle();
+            if (!inSpace) { _wc.Activation.Value = false; yield return Settle(); }
         }
 
         // ---- unlock shop items (only with Unlock = true; it rewrites PlayerData_N.sav, so the runner needs FULL_RESTORE=1) ----

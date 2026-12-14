@@ -16,3 +16,8 @@ WobblySceneTransition
 # Teleport: newer-build helpers, called from NoInlining methods in a try; 0.9.6.5 teleports without them.
 PlayerCharacter::IsInCutscene()
 GameInstance::ForceNoLoadingDelay()
+
+# Easy arcade games: Speedway and Worm Boppers are in Space.dll, which doesn't exist before 1.0. EasyArcade.Init looks the types up by
+# name, finds none, logs once and leaves the games alone; the Plumbers cabinet (in every version) is patched either way.
+Space|SpeedwayArcadeGame|
+Space|WormBoppersArcade|

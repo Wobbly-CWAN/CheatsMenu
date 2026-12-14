@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+Needs ModdingToolkit 0.4.3.
+- New world settings, under "For everyone" (off until you turn them on):
+  - **Presents on the map:** every player sees the presents they haven't collected yet on their own map and minimap. That's the island's 120 and Space's 51, with presents inside buildings marked at the entrance. A present's icon goes away when you collect it.
+  - **Easy fishing:** the fish doesn't fight back, a bite waits until you press, and the next bite comes within 2 seconds. The reel-in prompt stays up for the whole catch, and holding the reel brings any fish in after about 3 seconds. You still cast, aim and reel.
+  - **Easy disco job:** wrong or missed steps cost half as much.
+  - **Easy arcade games:**
+    - Speedway forgives the first two hits of a game and speeds up more slowly.
+    - Worm Boppers gives you five lives and stays slow. Once you've reached the 25 worms the mission needs, the next miss ends the game as usual.
+    - The Plumbers cabinet's water rises at half speed.
+    - Speedway and Worm Boppers are in Space, so they need game 1.0 or later.
+- A player who joins someone else's world keeps their character in one of their own worlds, so that world is marked as cheated too, after a backup. It happens the first time one of these actually helps them: a free purchase, a job finished with no time limits or on the easy disco floor, an easy fish, an easy arcade game, or present icons shown. A notice says so when they join.
+
 ## 0.2.0
 
 - New: "Unlock shop items" in the mods menu. One click per kind unlocks every clothes piece or vehicle the shops sell, for your own character. Mission and museum rewards aren't included, so finishing a shop unlock completes no mission. The row shows how many you own ("Clothes: 120 of 291 owned"); a confirm page says it can't be undone. The game saves first and your world is backed up, then everything is unlocked and saved again. Island vehicles unlock on the island and Space ships in Space, as the game's own shops sell them. A new rule, "Allow unlocking shop items", decides whether players may. The console commands are `unlock`, `unlock clothes confirm` and `unlock vehicles confirm`.

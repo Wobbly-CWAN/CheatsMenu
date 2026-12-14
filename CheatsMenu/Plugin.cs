@@ -11,7 +11,7 @@ namespace CheatsMenu
     // Cheat rules for free-roam worlds. Player 1 on the host turns them on per world (pause > Mods > This world);
     // everyone uses the allowed ones from the in-game mods menu. The host enforces every rule.
     [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-    [BepInDependency("cwan.moddingtoolkit", "0.4.0")]
+    [BepInDependency("cwan.moddingtoolkit", "0.4.3")]
     [ModNetwork(NetworkSide.Host)]
     [TestedGameVersions("0.9.6.5", "1.0.0.3", "1.1.0.0", "1.2.0.0")]
     public class Plugin : ToolkitMod
@@ -38,6 +38,7 @@ namespace CheatsMenu
             });
             Channel.Init(this);
             Notice.Init();
+            ClientMark.Init();
 
             // The names are what players see when a group is off ("Teleport isn't available on this game version").
             StartFeature("Infinite money", g => Money.Init(g.Harmony), Rule.InfiniteMoney);
@@ -50,6 +51,10 @@ namespace CheatsMenu
             StartFeature("Teleport", g => Teleport.Init(g.Harmony), Rule.Teleport);
             StartFeature("Travel", g => Travel.Init(g.Harmony), Rule.Travel);
             StartFeature("Unlock shop items", ShopUnlocks.Init, Rule.UnlockShopItems);
+            StartFeature("Presents on the map", Presents.Init, Rule.PresentsOnMap);
+            StartFeature("Easy fishing", g => EasyFishing.Init(g.Harmony), Rule.EasyFishing);
+            StartFeature("Easy disco job", g => EasyDisco.Init(g.Harmony), Rule.EasyDisco);
+            StartFeature("Easy arcade games", g => EasyArcade.Init(g.Harmony), Rule.EasyArcade);
 
             ModMenu.Add(this, "Cheats", BuildMenu);
             DebugScreen.AddSection(this, "Cheats Menu", DebugLines);
@@ -62,7 +67,8 @@ namespace CheatsMenu
         private void Update()
         {
             Rules.Tick();
-            try { Money.Tick(); } catch (Exception e) { L.LogOnce("money tick", "Money: the per-frame step failed: " + e); }
+            Presents.Tick();
+            try { ClientMark.Tick(); } catch (Exception e) { L.LogOnce("client mark tick", "Client mark: the per-frame step failed: " + e); }
             if (!refreshMenus) return;
             refreshMenus = false;
             try { ModMenu.Refresh(); } catch (Exception e) { L.LogError("Refreshing the mods menu failed: " + e); }

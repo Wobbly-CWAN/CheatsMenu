@@ -7,17 +7,19 @@
     <AssemblyName>CheatsMenu</AssemblyName>
     <RootNamespace>CheatsMenu</RootNamespace>
     <Product>CheatsMenu</Product>
-    <Version>0.2.0</Version>
+    <Version>0.3.0</Version>
     <!-- Used by BepInEx.PluginInfoProps to generate MyPluginInfo. -->
     <BepInExPluginGuid>cwan.cheatsmenu</BepInExPluginGuid>
     <BepInExPluginName>Cheats Menu</BepInExPluginName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
+    <!-- A toolkit build that isn't on nuget.org yet: -p:ToolkitVersion=0.4.3-dev.<stamp> -p:RestoreConfigFile=<a copy of NuGet.Config with the local feed added and mapped> (packageSourceMapping sends every package to nuget.org, so RestoreAdditionalProjectSources alone fails with NU1102). -->
+    <ToolkitVersion Condition="'$(ToolkitVersion)' == ''">0.4.*</ToolkitVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <!-- BepInEx.Core and UnityEngine.Modules come in through the toolkit package. DEV: 0.3.0-* until 0.3.0 is on NuGet, then 0.3.*. -->
-    <PackageReference Include="WobblyCWAN.ModdingToolkit" Version="0.4.*" />
+    <PackageReference Include="WobblyCWAN.ModdingToolkit" Version="$(ToolkitVersion)" />
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
     <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />

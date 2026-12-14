@@ -16,7 +16,7 @@ namespace CheatsMenu
         // JobMissionTimerPlayerData is internal to Game.dll, so it is only ever held as object here.
         private static FieldInfo playersData, remaining, jobMissionField, localControllers, runningField;
         private static MethodInfo hasRanOut, isValid, getController;
-        private static bool loggedUpdate, loggedShow, loggedChange;
+        private static bool loggedUpdate, loggedShow, loggedChange, loggedDone;
 
         internal static void Init(Harmony harmony)
         {
@@ -36,7 +36,25 @@ namespace CheatsMenu
             harmony.Patch(AccessTools.Method(timer, "Show", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMissionTimer.Show(PlayerController)"),
                 prefix: new HarmonyMethod(typeof(Timers), nameof(ShowPrefix)));
 
+            // The client-side end of a job (runs on the player's own machine, from the host's RPC).
+            harmony.Patch(AccessTools.Method(typeof(JobMission), "OnClientJobCompleted", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMission.OnClientJobCompleted(PlayerController)"),
+                postfix: new HarmonyMethod(typeof(Timers), nameof(JobCompletedPostfix)));
+
             Rules.Changed += OnRuleChanged;
+        }
+
+        /// <summary>A job finished for a local player while jobs have no time limit: on an online client, that's progress in their own world.</summary>
+        private static void JobCompletedPostfix(PlayerController playerController)
+        {
+            try
+            {
+                if (playerController && playerController.IsLocal() && Rules.On(Rule.NoTimeLimits))
+                    ClientMark.Note("a job finished with Cheats Menu's no time limits");
+            }
+            catch (Exception e)
+            {
+                if (!loggedDone) { loggedDone = true; Plugin.L.LogError($"Timers: the job-completed postfix failed: {e}"); }
+            }
         }
 
         /// <summary>Replaces the vanilla loop while the rule is on (JobMissionComponent.OnServerUpdate, the base, is empty).</summary>

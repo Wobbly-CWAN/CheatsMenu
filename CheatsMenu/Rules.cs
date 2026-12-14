@@ -5,7 +5,7 @@ using ModdingToolkit;
 
 namespace CheatsMenu
 {
-    internal enum Rule { InfiniteMoney, NoTimeLimits, NoKnockout, NoWaterDeath, Spawning, Noclip, SpeedBoost, JumpBoost, TimeOfDay, Weather, ClearSpawned, Teleport, AddMoney, Travel, UnlockShopItems }
+    internal enum Rule { InfiniteMoney, NoTimeLimits, NoKnockout, NoWaterDeath, Spawning, Noclip, SpeedBoost, JumpBoost, TimeOfDay, Weather, ClearSpawned, Teleport, AddMoney, Travel, UnlockShopItems, PresentsOnMap, EasyFishing, EasyDisco, EasyArcade }
 
     /// <summary>
     /// The cheat rules, stored per world (SaveSlot_N/Mods/cwan.cheatsmenu.cfg) and edited by player 1 on the host in
@@ -18,7 +18,7 @@ namespace CheatsMenu
         internal static readonly Rule[] All = (Rule[])Enum.GetValues(typeof(Rule));
 
         /// <summary>Rules that apply to every player while on; page order.</summary>
-        internal static readonly Rule[] ForEveryone = { Rule.InfiniteMoney, Rule.NoTimeLimits, Rule.NoKnockout, Rule.NoWaterDeath };
+        internal static readonly Rule[] ForEveryone = { Rule.InfiniteMoney, Rule.NoTimeLimits, Rule.NoKnockout, Rule.NoWaterDeath, Rule.EasyFishing, Rule.EasyDisco, Rule.EasyArcade, Rule.PresentsOnMap };
 
         /// <summary>Rules that let players use an action from the mods menu; page order.</summary>
         internal static readonly Rule[] Allowed = { Rule.Teleport, Rule.Travel, Rule.AddMoney, Rule.Spawning, Rule.ClearSpawned, Rule.Noclip, Rule.SpeedBoost, Rule.JumpBoost, Rule.TimeOfDay, Rule.Weather, Rule.UnlockShopItems };
@@ -58,6 +58,10 @@ namespace CheatsMenu
                 case Rule.AddMoney: return "Adding money";
                 case Rule.Travel: return "Travelling to space";
                 case Rule.UnlockShopItems: return "Unlocking shop items";
+                case Rule.PresentsOnMap: return "Presents on the map";
+                case Rule.EasyFishing: return "Easy fishing";
+                case Rule.EasyDisco: return "Easy disco job";
+                case Rule.EasyArcade: return "Easy arcade games";
                 default: return r.ToString();
             }
         }
@@ -81,6 +85,10 @@ namespace CheatsMenu
                 case Rule.AddMoney: return "Players may add a fixed amount of money to their own balance from the mods menu.";
                 case Rule.Travel: return "Players may start the trip to Space, or back to the island, from the mods menu. Everyone still votes, as with the NPC. This only hides the button; the NPC trip is always there.";
                 case Rule.UnlockShopItems: return "Players may unlock every clothes piece and vehicle the shops sell, for their own character, from the mods menu. Mission and museum rewards stay to be earned. It can't be undone; the world is backed up first.";
+                case Rule.PresentsOnMap: return "Every player sees the presents they haven't collected yet on their own map and minimap. Players need Cheats Menu to see them.";
+                case Rule.EasyFishing: return "Fishing is easy: a bite waits for you, fish don't pull, and holding the reel brings every fish in within a few seconds. Takes effect on the player who fishes.";
+                case Rule.EasyDisco: return "Wrong steps on the disco job cost half as much.";
+                case Rule.EasyArcade: return "The arcade games are gentler: Speedway forgives two hits and speeds up slowly, Worm Boppers gives you five lives and stays slow, the Plumbers cabinet's water rises at half speed.";
                 default: return r.ToString();
             }
         }

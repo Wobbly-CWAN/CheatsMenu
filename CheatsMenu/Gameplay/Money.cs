@@ -10,13 +10,13 @@ namespace CheatsMenu
     /// Payouts still apply, and the real balance (what is saved) is untouched. The money counter shows ∞ (see MoneyHud).
     /// What a player buys for free lands in their own save. On an online client that's the player's own world, which the host's
     /// mark doesn't cover, so a notice says so when the host's rule arrives, and the first free purchase of the session marks
-    /// that world too (D44).
+    /// that world too (D44, see ClientMark).
     /// </summary>
     internal static class Money
     {
         private const int Floor = 999999;
         private static bool loggedSkip, loggedFloor;
-        private static bool markWanted, markDone, warned;   // per session: the client's own world, marked once
+        private static bool warned;   // per session: the notice
 
         internal static void Init(Harmony harmony)
         {
@@ -35,7 +35,7 @@ namespace CheatsMenu
             else harmony.Patch(spaceGet, postfix: new HarmonyMethod(typeof(Money), nameof(GetLocalMoneyPostfix)));
 
             Rules.Changed += OnRuleChanged;
-            Net.SessionChanged += () => { markWanted = markDone = warned = false; };
+            Net.SessionChanged += () => { warned = false; };
 
             // The ∞ on the money counter is cosmetic: if it can't start, infinite money still works.
             try { MoneyHud.Init(harmony); }
@@ -51,8 +51,8 @@ namespace CheatsMenu
             {
                 if (amount >= 0 || !Rules.On(Rule.InfiniteMoney)) return true;
                 bool skip = ___playerController != null && ___playerController.IsLocal();
-                // Marking writes files: not inside the purchase. Tick does it next frame, on an online client only.
-                if (skip && !markDone) markWanted = true;
+                // Marking writes files: not inside the purchase. ClientMark.Tick does it next frame, on an online client only.
+                if (skip) ClientMark.Note("Cheats Menu's infinite money paid for a purchase");
                 return !skip;
             }
             catch (Exception e)
@@ -68,26 +68,6 @@ namespace CheatsMenu
             if (r != Rule.InfiniteMoney || !on || warned || !Net.IsOnlineClient) return;
             warned = true;
             foreach (var p in Net.LocalPlayers) Notice.Show(p, $"Buying for free marks your own world{ShopUnlocks.SlotText()} as cheated.");
-        }
-
-        /// <summary>
-        /// Called every frame by the plugin. After the first free purchase of the session on an online client, marks the player's
-        /// own world (the toolkit backs it up first). The host's world is already marked: cheats are on there.
-        /// </summary>
-        internal static void Tick()
-        {
-            if (!markWanted) return;
-            markWanted = false;
-            if (markDone || !Net.IsOnlineClient) return;
-            markDone = true;
-            if (!Achievements.Available) { Plugin.L.LogWarning("Money: achievements can't be switched off on this game version, so your own world isn't marked."); return; }
-            if (Achievements.SwitchOffInMyWorld(Plugin.Instance, "Cheats Menu's infinite money paid for a purchase"))
-                Plugin.L.LogInfo($"Money: a free purchase marked this machine's own world (slot {ModWorld.SaveSlot}) as cheated");
-            else
-            {
-                Plugin.L.LogWarning("Money: a free purchase couldn't mark this machine's own world as cheated (see the toolkit's log line)");
-                foreach (var p in Net.LocalPlayers) Notice.Show(p, "Your own world couldn't be marked as cheated (see the log).");
-            }
         }
 
         private static void GetLocalMoneyPostfix(ref int __result, PlayerController ___playerController)

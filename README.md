@@ -2,7 +2,7 @@
 
 Cheats for Wobbly Life's free-roam worlds. The host turns them on per world and decides which ones players may use; everyone uses those from the in-game mods menu.
 
-Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.4.0 or later. Works on game 0.9.6.5 to 1.2.
+Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.4.3 or later. Works on game 0.9.6.5 to 1.2.
 
 ## Turning cheats on
 
@@ -21,6 +21,10 @@ The page has two groups:
 | No job time limits | Jobs don't fail when the time runs out |
 | No knockouts | Hits, falls and explosions don't knock anyone out |
 | No drowning | Nobody drowns in deep water |
+| Presents on the map | Everyone sees the presents they haven't collected yet on their own map and minimap (the island's 120, Space's 51; ones inside buildings at the entrance) |
+| Easy fishing | The fish doesn't fight back, a bite waits for you, and holding the reel brings it in within a few seconds |
+| Easy disco job | Wrong steps cost half as much |
+| Easy arcade games | Speedway forgives two hits and speeds up slowly, Worm Boppers gives you five lives and stays slow, and the Plumbers cabinet's water rises at half speed (the two Space games need game 1.0 or later) |
 
 | Allowed in the mods menu (on until you turn them off) | What players can do |
 |---|---|
@@ -53,7 +57,8 @@ The host decides. With Cheats Menu on the host:
 
 - Players who have the mod get every action the host allows, and infinite money if it's on. Money they add and things they unlock go into their own save. Their own achievements are switched off in that world too.
 - A player's character is saved in one of their own worlds, so the first unlock or free purchase also marks that world as cheated, on their own PC, after backing it up. The unlock asks first; for free purchases, a notice says so when they join a world with infinite money on.
-- Players without it still get no knockouts, no drowning and no job time limits (the host runs those), but not the menu or any money cheat.
+- Players without it still get no knockouts, no drowning, no job time limits, the easy disco job and the easier Speedway (the host runs those), but not the menu, any money cheat, presents on the map, easy fishing, Worm Boppers or the Plumbers cabinet (those run on each player's own PC).
+- The first time one of these cheats helps a player who joined, their own world is marked as cheated too, the same as for unlocks and free purchases.
 
 If the host doesn't have Cheats Menu, nothing applies.
 
