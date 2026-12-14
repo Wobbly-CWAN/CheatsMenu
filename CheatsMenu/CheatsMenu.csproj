@@ -7,7 +7,7 @@
     <AssemblyName>CheatsMenu</AssemblyName>
     <RootNamespace>CheatsMenu</RootNamespace>
     <Product>CheatsMenu</Product>
-    <Version>0.1.4</Version>
+    <Version>0.2.0</Version>
     <!-- Used by BepInEx.PluginInfoProps to generate MyPluginInfo. -->
     <BepInExPluginGuid>cwan.cheatsmenu</BepInExPluginGuid>
     <BepInExPluginName>Cheats Menu</BepInExPluginName>
@@ -21,6 +21,12 @@
     <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
     <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Shop item lists, one per game version (written by tools/unlockdata). A wildcard, so the build works with none;
+         the mod finds them by name at runtime, whatever the manifest prefix. -->
+    <EmbeddedResource Include="Data/shop-items-*.tsv" />
   </ItemGroup>
 
   <!-- Game types. By default the WobblyLife.GameLibs package (stripped, publicized, compile-time only).

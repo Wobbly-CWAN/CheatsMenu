@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- New: "Unlock shop items" in the mods menu. One click per kind unlocks every clothes piece or vehicle the shops sell, for your own character. Mission and museum rewards aren't included, so finishing a shop unlock completes no mission. The row shows how many you own ("Clothes: 120 of 291 owned"); a confirm page says it can't be undone. The game saves first and your world is backed up, then everything is unlocked and saved again. Island vehicles unlock on the island and Space ships in Space, as the game's own shops sell them. A new rule, "Allow unlocking shop items", decides whether players may. The console commands are `unlock`, `unlock clothes confirm` and `unlock vehicles confirm`.
+- A player who joins someone else's world keeps their character in one of their own worlds, so an unlock there also marks that world as cheated (no achievements there), after backing it up. The confirm page says so.
+- Fixed: buying for free with infinite money in someone else's world didn't mark the buyer's own world. Now the first free purchase of a session does, and a notice says so when the host's rules arrive.
+
 ## 0.1.4
 
 Built on ModdingToolkit 0.4.0, which it now needs. Nothing changes in play.

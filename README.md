@@ -32,6 +32,7 @@ The page has two groups:
 | Allow noclip | Fly through walls |
 | Allow speed boost, Allow jump boost | 0.5x to 3x |
 | Allow changing the time, Allow changing the weather | For everyone in the world. An earlier time starts the next day, like sleeping |
+| Allow unlocking shop items | Unlock every clothes piece and vehicle the shops sell, for their own character, in one go per kind. Mission and museum rewards stay to be earned. It can't be undone, so the world is backed up first (to `CWAN-backups`). Island vehicles unlock on the island and Space ships in Space, the way the game's shops sell them |
 
 ## Using them
 
@@ -43,13 +44,15 @@ Teleporting takes the player out of a vehicle seat first. Seats the game locks (
 
 F6 opens the console.
 - Actions: `tp marker`, `tp x y z`, `travel`, `money <amount>`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
+- Unlocks: `unlock` shows what's left, `unlock clothes confirm` and `unlock vehicles confirm` unlock it.
 - Rules, player 1 on the host: `config cwan.cheatsmenu` lists them, `config cwan.cheatsmenu Rules.InfiniteMoney on` changes one. Switching cheats on from the console is `config cwan.cheatsmenu Toolkit.Active on confirm`.
 
 ## Multiplayer
 
 The host decides. With Cheats Menu on the host:
 
-- Players who have the mod get every action the host allows, and infinite money if it's on. Money they add goes into their own save. Their own achievements are switched off in that world too.
+- Players who have the mod get every action the host allows, and infinite money if it's on. Money they add and things they unlock go into their own save. Their own achievements are switched off in that world too.
+- A player's character is saved in one of their own worlds, so the first unlock or free purchase also marks that world as cheated, on their own PC, after backing it up. The unlock asks first; for free purchases, a notice says so when they join a world with infinite money on.
 - Players without it still get no knockouts, no drowning and no job time limits (the host runs those), but not the menu or any money cheat.
 
 If the host doesn't have Cheats Menu, nothing applies.

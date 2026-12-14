@@ -34,11 +34,12 @@ namespace CheatsSelfTest
         private ConfigEntry<bool> _auto, _quit;
         private ConfigEntry<int> _slot;
         private ConfigEntry<bool> _space;
+        private ConfigEntry<bool> _unlock;
         private static int _pass, _fail, _skip, _shot;
         private static string _shotDir;
         private bool _started, _island;
 
-        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel" };
+        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel", "UnlockShopItems" };
 
         private BaseUnityPlugin _mod;
         private WorldConfigFile _wc;
@@ -51,6 +52,14 @@ namespace CheatsSelfTest
             _quit = Config.Bind("SelfTest", "QuitWhenDone", true, "Quit the game after the automatic run.");
             _slot = Config.Bind("SelfTest", "SaveSlot", 5, new ConfigDescription("Save slot the automatic run loads (1-5).", new AcceptableValueRange<int>(1, 5)));
             _space = Config.Bind("SelfTest", "Space", false, "Also travel to Space and back (needs a world with the astronaut training done). Travelling saves the world: run with FULL_RESTORE=1.");
+            _unlock = Config.Bind("SelfTest", "Unlock", false, "Also unlock the shop items (clothes, the island's vehicles, and with Space the Space ships). It rewrites PlayerData_N.sav: run with FULL_RESTORE=1.");
+            if (_unlock.Value)
+            {
+                // For the whole run: a Guard that times out drops its enumerator without running finally blocks.
+                _log = new LogCapture();
+                BepInEx.Logging.Logger.Listeners.Add(_log);
+                SaveGameManager.onPreSave += CountSave;
+            }
             _shotDir = System.IO.Path.Combine(Paths.GameRootPath, "CheatsSelfTest-shots");
             Directory.CreateDirectory(_shotDir);
             SceneManager.sceneLoaded += OnSceneLoaded;
@@ -72,7 +81,7 @@ namespace CheatsSelfTest
 
         private IEnumerator Run()
         {
-            yield return Guard("cheats", AllChecks(), _space.Value ? 1800f : 900f);
+            yield return Guard("cheats", AllChecks(), 900f + (_space.Value ? 900f : 0f) + (_unlock.Value ? 900f : 0f));
             Finish();
         }
 
@@ -244,6 +253,7 @@ namespace CheatsSelfTest
                 $"money {(emp ? emp.GetLocalMoney() : -1)} (was {money0}), speed {(pcm ? pcm.GetSpeedMultiplier() : -1)}, jump {(pcm ? pcm.GetJumpMultiplier() : -1)}, noclip {(pcm ? pcm.IsNoClipEnabled() : false)}"
                 + (DayNightCycle.InstanceExists ? $", time {DayNightCycle.Instance.GetTimeOfDay():0.0} deg (was {time0:0.0}), day {DayNightCycle.Instance.GetDayNum()} (was {day0})" : ""));
 
+            if (_unlock.Value) yield return Guard("unlock", UnlockChecks(), 900f);
             if (_space.Value) yield return Guard("space", SpaceChecks(), 900f);
         }
 
@@ -260,6 +270,7 @@ namespace CheatsSelfTest
             _wc.Activation.Value = true;
             yield return Settle();
             foreach (var r in new[] { "Travel", "Spawning", "ClearSpawned", "Teleport", "TimeOfDay", "Weather" }) Rule(r, true);
+            if (_unlock.Value) Rule("UnlockShopItems", true);
             yield return Settle();
 
             yield return MenuRowsNow();
@@ -307,6 +318,8 @@ namespace CheatsSelfTest
             Check("space: every Space vehicle spawns in Space", failed.Count == 0, $"{ok}/{keys.Count} spawned; failed: {string.Join(", ", failed)}");
             Cmd("clearspawned");
             yield return Until(() => count() == 0, 8f, new W());
+
+            if (_unlock.Value) yield return SpaceShipsUnlock();
 
             // Back (the mod's 30 s cooldown counts from the first request).
             float wait = 31f - (Time.realtimeSinceStartup - asked);
@@ -381,6 +394,238 @@ namespace CheatsSelfTest
             }
             catch (Exception e) { Info("space: reading the catalog failed: " + e.Message); }
             return keys;
+        }
+
+        // ---- unlock shop items (only with Unlock = true; it rewrites PlayerData_N.sav, so the runner needs FULL_RESTORE=1) ----
+
+        private sealed class ShopRow { public string Kind, Sub, Name; public Guid Guid; }
+
+        /// <summary>The mod's shop list in use (internal; read by reflection, as the spawn catalog is).</summary>
+        private static List<ShopRow> ModShopList(out string version)
+        {
+            var rows = new List<ShopRow>();
+            version = null;
+            const System.Reflection.BindingFlags S = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+            const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+            var t = Type.GetType("CheatsMenu.ShopList, CheatsMenu");
+            version = t?.GetProperty("ListVersion", S)?.GetValue(null) as string;
+            if (t?.GetProperty("Items", S)?.GetValue(null) is IEnumerable items)
+                foreach (var i in items)
+                {
+                    var it = i.GetType();
+                    rows.Add(new ShopRow
+                    {
+                        Kind = it.GetField("Kind", F)?.GetValue(i)?.ToString(),
+                        Sub = it.GetField("Sub", F)?.GetValue(i) as string,
+                        Name = it.GetField("Name", F)?.GetValue(i) as string,
+                        Guid = it.GetField("Guid", F)?.GetValue(i) is Guid g ? g : System.Guid.Empty,
+                    });
+                }
+            return rows;
+        }
+
+        // The runtime lists, matched here on the game's catalogs without the mod's code: the clothes the game has, the vehicles of one list.
+        private static List<ClothingAssetReference> ShopClothes(List<ShopRow> rows)
+        {
+            var cm = UnitySingleton<ClothingManager>.GetRawInstance();
+            if (!cm) return new List<ClothingAssetReference>();
+            cm.GetClothingReference(System.Guid.Empty);   // bakes the catalog (0.9.6.5's per-type lookup throws before)
+            var all = new Dictionary<Guid, ClothingAssetReference>();
+            foreach (var type in new[] { ClothingSelectionType.Hat, ClothingSelectionType.Top, ClothingSelectionType.Bottom, ClothingSelectionType.Outfit })
+                foreach (var r in cm.GetAllClothingReferences(type) ?? new List<ClothingAssetReference>())
+                    if (r != null && !all.ContainsKey(r.clothingGuid)) all[r.clothingGuid] = r;
+            return rows.Where(r => r.Kind == "Clothes" && all.ContainsKey(r.Guid)).Select(r => all[r.Guid]).ToList();
+        }
+
+        private static List<VehicleAssetReference> ShopVehicles(List<ShopRow> rows, string list)
+        {
+            var vm = UnitySingleton<VehicleManager>.GetRawInstance();
+            if (!vm) return new List<VehicleAssetReference>();
+            return rows.Where(r => r.Kind == "Vehicles" && r.Sub == list).Select(r => vm.GetVehicleReference(r.Guid)).Where(v => v != null).ToList();
+        }
+
+        private static int OwnedClothes(PlayerControllerUnlocker u, List<ClothingAssetReference> l) => l.Count(c => u.IsClothingUnlocked(c));
+        private static int OwnedVehicles(PlayerControllerUnlocker u, List<VehicleAssetReference> l) => l.Count(v => u.IsVehicleUnlocked(v.vehicleGuid));
+
+        /// <summary>Every log line, from every source, while the unlock checks run.</summary>
+        private sealed class LogCapture : ILogListener
+        {
+            public readonly List<string> Lines = new List<string>();
+            public void LogEvent(object sender, LogEventArgs e) { lock (Lines) Lines.Add(e.Data?.ToString() ?? ""); }
+            public void Dispose() { }
+            public List<string> Since(int n) { lock (Lines) return Lines.Skip(n).ToList(); }
+            public int Count { get { lock (Lines) return Lines.Count; } }
+        }
+
+        private LogCapture _log;
+        private int _saves;
+        private void CountSave() => _saves++;
+
+        // The game's own check that completes a mission once a local player owns all its rewards runs on onPersistentDataLoaded,
+        // which an unlock doesn't fire. ClientSendPersistentData does on the host and offline (the RPC loops back), so missions
+        // that would complete do so now. Only the loaded manager's missions: on the island, the island list.
+        private static IEnumerator RunMissionChecks(PlayerController pc)
+        {
+            pc.ClientSendPersistentData();
+            yield return Wait(3f);   // CompleteMission runs the frame after
+        }
+
+        private static HashSet<string> CompletedMissions(out int all)
+        {
+            var wm = UnitySingleton<WorldMissionManager>.GetRawInstance();
+            var list = wm ? wm.GetAllMissions() : null;
+            all = list?.Count ?? 0;
+            return new HashSet<string>(list == null ? new string[0] : list.Where(m => m && m.IsCompleted()).Select(m => m.GetGuidStr() + " " + m.name));
+        }
+
+        private static Dictionary<string, string> MuseumCollections()
+        {
+            var d = new Dictionary<string, string>();
+            var wm = UnitySingleton<WorldMissionManager>.GetRawInstance();
+            if (!wm) return d;
+            foreach (var m in wm.GetAllMissions().OfType<WorldMissionMuseum>())
+                foreach (var c in m.collectionDatas ?? new MissionMuseumCollectionData[0])
+                    if (c) d[m.name + "/" + c.name] = $"{(c.IsUnlocked() ? "unlocked" : "locked")} {c.GetCollectedCount()}/{c.GetCount()}";
+            return d;
+        }
+
+        private static string Diff(HashSet<string> a, HashSet<string> b) =>
+            string.Join(", ", b.Except(a).Select(x => "+" + x).Concat(a.Except(b).Select(x => "-" + x)));
+
+        private static string Diff(Dictionary<string, string> a, Dictionary<string, string> b) =>
+            string.Join(", ", a.Keys.Union(b.Keys).Where(k => !a.TryGetValue(k, out var x) || !b.TryGetValue(k, out var y) || x != y)
+                .Select(k => $"{k}: {(a.TryGetValue(k, out var x) ? x : "none")} -> {(b.TryGetValue(k, out var y) ? y : "none")}"));
+
+        /// <summary>`unlock &lt;kind&gt; confirm`, then wait for the mod's closing notice. Returns the log lines of the run in _runLines.</summary>
+        private List<string> _runLines = new List<string>();
+        private IEnumerator UnlockRun(string kind)
+        {
+            int n0 = _log.Count;
+            Cmd($"unlock {kind} confirm");
+            var w = new W();
+            Func<string, bool> closing = l => l.Contains("[notice]") && !l.Contains("first.") && (l.Contains("Unlocked") || l.Contains("Stopped")
+                || l.Contains("nothing was unlocked") || l.Contains("Nothing unlocked") || l.Contains("already own"));
+            yield return Until(() => _log.Since(n0).Any(l => closing(l) || l.Contains("You already own")), 420f, w);
+            _runLines = _log.Since(n0);
+            Info($"unlock {kind}: finished {w.ok} after {w.t:0} s: {_runLines.LastOrDefault(closing) ?? "(no closing notice)"}");
+            yield return Wait(1f);
+        }
+
+        private IEnumerator UnlockChecks()
+        {
+            var pc = Pc();
+            var u = pc ? pc.GetPlayerControllerUnlocker() : null;
+            if (!u) { Check("unlock: player 1's unlocker exists", false); yield break; }
+            var rows = ModShopList(out var listVersion);
+            Check("unlock: the mod has a shop list", rows.Count > 0, $"{rows.Count} rows, made for game {listVersion}");
+            if (rows.Count == 0) yield break;
+            var clothes = ShopClothes(rows);
+            var island = ShopVehicles(rows, "Game");
+            var ships = ShopVehicles(rows, "Space");
+            Info($"unlock: list for {listVersion}: clothes {rows.Count(r => r.Kind == "Clothes")} listed, {clothes.Count} in the game, {OwnedClothes(u, clothes)} owned; "
+                 + $"island vehicles {rows.Count(r => r.Kind == "Vehicles" && r.Sub == "Game")} listed, {island.Count} in the game, {OwnedVehicles(u, island)} owned; "
+                 + $"Space ships {rows.Count(r => r.Kind == "Vehicles" && r.Sub == "Space")} listed, {ships.Count} in the game, {OwnedVehicles(u, ships)} owned");
+
+            {
+                _wc.Activation.Value = true;
+                yield return Settle();
+                RulesAllOff();
+                yield return Settle();
+
+                // Rule off: refused, nothing starts.
+                int c0 = OwnedClothes(u, clothes), n0 = _log.Count;
+                Cmd("unlock clothes confirm");
+                yield return Wait(4f);
+                Check("unlock: with the rule off, `unlock clothes confirm` is refused (nothing starts, nothing changes)",
+                      OwnedClothes(u, clothes) == c0 && !_log.Since(n0).Any(l => l.Contains("starts unlocking")), $"owned {c0} -> {OwnedClothes(u, clothes)}");
+
+                Rule("UnlockShopItems", true);
+                yield return Settle();
+                yield return MenuRowsNow();
+                Check("unlock: with the rule on, the Cheats page has \"Unlock shop items\"", _rows.Any(t => t.StartsWith("Unlock shop items")), string.Join(" | ", _rows));
+
+                n0 = _log.Count;
+                Cmd("unlock");
+                yield return Frames(3);
+                var counts = _log.Since(n0).Where(l => l.Contains("listed") && l.Contains("found in the game")).ToList();
+                foreach (var l in counts) Info("unlock: mod says: " + l);
+                Check("unlock: `unlock` logs the catalog-match counts (listed, found in the game, owned, to unlock) for clothes and vehicles",
+                      counts.Any(l => l.Contains("clothes pieces")) && counts.Any(l => l.Contains("vehicles")) && counts.All(l => l.Contains("to unlock")), string.Join(" / ", counts));
+
+                yield return RunMissionChecks(pc);
+                var missions0 = CompletedMissions(out int allMissions);
+                var museum0 = MuseumCollections();
+                Info($"unlock: before: {allMissions - missions0.Count} of {allMissions} world missions in this manager still open, "
+                     + $"{museum0.Count(kv => kv.Value.StartsWith("locked"))} of {museum0.Count} museum collections still locked");
+
+                // Clothes.
+                int saves0 = _saves;
+                yield return UnlockRun("clothes");
+                var backupLine = _runLines.FirstOrDefault(l => l.Contains("backed up to "));
+                string backup = backupLine == null ? null : backupLine.Substring(backupLine.IndexOf("backed up to ", StringComparison.Ordinal) + "backed up to ".Length).Trim();
+                bool started = _runLines.Any(l => l.Contains("starts unlocking")), clothesStarted = started;
+                int owned = OwnedClothes(u, clothes);
+                Check("unlock: after `unlock clothes confirm`, every shop clothes piece the game has is owned", owned == clothes.Count, $"{owned} of {clothes.Count}");
+                if (started)
+                {
+                    Check("unlock: the game saved before and after unlocking clothes", _saves - saves0 >= 2, $"{_saves - saves0} saves");
+                    Check("unlock: the world was backed up first, and the backup folder exists",
+                          backup != null && Directory.Exists(backup) && Directory.GetFiles(backup, "*", SearchOption.AllDirectories).Length > 0, backup ?? "no backup line");
+                }
+                else Skip("unlock: save and backup around the clothes unlock", "this character already owned every shop clothes piece");
+
+                // Island vehicles (the island's list only; Space ships unlock in Space).
+                int ships0 = OwnedVehicles(u, ships);
+                saves0 = _saves;
+                yield return UnlockRun("vehicles");
+                started = _runLines.Any(l => l.Contains("starts unlocking"));
+                owned = OwnedVehicles(u, island);
+                Check("unlock: after `unlock vehicles confirm` on the island, every island shop vehicle is owned", owned == island.Count, $"{owned} of {island.Count}");
+                Check("unlock: the island unlock leaves the Space ships alone", OwnedVehicles(u, ships) == ships0, $"{ships0} -> {OwnedVehicles(u, ships)} of {ships.Count}");
+                if (started)
+                {
+                    Check("unlock: the game saved before and after unlocking vehicles", _saves - saves0 >= 2, $"{_saves - saves0} saves");
+                    var lines = string.Join(" / ", _runLines.Where(l => l.Contains("backed up")));
+                    if (clothesStarted) Check("unlock: one backup per slot per session (none for the second kind)", !_runLines.Any(l => l.Contains("backed up to ")), lines);
+                    else Check("unlock: the world was backed up before unlocking vehicles", _runLines.Any(l => l.Contains("backed up to ")), lines);
+                }
+
+                yield return RunMissionChecks(pc);
+                var missions1 = CompletedMissions(out _);
+                var museum1 = MuseumCollections();
+                Check("unlock: the completed world missions are the same before and after", missions0.SetEquals(missions1), Diff(missions0, missions1));
+                Check("unlock: the museum collections are the same before and after", Diff(museum0, museum1).Length == 0, Diff(museum0, museum1));
+                yield return Shot("unlocked");
+            }
+            RulesAllOff();
+            yield return Settle();
+            _wc.Activation.Value = false;
+            yield return Settle();
+        }
+
+        /// <summary>In Space (Space and Unlock both on): `unlock vehicles confirm` there unlocks the Space shop's ships and nothing else.</summary>
+        private IEnumerator SpaceShipsUnlock()
+        {
+            var pc = Pc();
+            var u = pc ? pc.GetPlayerControllerUnlocker() : null;
+            if (!u) { Check("space unlock: player 1's unlocker exists", false); yield break; }
+            var rows = ModShopList(out _);
+            var island = ShopVehicles(rows, "Game");
+            var ships = ShopVehicles(rows, "Space");
+            if (ships.Count == 0) { Check("space unlock: the game has the Space shop's ships", false); yield break; }
+            {
+                int island0 = OwnedVehicles(u, island), saves0 = _saves;
+                yield return RunMissionChecks(pc);
+                var missions0 = CompletedMissions(out int all);
+                Info($"space unlock: {OwnedVehicles(u, ships)} of {ships.Count} ships owned; {all - missions0.Count} of {all} Space-list missions still open");
+                yield return UnlockRun("vehicles");
+                Check("space unlock: in Space, `unlock vehicles confirm` unlocks every Space shop ship", OwnedVehicles(u, ships) == ships.Count, $"{OwnedVehicles(u, ships)} of {ships.Count}");
+                Check("space unlock: it leaves the island vehicles alone", OwnedVehicles(u, island) == island0, $"{island0} -> {OwnedVehicles(u, island)}");
+                if (_runLines.Any(l => l.Contains("starts unlocking"))) Check("space unlock: the game saved before and after", _saves - saves0 >= 2, $"{_saves - saves0} saves");
+                yield return RunMissionChecks(pc);
+                var missions1 = CompletedMissions(out _);
+                Check("space unlock: the completed Space-list missions are the same before and after", missions0.SetEquals(missions1), Diff(missions0, missions1));
+            }
         }
 
         // ---- 1. activation off ----

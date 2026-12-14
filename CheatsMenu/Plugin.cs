@@ -49,6 +49,7 @@ namespace CheatsMenu
             StartFeature("Time and weather", g => TimeWeather.Init(g.Harmony), Rule.TimeOfDay, Rule.Weather);
             StartFeature("Teleport", g => Teleport.Init(g.Harmony), Rule.Teleport);
             StartFeature("Travel", g => Travel.Init(g.Harmony), Rule.Travel);
+            StartFeature("Unlock shop items", ShopUnlocks.Init, Rule.UnlockShopItems);
 
             ModMenu.Add(this, "Cheats", BuildMenu);
             DebugScreen.AddSection(this, "Cheats Menu", DebugLines);
@@ -61,6 +62,7 @@ namespace CheatsMenu
         private void Update()
         {
             Rules.Tick();
+            try { Money.Tick(); } catch (Exception e) { L.LogOnce("money tick", "Money: the per-frame step failed: " + e); }
             if (!refreshMenus) return;
             refreshMenus = false;
             try { ModMenu.Refresh(); } catch (Exception e) { L.LogError("Refreshing the mods menu failed: " + e); }
@@ -103,6 +105,7 @@ namespace CheatsMenu
             Teleport.AddMenuItems(menu);
             Travel.AddMenuItems(menu);
             AddMoney.AddMenuItems(menu);
+            ShopUnlocks.AddMenuItems(menu);
             SandboxCheats.AddMenuItems(menu);
             TimeWeather.AddMenuItems(menu);
         }

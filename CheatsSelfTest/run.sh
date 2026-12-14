@@ -25,7 +25,8 @@ tk_dll="$tk_repo/src/ModdingToolkit/bin/Release/net472/ModdingToolkit.dll"
 tk_xml="${tk_dll%.dll}.xml"
 mod_dll="$mod_dir/CheatsMenu/bin/Release/net472/CheatsMenu.dll"
 # ST_DLL=<dll>: deploy another plugin in place of the self-test (it must log "[selftest] RESULT" when done). EXTRA_ARGS: more exe arguments.
-# ST_SLOT=<1-5>: the world to load (default 5). ST_SPACE=1: also travel to Space and back. Both change the world: they need FULL_RESTORE=1.
+# ST_SLOT=<1-5>: the world to load (default 5). ST_SPACE=1: also travel to Space and back. ST_UNLOCK=1: also unlock the shop items
+# (clothes and the island's vehicles; with ST_SPACE the Space ships too). All three change the world: they need FULL_RESTORE=1.
 st_dll="${ST_DLL:-$here/bin/Release/net472/CheatsSelfTest.dll}"
 ts=$(date +%Y%m%d-%H%M%S)
 out="$WORK/cheatsmenu-selftest/runs/$ts"; mkdir -p "$out" "$WORK/backups"
@@ -48,8 +49,8 @@ cwan_backups=""; [ -n "$copy_id" ] && cwan_backups="$ll/Wobbly Life/CWAN/$copy_i
 mods_snap="$WORK/backups/SaveSlot_5-Mods.bak-$ts"
 full_restore=0; [ "$copy_name" != realcopy-1 ] && [ -n "$copy_id" ] && full_restore=1
 [ -n "${FULL_RESTORE:-}" ] && [ -n "$copy_id" ] && full_restore=1
-if { [ -n "${ST_SLOT:-}" ] || [ -n "${ST_SPACE:-}" ]; } && [ $full_restore != 1 ]; then
-  echo "ST_SLOT and ST_SPACE change the world (travel saves it): run with FULL_RESTORE=1." >&2; exit 1
+if { [ -n "${ST_SLOT:-}" ] || [ -n "${ST_SPACE:-}" ] || [ -n "${ST_UNLOCK:-}" ]; } && [ $full_restore != 1 ]; then
+  echo "ST_SLOT, ST_SPACE and ST_UNLOCK change the world (travel saves it, unlocks rewrite PlayerData_N.sav): run with FULL_RESTORE=1." >&2; exit 1
 fi
 saves_dir="$ll/Wobbly Life/CWAN/$copy_id"
 saves_snap="$WORK/backups/saves-$copy_name.bak-$ts.tar.gz"
@@ -185,6 +186,7 @@ else mkdir -p "$(dirname "$cfg")"; printf '[SelfTest]\nAuto = true\n' > "$cfg"; 
 set_key() { if grep -q "^$1 = " "$cfg"; then sed -i "s/^$1 = .*/$1 = $2/" "$cfg"; else sed -i "/^\[SelfTest\]/a $1 = $2" "$cfg"; fi; }
 [ -n "${ST_SLOT:-}" ] && set_key SaveSlot "$ST_SLOT" && echo "test world: slot $ST_SLOT"
 [ -n "${ST_SPACE:-}" ] && set_key Space true && echo "Space checks on"
+[ -n "${ST_UNLOCK:-}" ] && set_key Unlock true && echo "unlock checks on"
 did_st=1
 mkdir -p "$plugins/CheatsSelfTest"
 cp "$st_dll" "$plugins/CheatsSelfTest/"
@@ -194,7 +196,8 @@ echo "deployed: toolkit $(sha256sum "$tk_dll" | cut -c1-16), CheatsMenu $(sha256
 # ---- 4. run ----
 "$tk_repo/tools/launch-proton.sh" "$copy" "$exe" ${EXTRA_ARGS:-} > "$out/launch.log" 2>&1 &
 launcher=$!; start=$(date +%s); result=""
-while kill -0 $launcher 2>/dev/null && [ $(( $(date +%s)-start )) -lt 1200 ]; do
+limit=1200; [ -n "${ST_UNLOCK:-}" ] && limit=$((limit + 600))
+while kill -0 $launcher 2>/dev/null && [ $(( $(date +%s)-start )) -lt $limit ]; do
   sleep 5
   # Guard: no save redirect means the toolkit didn't load, and the game would write the real Steam saves.
   if [ $(( $(date +%s)-start )) -ge 90 ] && ! { [ -f "$log" ] && [ "$(stat -c %Y "$log")" -ge "$start" ] && grep -q 'saves go to' "$log"; }; then
