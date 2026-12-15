@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.4.0
+
+Needs ModdingToolkit 0.4.4.
+- New world settings, under "For everyone" (off until you turn them on):
+  - **Museum artifacts on the map:** every player sees where the museum artifacts this world hasn't found yet can be had, on their own map and minimap. Dig spots and loose items, the caves, the lab and the temple at their entrance, the four sewer grates, the fishing waters for the sea artifacts, and one icon on each of the three treasure map vendors. The text under an icon names the collection and gives a hint ("Inside the cave", "Wizard potion: Sleep", "Treasure maps: 5 left"). An icon goes when that artifact is found; a place with several artifacts shrinks its list. Rare random drops (vases, fences, mine ore) aren't marked. On the island and in Space. Eight of Space's twelve artifacts lie inside buildings and aren't marked yet.
+  - **Uncaught fish on the map:** the island's fishing waters that still hold a fish this world hasn't caught get an icon, "Uncaught fish: N". Tapping it lists the species, rare first. Junk and the museum's sea artifacts aren't counted. Nothing in Space, where the game keeps no fish record. The fish list comes from the game, so it follows its own fishing book.
+- New console commands `artifacts` and `fish` (like `presents`) say how many icons a world shows.
+- On a joined world, the icons come from your own world's record, and showing them marks your own world as cheated, like the other settings that help progress. A notice says so when you join.
 ## 0.3.0
 
 Needs ModdingToolkit 0.4.3.

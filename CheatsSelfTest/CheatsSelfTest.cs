@@ -37,11 +37,12 @@ namespace CheatsSelfTest
         private ConfigEntry<bool> _unlock;
         private ConfigEntry<bool> _presents;
         private ConfigEntry<bool> _minigames;
+        private ConfigEntry<bool> _artifacts, _fish;
         private static int _pass, _fail, _skip, _shot;
         private static string _shotDir;
         private bool _started, _island;
 
-        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel", "UnlockShopItems", "PresentsOnMap", "EasyFishing", "EasyDisco", "EasyArcade" };
+        private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel", "UnlockShopItems", "PresentsOnMap", "ArtifactsOnMap", "FishOnMap", "EasyFishing", "EasyDisco", "EasyArcade" };
 
         private BaseUnityPlugin _mod;
         private WorldConfigFile _wc;
@@ -57,6 +58,9 @@ namespace CheatsSelfTest
             _unlock = Config.Bind("SelfTest", "Unlock", false, "Also unlock the shop items (clothes, the island's vehicles, and with Space the Space ships). It rewrites PlayerData_N.sav: run with FULL_RESTORE=1.");
             _presents = Config.Bind("SelfTest", "Presents", false, "Also check presents on the map (icon counts for player 1, one present marked collected in memory only, nothing saved). With Space it checks Space too.");
             _minigames = Config.Bind("SelfTest", "Minigames", false, "Also check the easy mini-games (patches applied, easy fish, disco interval, Plumbers speed). Writes nothing to the save.");
+            _artifacts = Config.Bind("SelfTest", "Artifacts", false, "Also check museum artifacts on the map (icons against the table and the museum's found state; one artifact marked found in memory and put back, never saved). With Space it checks Space too.");
+            _fish = Config.Bind("SelfTest", "Fish", false, "Also check uncaught fish on the map (read only: icons against the caught fish, SampleArea at every icon point; nothing in Space).");
+            ForceWindow();
             if (_unlock.Value || _presents.Value)
             {
                 // For the whole run: a Guard that times out drops its enumerator without running finally blocks.
@@ -261,6 +265,8 @@ namespace CheatsSelfTest
             if (_presents.Value) yield return Guard("presents", PresentsChecks(false), 300f);
             if (_space.Value) yield return Guard("space", SpaceChecks(), 900f);
             if (_minigames.Value) yield return Guard("minigames", MinigameChecks(), 300f);
+            if (_artifacts.Value) yield return Guard("artifacts", ArtifactChecks(false), 300f);
+            if (_fish.Value) yield return Guard("fish", FishChecks(false), 300f);
         }
 
         // ---- Space (only with Space = true; travelling saves the world) ----
@@ -331,6 +337,13 @@ namespace CheatsSelfTest
                 yield return Guard("presents (Space)", PresentsChecks(true), 300f);
                 // PresentsChecks ends with every rule off; the trip back needs Travel again.
                 Rule("Travel", true);
+                yield return Settle();
+            }
+            if (_artifacts.Value || _fish.Value)
+            {
+                if (_artifacts.Value) yield return Guard("artifacts (Space)", ArtifactChecks(true), 300f);
+                if (_fish.Value) yield return Guard("fish (Space)", FishChecks(true), 120f);
+                Rule("Travel", true);   // the checks end with every rule off
                 yield return Settle();
             }
 
