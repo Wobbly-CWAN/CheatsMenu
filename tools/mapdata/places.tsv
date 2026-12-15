@@ -1,0 +1,108 @@
+# Hand-curated map places for Cheats Menu's "Museum artifacts on the map" and "Uncaught fish on the map". tools/mapdata/gen.py turns this
+# plus the research extracts into CheatsMenu/Data/artifacts.tsv and fish-areas.tsv, and checks the placement rules.
+# Tab separated. Positions are game 1.2 world metres; only x and z place an icon, y greys it on the minimap when a player is 15 m or more
+# above or below. '-' means empty.
+#
+# table      artifact | fish | collection | waive | skip
+# place      a short id, unique per table
+# world      Island | Space
+# x y z      where the icon goes (for derive 'offset45' this is the base point the generator moves away from)
+# kind       artifacts: item | entrance | grate | fishing | vendor. fish: fish. skip/waive/collection: -
+# hint       artifacts: the hint shown under the title (vendors: the vendor's name). fish: the area's description
+# extra      artifact: 'prefix=Name;prefix=Name', the first 8 hex digits of each artifact GUID (see research/artifact_sources.tsv) and its name.
+#            fish: the game's FishAreaScriptableObject name. collection: the key in artifact_sources.tsv. skip: prefixes. waive: see below.
+# derive     '-' | in@<area>  (the generator checks the point lies in that fishing area)
+#            | offset45@<area>  (the generator moves the base point 45 m inside that area, in the direction with the most room)
+#
+# Placement rules the generator enforces (it stops with exit code 2 when one is broken):
+#  - 40 m or more (x/z) between any two mod icons in a world, and from the game's own Treasure Hunt (vendor), Museum and Fishing Job icons;
+#  - every artifact GUID of the research list has a place, or is skipped here on purpose; the ones with no place yet are listed
+#    (and 'gen.py --strict' fails on them);
+#  - every fish point is inside its area's colour on the decoded fishing texture.
+# A 'waive' row lets one place stay closer than 40 m to one game icon: place = the place id, extra = the game sprite name, hint = why.
+table	place	world	x	y	z	kind	hint	extra	derive
+collection	Ancient Fossils_Collection	-	-	-	-	-	Ancient Fossils	Ancient Fossils_Collection	-
+collection	Cave_Collection	-	-	-	-	-	Cave	Cave_Collection	-
+collection	Dino_Fosseils_Collection	-	-	-	-	-	Dino Fossils	Dino_Fosseils_Collection	-
+collection	EarlyWobblies_Collection	-	-	-	-	-	Early Wobblies	EarlyWobblies_Collection	-
+collection	Gold_Collection	-	-	-	-	-	Gold	Gold_Collection	-
+collection	Ice Cave_Collection	-	-	-	-	-	Ice Cave	Ice Cave_Collection	-
+collection	Jungle_Collection	-	-	-	-	-	Jungle	Jungle_Collection	-
+collection	Ocean_Collection	-	-	-	-	-	Ocean	Ocean_Collection	-
+collection	ParadiseIsland_Collection	-	-	-	-	-	Paradise Island	ParadiseIsland_Collection	-
+collection	Sewer_Collection	-	-	-	-	-	Sewer	Sewer_Collection	-
+collection	TRex_Collection	-	-	-	-	-	T-Rex	TRex_Collection	-
+collection	Treasure_Collection	-	-	-	-	-	Treasure	Treasure_Collection	-
+collection	Wizard_Collection	-	-	-	-	-	Wizard	Wizard_Collection	-
+collection	Explorer_Collection	-	-	-	-	-	Explorer	Explorer_Collection	-
+collection	Living Space_Collection	-	-	-	-	-	Living Space	Living Space_Collection	-
+collection	Mystery_Collection	-	-	-	-	-	Mystery	Mystery_Collection	-
+
+# ---- Island: fixed spots (dig spots, placed items, breakable rocks, wizard potion spawners) ----
+artifact	giant-shell	Island	1192.0	10.3	365.1	item	Dig here with the metal detector	8eb0929d=Giant Shell	-
+artifact	shark-tooth	Island	796.5	8.9	1258.3	item	Dig here with the metal detector	20294c85=Shark Tooth	-
+artifact	dino-egg	Island	-697.4	69.3	-228.1	item	Dig here with the metal detector	d3c0ce69=Dino Egg	-
+artifact	first-wheel	Island	741.6	84.1	-452.4	item	Dig here with the metal detector	ee0d4e07=First Wheel	-
+artifact	trex-tail	Island	-1076.6	56.2	-161.4	item	Dig here with the metal detector	39d98201=Tail Part	-
+artifact	trex-jaw	Island	618.2	12.8	935.0	item	In a breakable rock here	335b1c33=Jaw Part	-
+artifact	gold-ring	Island	-220.7	41.5	-345.2	item	Lying out in the open	e7f9537f=Gold Ring	-
+artifact	venus-flytrap	Island	1031.9	7.0	222.6	item	Lying out in the open	6a3eadd9=Venus Fly Trap	-
+artifact	cocktail	Island	475.9	42.6	-1093.5	item	Lying out in the open	dd24ead5=Cocktail	-
+artifact	resort-flower	Island	1023.8	54.2	-1092.6	item	Lying out in the open	dd7f82d3=Flower	-
+artifact	golf-club	Island	1053.0	86.7	-993.1	item	Locked in the trophy case here	598ce5fa=Gold Golf Club	-
+artifact	golf-ball	Island	1013.9	89.9	-1015.7	item	Part of the statue here	60bc1ba4=Emerald Golf Ball	-
+artifact	wizard-hat	Island	547.64	22.08	-251.96	item	Wizard potion: Sleep	20a056f4=Hat	-
+artifact	wizard-book	Island	-1212.09	65.47	691.35	item	Wizard potion: Small Head	c28c7542=Magic Book	-
+artifact	wizard-robe	Island	-93.82	250.11	640.94	item	Wizard potion: Fly Away	539dc9a4=Robe	-
+artifact	wizard-staff	Island	-796.44	13.51	-661.66	item	Wizard potion: Big Head	611dae38=Staff	-
+# ---- Island: interiors (the icon is at the entrance) and sewer grates ----
+artifact	cave-pond	Island	-881.4	74.4	789.9	entrance	Inside the cave (the water entrance)	a52f5645=Amethyst	-
+artifact	cave-coin	Island	-563.5	9.2	323.1	entrance	Inside the cave	5e414f4d=Jade	-
+artifact	cave-zipline	Island	173.0	123.3	936.7	entrance	Inside the cave	0f96072c=Ruby	-
+artifact	cave-crystal	Island	1166.0	51.3	-1107.4	entrance	Inside the cave	bb398939=Saphire	-
+artifact	cave-knight	Island	-529.6	11.7	1068.6	entrance	Inside the cave	e60d5ff8=Wobbly Sceptre	-
+artifact	lab	Island	-166.7	168.0	866.9	entrance	Inside the lab	a7936c85=Mosquito in Amber	-
+artifact	temple-04	Island	916.4	74.6	565.5	entrance	Inside the temple	51a44e1b=Ancient Wobbly Bomb	-
+artifact	ice-cave	Island	-107.0	357.4	874.4	entrance	Inside the ice cave	55822b4f=Mammoth Tusk;a78ab006=Penguin Hockey Stick;45582ab5=Ice Sculpture;5e7b5ec0=Yeti Fur	-
+artifact	sewer-baby-tooth	Island	-499.6	11.5	-769.0	grate	Behind the sewer grate	8a287c9e=Baby Tooth	-
+artifact	sewer-blueprints	Island	42.5	249.9	820.1	grate	Behind the sewer grate	a121dc11=Blueprints	-
+artifact	sewer-toilet	Island	882.0	81.2	-983.0	grate	Behind the sewer grate	3510fcb1=Golden Toilet	-
+artifact	sewer-lipstick	Island	-1194.6	56.6	94.9	grate	Behind the sewer grate	8f7887a3=Lipstick	-
+# ---- Island: treasure map vendors. The icon is 40 m north of the game's Treasure Hunt icon (the City one moves north, away from the Gold Ring). ----
+artifact	vendor-city	Island	-223.3	39.7	-294.2	vendor	City vendor	2a48e67d=Ammonite;c37d7b26=Early Wobbly Spear;d8a9b82f=First Pizza;ca29271b=Arm Part;ce34c611=Ancient Crown	-
+artifact	vendor-mountain	Island	-341.3	117.9	1063.1	vendor	Mountain vendor	f8066145=Trilobite;e332028d=Dino Claw;7ef70d52=Gold Pants;e0148356=Leg Part;2d6536f4=Wobbly Stone	-
+artifact	vendor-jungle	Island	1306.0	7.2	948.2	vendor	Jungle vendor	eff78d24=Fossilised Plant;ce35e355=Dino Footprint;83377240=Dino Dropping;954e2e4b=Wobbly Club;96c81d17=Wobbly Amulet;18993744=Ancient Wobbly Mask	-
+# ---- Island: fishing waters. Each is 45 m inside its area, away from where the fish icon goes. Pearl and Turtle Shell are derived. ----
+artifact	fishing-clam	Island	-45.1	10	-826.3	fishing	Caught by fishing here	cfd57e7a=Clam Shell	in@DeepSea_FishAreaScriptableObject
+artifact	fishing-coral-east	Island	1342.2	10	1382.5	fishing	Caught by fishing here	52c9edb5=Coral	in@Coral_FishAreaScriptableObject
+artifact	fishing-coral-west	Island	574.3	10	1294.0	fishing	Caught by fishing here	52c9edb5=Coral	in@Coral_FishAreaScriptableObject
+artifact	fishing-pearl	Island	883.2	10	-633.6	fishing	Caught by fishing here	bff20aab=Pearl	offset45@Shipwreck_FishAreaScriptableObject
+artifact	fishing-turtle	Island	279.7	10	-1205.5	fishing	Caught by fishing here	0238e3a3=Turtle Shell	offset45@ParadiseIslandBeach_FishAreaScriptableObject
+# ---- Island: left off on purpose (rare random drops from vases, fences and mine ore) ----
+skip	random-drops	Island	-	-	-	-	Goblet (vases), Ancient Scroll (fences), Fossilised Present (fences), Uranium Gems (mine ore)	19d45d3f;99480e9a;c44137cb;a3dd5199	-
+# ---- Island: waivers ----
+waive	gold-ring	Island	-	-	-	-	The ring lies 11 m from the City vendor's game icon; the icon stays on the real spot, and the vendor's own icon is 40 m north	Minimap Icons_Treasure Hunt	-
+
+# ---- Space: placed in the open ----
+artifact	space-footprint	Space	1282.8	-3.2	226.0	item	Lying out in the open	837c22dc=First Footprint	-
+artifact	space-spoon	Space	-628.9	-105.3	932.0	item	Lying out in the open	33ce6d31=Zero Gravity Spoon	-
+artifact	space-crystal	Space	-345.0	-410.2	-488.0	item	In a breakable asteroid rock here	a53a2046=MultiDimensional Crystal	-
+artifact	space-fish-skeleton	Space	-888.0	-156.7	824.7	fishing	Caught by fishing in the ponds here	951c731f=Asteroid Fish Skeleton	in@Space_AsteroidFishSkeletonArtefact_FishAreaScriptableObject
+# ---- Space: interiors. NO PLACE YET (entrances are being researched): Mission Flag 694a1ba2, Station Plans 26757e33, Island photo f71d8296,
+# ---- Bug Egg c8829f30, Space Seed d069d502, Void Plant a25999e6, Mini WormHole da2144fc (CargoBay), Resonating BubbleStone 19233fde (AsteroidMine).
+# ---- Add a row per entrance here when it's found. The generator lists the GUIDs that still have no place. ----
+
+# ---- Fish: one icon per area (two for Coral, five for FreshWater); interior points, DeepSea at its representative point. Not here on purpose
+# ---- (owner): ParadiseIslandBeach, Shipwreck and the two BadFishing areas. Nothing for Space. y is the sea's surface (about 10); the lakes' y is an estimate. ----
+fish	default	Island	481.9	10	504.0	fish	Shallow water along any coast or between the islands	Default_FishAreaScriptableObject	in@Default_FishAreaScriptableObject
+fish	deepsea	Island	-90.1	10	-826.3	fish	The deep sea around the island	DeepSea_FishAreaScriptableObject	in@DeepSea_FishAreaScriptableObject
+fish	tropical	Island	-93.2	10	1458.3	fish	The tropical sea in the north and north-east	Tropical_FishAreaScriptableObject	in@Tropical_FishAreaScriptableObject
+fish	coral-east	Island	1297.2	10	1382.5	fish	A coral reef	Coral_FishAreaScriptableObject	in@Coral_FishAreaScriptableObject
+fish	coral-west	Island	529.3	10	1294.0	fish	A coral reef	Coral_FishAreaScriptableObject	in@Coral_FishAreaScriptableObject
+fish	dock	Island	-289.1	10	-744.2	fish	The sea off the docks in the south-west	Dock_FishAreaScriptableObject	in@Dock_FishAreaScriptableObject
+fish	fresh-jungle-lake	Island	970.7	30	852.6	fish	A lake or river	FreshWater_FishAreaScriptableObject	in@FreshWater_FishAreaScriptableObject
+fish	fresh-east	Island	1111.5	17	535.7	fish	A lake or river	FreshWater_FishAreaScriptableObject	in@FreshWater_FishAreaScriptableObject
+fish	fresh-pond	Island	-849.6	74.4	821.7	fish	A lake or river	FreshWater_FishAreaScriptableObject	in@FreshWater_FishAreaScriptableObject
+fish	fresh-wizard	Island	516.3	22	-221.6	fish	A lake or river	FreshWater_FishAreaScriptableObject	in@FreshWater_FishAreaScriptableObject
+fish	fresh-south	Island	810.2	12	-1290.7	fish	A lake or river	FreshWater_FishAreaScriptableObject	in@FreshWater_FishAreaScriptableObject
+fish	ice	Island	-589.3	170	545.1	fish	A frozen lake: ice fishing	Ice Fishing_FishAreaScriptableObject	in@Ice Fishing_FishAreaScriptableObject
