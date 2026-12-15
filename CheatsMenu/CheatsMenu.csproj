@@ -7,14 +7,14 @@
     <AssemblyName>CheatsMenu</AssemblyName>
     <RootNamespace>CheatsMenu</RootNamespace>
     <Product>CheatsMenu</Product>
-    <Version>0.3.0</Version>
+    <Version>0.4.0</Version>
     <!-- Used by BepInEx.PluginInfoProps to generate MyPluginInfo. -->
     <BepInExPluginGuid>cwan.cheatsmenu</BepInExPluginGuid>
     <BepInExPluginName>Cheats Menu</BepInExPluginName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
-    <!-- A toolkit build that isn't on nuget.org yet: -p:ToolkitVersion=0.4.3-dev.<stamp> -p:RestoreConfigFile=<a copy of NuGet.Config with the local feed added and mapped> (packageSourceMapping sends every package to nuget.org, so RestoreAdditionalProjectSources alone fails with NU1102). -->
-    <ToolkitVersion Condition="'$(ToolkitVersion)' == ''">0.4.*</ToolkitVersion>
+    <!-- A toolkit build that isn't on nuget.org yet: -p:ToolkitVersion=0.4.4-dev.<stamp> -p:RestoreConfigFile=<a copy of NuGet.Config with the local feed added and mapped> (packageSourceMapping sends every package to nuget.org, so RestoreAdditionalProjectSources alone fails with NU1102). -->
+    <ToolkitVersion Condition="'$(ToolkitVersion)' == ''">0.4.4</ToolkitVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,6 +29,9 @@
     <!-- Shop item lists, one per game version (written by tools/unlockdata). A wildcard, so the build works with none;
          the mod finds them by name at runtime, whatever the manifest prefix. -->
     <EmbeddedResource Include="Data/shop-items-*.tsv" />
+    <!-- Map icon places for the museum artifacts and the uncaught fish (written by tools/mapdata). -->
+    <EmbeddedResource Include="Data/artifacts.tsv" />
+    <EmbeddedResource Include="Data/fish-areas.tsv" />
   </ItemGroup>
 
   <!-- Game types. By default the WobblyLife.GameLibs package (stripped, publicized, compile-time only).

@@ -34,7 +34,7 @@ namespace CheatsMenu
         }
 
         private static bool WarnsOnRule(Rule r) =>
-            r == Rule.EasyFishing || r == Rule.EasyArcade || r == Rule.PresentsOnMap || r == Rule.NoTimeLimits || r == Rule.EasyDisco;
+            r == Rule.EasyFishing || r == Rule.EasyArcade || r == Rule.PresentsOnMap || r == Rule.ArtifactsOnMap || r == Rule.FishOnMap || r == Rule.NoTimeLimits || r == Rule.EasyDisco;
 
         private static void OnRuleChanged(Rule r, bool on)
         {

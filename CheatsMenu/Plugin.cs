@@ -11,7 +11,7 @@ namespace CheatsMenu
     // Cheat rules for free-roam worlds. Player 1 on the host turns them on per world (pause > Mods > This world);
     // everyone uses the allowed ones from the in-game mods menu. The host enforces every rule.
     [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-    [BepInDependency("cwan.moddingtoolkit", "0.4.3")]
+    [BepInDependency("cwan.moddingtoolkit", "0.4.4")]
     [ModNetwork(NetworkSide.Host)]
     [TestedGameVersions("0.9.6.5", "1.0.0.3", "1.1.0.0", "1.2.0.0")]
     public class Plugin : ToolkitMod
@@ -52,6 +52,8 @@ namespace CheatsMenu
             StartFeature("Travel", g => Travel.Init(g.Harmony), Rule.Travel);
             StartFeature("Unlock shop items", ShopUnlocks.Init, Rule.UnlockShopItems);
             StartFeature("Presents on the map", Presents.Init, Rule.PresentsOnMap);
+            StartFeature("Museum artifacts on the map", Artifacts.Init, Rule.ArtifactsOnMap);
+            StartFeature("Uncaught fish on the map", FishMap.Init, Rule.FishOnMap);
             StartFeature("Easy fishing", g => EasyFishing.Init(g.Harmony), Rule.EasyFishing);
             StartFeature("Easy disco job", g => EasyDisco.Init(g.Harmony), Rule.EasyDisco);
             StartFeature("Easy arcade games", g => EasyArcade.Init(g.Harmony), Rule.EasyArcade);
@@ -68,6 +70,8 @@ namespace CheatsMenu
         {
             Rules.Tick();
             Presents.Tick();
+            Artifacts.Tick();
+            FishMap.Tick();
             try { ClientMark.Tick(); } catch (Exception e) { L.LogOnce("client mark tick", "Client mark: the per-frame step failed: " + e); }
             if (!refreshMenus) return;
             refreshMenus = false;
