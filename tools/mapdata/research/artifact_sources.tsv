@@ -1,0 +1,77 @@
+world	collection	artifact	guid	source	position_xyz	scene_or_note	object
+Island	Ancient Fossils_Collection	Artifact_AncientFossils_Ammonite	2a48e67d-e8ec-4867-85e5-766643144a08	job	City dispensor (-223.3,39.7,-334.3)		
+Island	Ancient Fossils_Collection	Artifact_AncientFossils_Fossilised_Plant	eff78d24-15a9-427c-88cf-38708683a852	job	Jungle dispensor (1306.0,7.2,908.1)		
+Island	Ancient Fossils_Collection	Artifact_AncientFossils_Giant_Shell	8eb0929d-bda8-4ac4-a04f-8a45aa4c33b3	spot	(1192.0, 10.3, 365.1)	WobblyIsland_11,3	TreasureSpot_Cross_2
+Island	Ancient Fossils_Collection	Artifact_AncientFossils_Shark Tooth	20294c85-1139-447c-a638-7f3ea1d4eb7d	spot	(796.5, 8.9, 1258.3)	WobblyIsland_7,12	TreasureSpot_Cross_1
+Island	Ancient Fossils_Collection	Artifact_AncientFossils_Trilobite	f8066145-e4b7-4184-a700-305ced9f5714	job	Mountain/Northern dispensor (-341.3,117.9,1023.0)		
+Island	Cave_Collection	Artifact Cave Amethyst	a52f5645-bb49-462d-89ac-845ecd536efd	crystal100	(-856.8, 48.9, 765.4)	WobblyIsland_Special_Cave_Pond	CoinRoom_CrystalWall_1
+Island	Cave_Collection	Artifact Cave Amethyst	a52f5645-bb49-462d-89ac-845ecd536efd	rand_prefabonly	(0.0, 0.0, 0.0)	prefab 8eef7791	Amethyst_CrystalWall
+Island	Cave_Collection	Artifact Cave Jade	5e414f4d-c383-40be-ad65-bc1cb2c6c950	crystal100	(-462.9, 13.2, 75.4)	WobblyIsland_Special_Cave_Coin	Jade_CrystalWall
+Island	Cave_Collection	Artifact Cave Jade	5e414f4d-c383-40be-ad65-bc1cb2c6c950	rand_prefabonly	(0.0, 0.0, 0.0)	prefab 5e1e06ac	Jade_CrystalWall
+Island	Cave_Collection	Artifact Cave Ruby	0f96072c-0ea1-4229-bb77-3b57720ef5df	crystal100	(118.0, 124.6, 956.3)	WobblyIsland_Special_Cave_Zipline	Ruby_CrystalWall
+Island	Cave_Collection	Artifact Cave Ruby	0f96072c-0ea1-4229-bb77-3b57720ef5df	rand_prefabonly	(0.0, 0.0, 0.0)	prefab 733eb127	Ruby_CrystalWall
+Island	Cave_Collection	Artifact Cave Saphire	bb398939-c37a-458d-8bab-bd37c7a2fbeb	crystal100	(1109.9, 49.9, -1093.4)	WobblyIsland_Special_Cave_Crystal	Saphire_CrystalWall
+Island	Cave_Collection	Artifact Cave Saphire	bb398939-c37a-458d-8bab-bd37c7a2fbeb	rand_prefabonly	(0.0, 0.0, 0.0)	prefab a6dec4a3	Saphire_CrystalWall
+Island	Dino_Fosseils_Collection	Artifact_Dino Egg	d3c0ce69-f84b-4076-996b-0571c269b767	spot	(-697.4, 69.3, -228.1)	WobblyIsland_-7,-3	TreasureSpot_Cross
+Island	Dino_Fosseils_Collection	Artifact_Dino Footprint	ce35e355-aee1-44b8-8e24-fa3b0ce43a43	job	Jungle dispensor (1306.0,7.2,908.1)		
+Island	Dino_Fosseils_Collection	Artifact_Dino_Claw	e332028d-efea-465d-ad1f-75a74f4a3fad	job	Mountain/Northern dispensor (-341.3,117.9,1023.0)		
+Island	Dino_Fosseils_Collection	Artifact_Dino_Dropping	83377240-df30-4913-b63d-e5cdeed3dbe8	job	Jungle dispensor (1306.0,7.2,908.1)		
+Island	Dino_Fosseils_Collection	Artifact_Dino_Mosquito_in_Amber_resin	a7936c85-6d0b-46ef-b514-94b39d933754	placed	(-373.9, -231.5, 879.7)	WobblyIsland_Special_Lab_Main	Artifact_Dino_Mosquito_in_Amber_resin
+Island	EarlyWobblies_Collection	Artifact_EarlyWobbly_EarlyWobblySpear	c37d7b26-6743-4c61-a455-d866ca90e0ae	job	City dispensor (-223.3,39.7,-334.3)		
+Island	EarlyWobblies_Collection	Artifact_EarlyWobbly_FirstWheel	ee0d4e07-749a-49d7-9cf5-82b8f7a4a16c	spot	(741.6, 84.1, -452.4)	WobblyIsland_7,-5	TreasureSpot_Cross_3
+Island	EarlyWobblies_Collection	Artifact_EarlyWobbly_First_Pizza	d8a9b82f-f084-4627-a55f-7f1cfe613583	job	City dispensor (-223.3,39.7,-334.3)		
+Island	EarlyWobblies_Collection	Artifact_EarlyWobbly_Fossilised_Present	c44137cb-3aaa-4f99-b103-8430cd9d63f2	random%3	67 Fence		
+Island	EarlyWobblies_Collection	Artifact_EarlyWobbly_Wobbly_Club	954e2e4b-ace0-48a0-9e07-bdbe98ccc033	job	Jungle dispensor (1306.0,7.2,908.1)		
+Island	Gold_Collection	Artifact_Gold_Gold_Pants	7ef70d52-b9df-43fd-9a8a-95d38f47436e	job	Mountain/Northern dispensor (-341.3,117.9,1023.0)		
+Island	Gold_Collection	Artifact_Gold_Gold_Ring	e7f9537f-242b-4093-88b3-5e91b75e4ee2	placed	(-220.7, 41.5, -345.2)	WobblyIsland_-3,-4	Artifact_Gold_Gold_Ring
+Island	Gold_Collection	Artifact_Gold_Gold_Ring	e7f9537f-242b-4093-88b3-5e91b75e4ee2	propshop	buyable prop item		
+Island	Gold_Collection	Artifact_Gold_Wobbly_Amulet	96c81d17-48d7-4ce5-9740-af170cc6bd7c	job	Jungle dispensor (1306.0,7.2,908.1)		
+Island	Gold_Collection	Artifact_Gold_Wobbly_Sceptre	e60d5ff8-a7d7-44db-84f4-41a1f2c3de75	knight	(-456.5, 13.0, 957.8)	WobblyIsland_Special_Cave_Knight	KnightSwordHole
+Island	Ice Cave_Collection	Artifact_IceCave_Mamoth Tusk	55822b4f-fcda-401b-b5c9-07baed186056	spot	(-281.2, 298.9, 835.4)	WobblyIsland_Special_IceCave	TreasureSpot_Cross
+Island	Ice Cave_Collection	Artifact_IceCave_Penguin Hockey Stick	a78ab006-95fe-4874-b59b-94364f2a58e8	trader	(-191.6, 299.5, 812.8)	WobblyIsland_Special_IceCave	Trader Fish for Hockey Stick
+Island	Ice Cave_Collection	Artifact_IceCave_Penguin Ice Sculpture	45582ab5-6470-4f84-827f-2234c3e75e8a	fence100	(-141.9, 358.5, 853.9)	WobblyIsland_Special_IceCave	IceBlock
+Island	Ice Cave_Collection	Artifact_IceCave_Penguin Ice Sculpture	45582ab5-6470-4f84-827f-2234c3e75e8a	rand_prefabonly	(-141.9, 358.5, 853.9)	prefab acb619ee	IceBlock
+Island	Ice Cave_Collection	Artifact_IceCave_Yeti Fur	5e7b5ec0-6f4c-4adb-bfbb-453f2b261ce7	placed	(-349.7, 232.3, 837.1)	WobblyIsland_Special_IceCave	Artifact_IceCave_Yeti Fur
+Island	Jungle_Collection	Artifact_Jungle_Ancient_Wobbly_Bomb	51a44e1b-f7e1-4a71-8a57-405731f882ab	placed	(988.0, -95.6, 578.9)	WobblyIsland_Special_Temple_04	Artifact_Jungle_Ancient_Wobbly_Bomb
+Island	Jungle_Collection	Artifact_Jungle_Ancient_Wobbly_Mask	18993744-c7bf-4e3f-a8c7-2572cc014ca8	job	Jungle dispensor (1306.0,7.2,908.1)		
+Island	Jungle_Collection	Artifact_Jungle_Venus_FlyTrap	6a3eadd9-170b-4050-b94b-868183f01952	placed	(1031.9, 7.0, 222.6)	WobblyIsland_10,2	Artifact_Jungle_Venus_FlyTrap
+Island	Jungle_Collection	Artifact_Jungle_Wobbly_Stone	2d6536f4-c1b0-41bd-a4a6-ed8ab1481c53	job	Mountain/Northern dispensor (-341.3,117.9,1023.0)		
+Island	Ocean_Collection	Artifact_Ocean_ClamShell_Static	cfd57e7a-c66e-44b5-92a8-e5fd73eaccd2	fishing	region-based		
+Island	Ocean_Collection	Artifact_Ocean_Coral	52c9edb5-88f7-4eea-b923-de1a9ec7ef9d	fishing	region-based		
+Island	Ocean_Collection	Artifact_Ocean_Pearl_Static	bff20aab-ebea-4305-8246-197c1b1459cc	fishing	region-based		
+Island	Ocean_Collection	Artifact_Ocean_Turtle Shell	0238e3a3-4fbf-4127-b50c-23a2b9416b9c	fishing	region-based		
+Island	ParadiseIsland_Collection	Artifact_Cocktail	dd24ead5-e7dc-4a67-ae2f-7743b043ff81	placed	(475.9, 42.6, -1093.5)	WobblyIsland_4,-11	Artifact_Cocktail
+Island	ParadiseIsland_Collection	Artifact_ParadiseIsland_Flower	dd7f82d3-4861-431f-9de7-6b0f3ef91ebf	placed	(1023.8, 54.2, -1092.6)	WobblyIsland_10,-11	Artifact_Resort_Flower
+Island	ParadiseIsland_Collection	Artifact_ParadiseIsland_GolfClub_Gold	598ce5fa-2cc5-45cb-95fd-473ca74a0a4d	placed	(1053.0, 89.0, -993.1)	WobblyIsland_10,-10	GolfClub_Gold
+Island	ParadiseIsland_Collection	Artifact_ParadiseIsland_GolfClub_Gold	598ce5fa-2cc5-45cb-95fd-473ca74a0a4d	GolfTrophyCaseGoldClub	(1053.0, 86.7, -993.1)	WobblyIsland_10,-10	TrophyCase
+Island	ParadiseIsland_Collection	Artifact_ParadiseIsland_Golf_Ball_Emerald	60bc1ba4-9504-4eea-b10c-0e1dc2217c00	GolfStatueBall	(1013.9, 89.9, -1015.7)	WobblyIsland_10,-11	Ball
+Island	Sewer_Collection	Artifact_Sewer_Baby Tooth	8a287c9e-3fca-4020-8480-02cee6880e86	sewergrate	(-499.6, 11.5, -769.0)	WobblyIsland_-5,-8	SewerGrate_World_12
+Island	Sewer_Collection	Artifact_Sewer_Blueprints	a121dc11-ede0-4a78-b447-eab613afd3ba	sewergrate	(42.5, 249.9, 820.1)	WobblyIsland_0,8	SewerGrate_World_14
+Island	Sewer_Collection	Artifact_Sewer_Goldern Toilet	3510fcb1-b49b-4641-9376-87fa28002277	sewergrate	(882.0, 81.2, -983.0)	WobblyIsland_8,-10	SewerGrate_World_13
+Island	Sewer_Collection	Artifact_Sewer_Lipstick	8f7887a3-e355-4bff-9ae1-6c6a8d27fd2c	placed	(-1186.8, -154.9, 135.0)	WobblyIsland_Special_Sewer_Museum_V1	Artifact_Sewer_Lipstick
+Island	TRex_Collection	Artifact_Trex_ArmPart	ca29271b-a62d-4f30-8986-6f96c259d2ea	job	City dispensor (-223.3,39.7,-334.3)		
+Island	TRex_Collection	Artifact_Trex_JawPart	335b1c33-1be4-43bb-8eef-4e9c224d8536	rand_prefabonly	(-388.9, 121.0, 991.2)	prefab 052b6a75	Breakable_Rock_TRex_Jaw_Inside
+Island	TRex_Collection	Artifact_Trex_JawPart	335b1c33-1be4-43bb-8eef-4e9c224d8536	fence100	(618.2, 12.8, 935.0)	WobblyIsland_6,9	Breakable_Rock
+Island	TRex_Collection	Artifact_Trex_LegPart	e0148356-83f9-4e0c-a43e-27a8975adb5f	job	Mountain/Northern dispensor (-341.3,117.9,1023.0)		
+Island	TRex_Collection	Artifact_Trex_TailPart	39d98201-7951-4bb8-b669-e4f0e85a70d2	spot	(-1076.6, 56.2, -161.4)	WobblyIsland_-11,-2	TreasureSpot_Cross_4
+Island	Treasure_Collection	Artifact_Treasure_Ancient_Crown	ce34c611-1e24-4361-8776-34e5cf8c10ce	job	City dispensor (-223.3,39.7,-334.3)		
+Island	Treasure_Collection	Artifact_Treasure_Ancient_Scroll	99480e9a-6e9a-4017-b520-0b02f3e6efe0	random%2	53 Fence		
+Island	Treasure_Collection	Artifact_Treasure_Goblet	19d45d3f-6dec-4a65-94e1-3fa2a7cd40ab	random%3	362 DestructableDynamicObject		
+Island	Treasure_Collection	Artifact_Treasure_UraniumGems	a3dd5199-3840-44ed-8574-e6e5efe72c30	rand_prefabonly	(0.0, 0.0, 0.0)	prefab 5d39098a	Mineral_Wall_Uranium
+Island	Wizard_Collection	Artifact_Wizard_Hat	20a056f4-bcbf-443f-a603-ed2b580f1869	wizard	(547.4, 22.1, -251.9)	WobblyIsland_5,-3	Wizard Magic Artifact Spawner
+Island	Wizard_Collection	Artifact_Wizard_Magic Book	c28c7542-b9bc-459d-bcb3-7beb18b0371d	wizard	(-1211.8, 65.5, 691.3)	WobblyIsland_-13,6	Wizard Magic Artifact Spawner_3
+Island	Wizard_Collection	Artifact_Wizard_Robe	539dc9a4-9a13-4340-bf0a-39c712f3f4e2	wizard	(-94.0, 250.1, 641.2)	WobblyIsland_-1,6	Wizard Magic Artifact Spawner_2
+Island	Wizard_Collection	Artifact_Wizard_Staff	611dae38-e639-4cc7-9c27-c949a2dacd00	wizard	(-796.2, 13.5, -661.7)	WobblyIsland_-8,-7	Wizard Magic Artifact Spawner_1
+Space	Explorer_Collection	Space Artefact_First Footprint	837c22dc-f632-4ae3-8165-cc09c61e2df7	placed	(1282.8, -3.2, 226.0)	Space_12,2	Space Artefact_First Footprint
+Space	Explorer_Collection	Space Mission Flag Artefact	694a1ba2-391e-4efd-969c-cd5f0751ecd7	placed	(353.0, 1279.4, -813.6)	Space_Special_Void	Space Mission Flag Artefact
+Space	Explorer_Collection	Station Plans Artefact	26757e33-3556-40dd-9cd8-83e84b70db4b	placed	(56.2, 38.6, 136.7)	Space_Special_SpaceStation_CaptainsBridge	Station Plans Artefact
+Space	Explorer_Collection	Wobbly Island photo Artefact	f71d8296-51ec-4295-afb1-495acf5c9fcb	placed	(-223.4, -372.8, 1361.4)	Space_Special_SpaceCraft_Damaged	Wobbly Island photo Artefact
+Space	Living Space_Collection	Asteroid Fish Skeleton Artefact	951c731f-772d-4687-9206-6464ef07089d	fishing	region-based		
+Space	Living Space_Collection	Asteroid Fish Skeleton Artefact	951c731f-772d-4687-9206-6464ef07089d	fishdelivery	(-857.8, -164.2, 709.1)	Space_-9,6	SpaceFish_DeliveryPoint
+Space	Living Space_Collection	Space Bugs Egg Artefact_1	c8829f30-ddf7-4f34-bb8d-de3327136ac7	placed	(-1056.6, -345.1, -142.4)	Space_Special_BugNest	Space Bugs Egg Artefact_1
+Space	Living Space_Collection	Space Seed Artefact	d069d502-66ad-4e0b-b591-62439dba1884	placed	(1179.8, -155.1, -249.6)	Space_Special_ObeliskGarden	Space Seed Artefact
+Space	Living Space_Collection	Void Plant Artefact	a25999e6-ed13-4de5-be88-d929f9738817	placed	(860.6, -137.9, -673.2)	Space_Special_MiningAsteroid_SecretCave	Void Plant Artefact
+Space	Mystery_Collection	Mini WormHole Artefact	da2144fc-3941-49fd-8efe-fe0f6d9dcc32	blackholemachine	(253.7, -56.1, -100.7)	Space_Special_SpaceStation_CargoBay	BlackHoleMachine
+Space	Mystery_Collection	MultiDimensional Crystal Artefact	a53a2046-6338-4c9f-8a5b-106a23729aae	fence100	(-345.0, -410.2, -488.0)	Space_-4,-5	Breakable_Rock_Asteroid
+Space	Mystery_Collection	Resonating BubbleStone Artefact	19233fde-521f-4d8b-a342-3c349a3b7e1b	NONE			
+Space	Mystery_Collection	Zero Gravity Spoon Artefact	33ce6d31-22af-49b6-aae1-3a2fb6dc9883	placed	(-628.9, -105.3, 932.0)	Space_-7,9	Zero Gravity Spoon Artefact

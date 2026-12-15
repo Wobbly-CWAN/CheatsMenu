@@ -1,0 +1,169 @@
+{
+ "areas": {
+  "Space_Default_FishAreaScriptableObject": [],
+  "Space_AsteroidFishSkeletonArtefact_FishAreaScriptableObject": [
+   "FishCatchableScriptableObject_AsteroidSkeleton [Asteroid Fish Skeleton] rar=2 fish=1  <<ARTIFACT AsteroidFishSkeleton>>"
+  ],
+  "Space_GlobeCatcher_FishAreaScriptableObject": [
+   "FishCatchableScriptableObject_GlobeCatcher [Globe Catcher] rar=2 fish=1"
+  ],
+  "Space_MechaPiranha_FishAreaScriptableObject": [
+   "FishCatchableScriptableObject_MechaPiranha [Mecha Piranha] rar=2 fish=1"
+  ],
+  "Space_PlatinumFish_FishAreaScriptableObject": [
+   "FishCatchableScriptableObject_PlatinumFish [Platinum Fish] rar=2 fish=1"
+  ],
+  "Space_SpearfaceFish_FishAreaScriptableObject": [
+   "FishCatchableScriptableObject_Spearface [Spear Face] rar=2 fish=1"
+  ],
+  "Space_SpinySpaceSquid_FishAreaScriptableObject": [
+   "FishCatchableScriptableObject_SpaceSquid [Spiny Space Squid] rar=2 fish=1"
+  ],
+  "Default_FishAreaScriptableObject": [
+   "GiantTuna_FishCatchableScriptableObject [Giant Tuna] rar=3 fish=1",
+   "SawFish_FishCatchableScriptableObject [Sawfish] rar=3 fish=1",
+   "Flounder_FishCatchableScriptableObject [Flounder] rar=2 fish=1",
+   "CatFish_FishCatchableScriptableObject [Catfish] rar=2 fish=1",
+   "Cockle_FishCatchableScriptableObject [Cockle] rar=2 fish=1",
+   "Sardine_FishCatchableScriptableObject [Sardine] rar=1 fish=1",
+   "Cod_FishCatchableScriptableObject [Cod] rar=1 fish=1",
+   "Carp_FishCatchableScriptableObject [Carp] rar=1 fish=1",
+   "Herring_FishCatchableScriptableObject [Herring] rar=1 fish=1",
+   "Haddock_FishCatchableScriptableObject [Haddock] rar=1 fish=1",
+   "SeaUrchin_FishCatchableScriptableObject [Sea Urchin] rar=0 fish=0",
+   "Boot_FishCatchableScriptableObject [Boot] rar=0 fish=0",
+   "ShoppingTrolley_FishCatchableScriptableObject [Shopping Trolley] rar=0 fish=0",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0"
+  ],
+  "DeepSea_FishAreaScriptableObject": [
+   "ClamShell_Artifact_FishCatchableScriptableObject [Clam Shell] rar=4 fish=0  <<ARTIFACT ClamShell>>",
+   "Marlin_FishCatchableScriptableObject [Marlin] rar=3 fish=1",
+   "Squid_FishCatchableScriptableObject [Squid] rar=3 fish=1",
+   "Anglerfish_FishCatchableScriptableObject [Anglerfish] rar=2 fish=1",
+   "Jellyfish_FishCatchableScriptableObject [Jellyfish] rar=2 fish=1",
+   "Grouper_FishCatchableScriptableObject [Grouper] rar=1 fish=1",
+   "FlyingFish_FishCatchableScriptableObject [Flying Fish] rar=1 fish=1",
+   "Sardine_FishCatchableScriptableObject [Sardine] rar=1 fish=1",
+   "Haddock_FishCatchableScriptableObject [Haddock] rar=1 fish=1",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0"
+  ],
+  "Tropical_FishAreaScriptableObject": [
+   "StingRay_FishCatchableScriptableObject [Stingray] rar=3 fish=1",
+   "Lionfish_FishCatchableScriptableObject [Lionfish] rar=3 fish=1",
+   "SunFish_FishCatchableScriptableObject [Sunfish] rar=2 fish=1",
+   "AngelFish_FishCatchableScriptableObject [Angelfish] rar=2 fish=1",
+   "Eel_FishCatchableScriptableObject [Eel] rar=1 fish=1",
+   "SeaCucumber_FishCatchableScriptableObject [Sea Cucumber] rar=1 fish=1",
+   "ParrotFish_FishCatchableScriptableObject [Parrotfish] rar=1 fish=1",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0"
+  ],
+  "Coral_FishAreaScriptableObject": [
+   "Coral_Artifact_FishCatchableScriptableObject [Coral] rar=4 fish=0  <<ARTIFACT Coral(artifact)>>",
+   "ClownFish_FishCatchableScriptableObject [Clownfish] rar=3 fish=1",
+   "BlueDragon_FishCatchableScriptableObject [Blue Dragon] rar=3 fish=1",
+   "SunFish_FishCatchableScriptableObject [Sunfish] rar=2 fish=1",
+   "Pufferfish_FishCatchableScriptableObject [Pufferfish] rar=2 fish=1",
+   "AngelFish_FishCatchableScriptableObject [Angelfish] rar=2 fish=1",
+   "SeaHorse_Green_FishCatchableScriptableObject [Green Seahorse] rar=1 fish=1",
+   "SeaHorse_Yellow_FishCatchableScriptableObject [Yellow Seahorse] rar=1 fish=1",
+   "SeaCucumber_FishCatchableScriptableObject [Sea Cucumber] rar=1 fish=1",
+   "ParrotFish_FishCatchableScriptableObject [Parrotfish] rar=1 fish=1",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0"
+  ],
+  "Dock_FishAreaScriptableObject": [
+   "GiantCrab_FishCatchableScriptableObject [Giant Crab] rar=3 fish=1",
+   "Lobster_FishCatchableScriptableObject [Lobster] rar=3 fish=1",
+   "Starfish_FishCatchableScriptableObject [Starfish] rar=2 fish=1",
+   "Oyster_FishCatchableScriptableObject [Oyster] rar=2 fish=1",
+   "Carp_FishCatchableScriptableObject [Carp] rar=1 fish=1",
+   "Prawn_FishCatchableScriptableObject [Prawn] rar=1 fish=1",
+   "Herring_FishCatchableScriptableObject [Herring] rar=1 fish=1",
+   "Haddock_FishCatchableScriptableObject [Haddock] rar=1 fish=1",
+   "Worm_FishCatchableScriptableObject [Worm] rar=0 fish=0",
+   "Boot_FishCatchableScriptableObject [Boot] rar=0 fish=0",
+   "ShoppingTrolley_FishCatchableScriptableObject [Shopping Trolley] rar=0 fish=0",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0"
+  ],
+  "FreshWater_FishAreaScriptableObject": [
+   "WobblyFish_FishCatchableScriptableObject [Wobbly Fish] rar=3 fish=1",
+   "RainbowTrout_FishCatchableScriptableObject [Rainbow Trout] rar=3 fish=1",
+   "Salmon_Pink_FishCatchableScriptableObject [Pink Salmon] rar=2 fish=1",
+   "Pike_FishCatchableScriptableObject [Pike] rar=2 fish=1",
+   "Salmon_FishCatchableScriptableObject [Salmon] rar=1 fish=1",
+   "Trout_FishCatchableScriptableObject [Trout] rar=1 fish=1",
+   "Bream_FishCatchableScriptableObject [Bream] rar=1 fish=1",
+   "Boot_FishCatchableScriptableObject [Boot] rar=0 fish=0",
+   "ShoppingTrolley_FishCatchableScriptableObject [Shopping Trolley] rar=0 fish=0"
+  ],
+  "ParadiseIslandBeach_FishAreaScriptableObject": [
+   "TurtleShell_Artifact_FishCatchableScriptableObject [Sea Turtle Shell] rar=4 fish=0  <<ARTIFACT TurtleShell>>",
+   "GiantTuna_FishCatchableScriptableObject [Giant Tuna] rar=3 fish=1",
+   "SawFish_FishCatchableScriptableObject [Sawfish] rar=3 fish=1",
+   "Flounder_FishCatchableScriptableObject [Flounder] rar=2 fish=1",
+   "CatFish_FishCatchableScriptableObject [Catfish] rar=2 fish=1",
+   "Cockle_FishCatchableScriptableObject [Cockle] rar=2 fish=1",
+   "Cod_FishCatchableScriptableObject [Cod] rar=1 fish=1",
+   "Sardine_FishCatchableScriptableObject [Sardine] rar=1 fish=1",
+   "Carp_FishCatchableScriptableObject [Carp] rar=1 fish=1",
+   "Herring_FishCatchableScriptableObject [Herring] rar=1 fish=1",
+   "Haddock_FishCatchableScriptableObject [Haddock] rar=1 fish=1",
+   "SeaUrchin_FishCatchableScriptableObject [Sea Urchin] rar=0 fish=0",
+   "Boot_FishCatchableScriptableObject [Boot] rar=0 fish=0",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0"
+  ],
+  "Shipwreck_FishAreaScriptableObject": [
+   "Pearl_Artifact_FishCatchableScriptableObject [Pearl] rar=4 fish=0  <<ARTIFACT Pearl>>",
+   "GoldCoin_FishCatchableScriptableObject [Gold Coin] rar=3 fish=0",
+   "GoldIngot_FishCatchableScriptableObject [Gold Ingot] rar=3 fish=0",
+   "Flounder_FishCatchableScriptableObject [Flounder] rar=2 fish=1",
+   "Sardine_FishCatchableScriptableObject [Sardine] rar=1 fish=1",
+   "Carp_FishCatchableScriptableObject [Carp] rar=1 fish=1",
+   "Herring_FishCatchableScriptableObject [Herring] rar=1 fish=1",
+   "Haddock_FishCatchableScriptableObject [Haddock] rar=1 fish=1",
+   "Boot_FishCatchableScriptableObject [Boot] rar=0 fish=0",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0"
+  ],
+  "BadFishingArea_ShallowSea_FishAreaScriptableObject": [
+   "Herring_FishCatchableScriptableObject [Herring] rar=1 fish=1",
+   "Sardine_FishCatchableScriptableObject [Sardine] rar=1 fish=1",
+   "Boot_FishCatchableScriptableObject [Boot] rar=0 fish=0",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0",
+   "SeaUrchin_FishCatchableScriptableObject [Sea Urchin] rar=0 fish=0"
+  ],
+  "BadFishingArea_JungleSea_FishAreaScriptableObject": [
+   "Eel_FishCatchableScriptableObject [Eel] rar=1 fish=1",
+   "SeaCucumber_FishCatchableScriptableObject [Sea Cucumber] rar=1 fish=1",
+   "Boot_FishCatchableScriptableObject [Boot] rar=0 fish=0",
+   "Seaweed_FishCatchableScriptableObject [Seaweed] rar=0 fish=0",
+   "SeaUrchin_FishCatchableScriptableObject [Sea Urchin] rar=0 fish=0"
+  ],
+  "Ice Fishing_FishAreaScriptableObject": [
+   "Arctic Char_FishCatchableScriptableObject [Arctic Char] rar=1 fish=1",
+   "Arctic Cod_FishCatchableScriptableObject [Arctic Cod] rar=1 fish=1",
+   "Frozen Boot_FishCatchableScriptableObject [Frozen Boot] rar=0 fish=0",
+   "Ice Cube Fish_FishCatchableScriptableObject [Ice Cube Fish] rar=3 fish=1",
+   "Ice Cube_FishCatchableScriptableObject [Ice Cube] rar=0 fish=0",
+   "Ice Fish_FishCatchableScriptableObject [Ice Fish] rar=2 fish=1",
+   "Sea Spider_FishCatchableScriptableObject [Sea Spider] rar=1 fish=1",
+   "Snail Fish_FishCatchableScriptableObject [Snail Fish] rar=2 fish=1",
+   "Spider Crab_FishCatchableScriptableObject [Spider Crab] rar=3 fish=1"
+  ]
+ },
+ "artifacts": {
+  "AsteroidFishSkeleton": [
+   "Space_AsteroidFishSkeletonArtefact_FishAreaScriptableObject"
+  ],
+  "ClamShell": [
+   "DeepSea_FishAreaScriptableObject"
+  ],
+  "Coral(artifact)": [
+   "Coral_FishAreaScriptableObject"
+  ],
+  "TurtleShell": [
+   "ParadiseIslandBeach_FishAreaScriptableObject"
+  ],
+  "Pearl": [
+   "Shipwreck_FishAreaScriptableObject"
+  ]
+ }
+}

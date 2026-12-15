@@ -1,0 +1,1382 @@
+{
+ "Space.unity": {
+  "Space_AsteroidFishSkeletonArtefact_FishAreaScriptableObject": {
+   "uid": "0xff3f3f42",
+   "total_px": 15430,
+   "total_m2": 190709,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 15430,
+     "m2": 190709,
+     "bbox_x": [
+      -1110.9,
+      -583.6
+     ],
+     "bbox_z": [
+      362.1,
+      917.6
+     ],
+     "rep": [
+      -856.1,
+      613.5
+     ],
+     "snapped": true,
+     "bbox_px": [
+      196,
+      345,
+      615,
+      772
+     ],
+     "rep_px": [
+      268,
+      686
+     ],
+     "interior": [
+      -856.1,
+      522.1
+     ],
+     "interior_px": [
+      268,
+      660
+     ],
+     "interior_clearance_m": 89.6
+    }
+   ]
+  },
+  "Space_GlobeCatcher_FishAreaScriptableObject": {
+   "uid": "0xff77e560",
+   "total_px": 3297,
+   "total_m2": 40750,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 3297,
+     "m2": 40750,
+     "bbox_x": [
+      678.5,
+      896.5
+     ],
+     "bbox_z": [
+      -777.0,
+      -537.9
+     ],
+     "rep": [
+      787.6,
+      -656.4
+     ],
+     "snapped": false,
+     "bbox_px": [
+      705,
+      766,
+      291,
+      358
+     ],
+     "rep_px": [
+      735,
+      324
+     ],
+     "interior": [
+      785.7,
+      -655.7
+     ],
+     "interior_px": [
+      735,
+      325
+     ],
+     "interior_clearance_m": 79.1
+    }
+   ]
+  },
+  "Space_MechaPiranha_FishAreaScriptableObject": {
+   "uid": "0xff0707ff",
+   "total_px": 5257,
+   "total_m2": 64975,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 5257,
+     "m2": 64975,
+     "bbox_x": [
+      -977.3,
+      -682.0
+     ],
+     "bbox_z": [
+      -801.6,
+      -527.3
+     ],
+     "rep": [
+      -826.0,
+      -662.3
+     ],
+     "snapped": false,
+     "bbox_px": [
+      234,
+      317,
+      284,
+      361
+     ],
+     "rep_px": [
+      276,
+      323
+     ],
+     "interior": [
+      -824.4,
+      -662.7
+     ],
+     "interior_px": [
+      277,
+      323
+     ],
+     "interior_clearance_m": 93.2
+    }
+   ]
+  },
+  "Space_PlatinumFish_FishAreaScriptableObject": {
+   "uid": "0xffffffff",
+   "total_px": 1640,
+   "total_m2": 20270,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 1640,
+     "m2": 20270,
+     "bbox_x": [
+      -942.2,
+      -762.9
+     ],
+     "bbox_z": [
+      611.7,
+      766.4
+     ],
+     "rep": [
+      -854.8,
+      685.7
+     ],
+     "snapped": false,
+     "bbox_px": [
+      244,
+      294,
+      686,
+      729
+     ],
+     "rep_px": [
+      268,
+      706
+     ],
+     "interior": [
+      -856.1,
+      683.8
+     ],
+     "interior_px": [
+      268,
+      706
+     ],
+     "interior_clearance_m": 58.0
+    }
+   ]
+  },
+  "Space_SpearfaceFish_FishAreaScriptableObject": {
+   "uid": "0xff00fff7",
+   "total_px": 4708,
+   "total_m2": 58189,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 4708,
+     "m2": 58189,
+     "bbox_x": [
+      -140.6,
+      130.1
+     ],
+     "bbox_z": [
+      -154.7,
+      102.0
+     ],
+     "rep": [
+      -0.0,
+      -23.5
+     ],
+     "snapped": false,
+     "bbox_px": [
+      472,
+      548,
+      468,
+      540
+     ],
+     "rep_px": [
+      511,
+      504
+     ],
+     "interior": [
+      1.8,
+      -22.9
+     ],
+     "interior_px": [
+      512,
+      505
+     ],
+     "interior_clearance_m": 96.7
+    }
+   ]
+  },
+  "Space_SpinySpaceSquid_FishAreaScriptableObject": {
+   "uid": "0xffff4f00",
+   "total_px": 18504,
+   "total_m2": 228702,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 18504,
+     "m2": 228702,
+     "bbox_x": [
+      137.1,
+      717.2
+     ],
+     "bbox_z": [
+      900.0,
+      1353.5
+     ],
+     "rep": [
+      431.0,
+      1128.4
+     ],
+     "snapped": false,
+     "bbox_px": [
+      551,
+      715,
+      768,
+      896
+     ],
+     "rep_px": [
+      634,
+      832
+     ],
+     "interior": [
+      434.2,
+      1123.2
+     ],
+     "interior_px": [
+      635,
+      831
+     ],
+     "interior_clearance_m": 191.6
+    }
+   ]
+  }
+ },
+ "WobblyIsland.unity": {
+  "DeepSea_FishAreaScriptableObject": {
+   "uid": "0xffc18238",
+   "total_px": 323058,
+   "total_m2": 3225928,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 323058,
+     "m2": 3225928,
+     "bbox_x": [
+      -1617.9,
+      1617.9
+     ],
+     "bbox_z": [
+      -1617.9,
+      1617.9
+     ],
+     "rep": [
+      -90.1,
+      -826.3
+     ],
+     "snapped": true,
+     "bbox_px": [
+      0,
+      1023,
+      0,
+      1023
+     ],
+     "rep_px": [
+      483,
+      250
+     ],
+     "interior": [
+      -1278.2,
+      -1281.4
+     ],
+     "interior_px": [
+      107,
+      106
+     ],
+     "interior_clearance_m": 336.5
+    }
+   ]
+  },
+  "Tropical_FishAreaScriptableObject": {
+   "uid": "0xff00ffcc",
+   "total_px": 102107,
+   "total_m2": 1019600,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 102107,
+     "m2": 1019600,
+     "bbox_x": [
+      -638.3,
+      1617.9
+     ],
+     "bbox_z": [
+      6.3,
+      1617.9
+     ],
+     "rep": [
+      699.9,
+      1240.3
+     ],
+     "snapped": true,
+     "bbox_px": [
+      310,
+      1023,
+      514,
+      1023
+     ],
+     "rep_px": [
+      733,
+      904
+     ],
+     "interior": [
+      -93.2,
+      1458.3
+     ],
+     "interior_px": [
+      482,
+      973
+     ],
+     "interior_clearance_m": 156.4
+    }
+   ]
+  },
+  "Coral_FishAreaScriptableObject": {
+   "uid": "0xff00ffff",
+   "total_px": 15897,
+   "total_m2": 158741,
+   "n_regions_all": 2,
+   "n_regions_gt50": 2,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 10051,
+     "m2": 100365,
+     "bbox_x": [
+      1052.3,
+      1488.4
+     ],
+     "bbox_z": [
+      1128.1,
+      1501.0
+     ],
+     "rep": [
+      1302.3,
+      1341.9
+     ],
+     "snapped": false,
+     "bbox_px": [
+      845,
+      982,
+      869,
+      986
+     ],
+     "rep_px": [
+      923,
+      936
+     ],
+     "interior": [
+      1297.2,
+      1382.5
+     ],
+     "interior_px": [
+      922,
+      949
+     ],
+     "interior_clearance_m": 99.5
+    },
+    {
+     "px": 5846,
+     "m2": 58376,
+     "bbox_x": [
+      395.0,
+      723.6
+     ],
+     "bbox_z": [
+      1147.1,
+      1475.7
+     ],
+     "rep": [
+      557.2,
+      1316.3
+     ],
+     "snapped": false,
+     "bbox_px": [
+      637,
+      740,
+      875,
+      978
+     ],
+     "rep_px": [
+      687,
+      928
+     ],
+     "interior": [
+      529.3,
+      1294.0
+     ],
+     "interior_px": [
+      679,
+      921
+     ],
+     "interior_clearance_m": 61.6
+    }
+   ]
+  },
+  "Dock_FishAreaScriptableObject": {
+   "uid": "0xff66a0e5",
+   "total_px": 33279,
+   "total_m2": 332311,
+   "n_regions_all": 9,
+   "n_regions_gt50": 2,
+   "small_sizes": [
+    36,
+    6,
+    13,
+    10,
+    22,
+    14,
+    2
+   ],
+   "regions": [
+    {
+     "px": 32890,
+     "m2": 328426,
+     "bbox_x": [
+      -1004.9,
+      -3.2
+     ],
+     "bbox_z": [
+      -973.3,
+      -300.2
+     ],
+     "rep": [
+      -551.4,
+      -737.9
+     ],
+     "snapped": true,
+     "bbox_px": [
+      194,
+      510,
+      204,
+      416
+     ],
+     "rep_px": [
+      337,
+      278
+     ],
+     "interior": [
+      -289.1,
+      -744.2
+     ],
+     "interior_px": [
+      420,
+      276
+     ],
+     "interior_clearance_m": 137.5
+    },
+    {
+     "px": 286,
+     "m2": 2856,
+     "bbox_x": [
+      -445.6,
+      -173.8
+     ],
+     "bbox_z": [
+      -578.3,
+      -521.4
+     ],
+     "rep": [
+      -293.9,
+      -570.8
+     ],
+     "snapped": false,
+     "bbox_px": [
+      371,
+      456,
+      329,
+      346
+     ],
+     "rep_px": [
+      418,
+      330
+     ],
+     "interior": [
+      -295.5,
+      -573.5
+     ],
+     "interior_px": [
+      418,
+      330
+     ],
+     "interior_clearance_m": 4.7
+    }
+   ]
+  },
+  "FreshWater_FishAreaScriptableObject": {
+   "uid": "0xffefbfa0",
+   "total_px": 5776,
+   "total_m2": 57677,
+   "n_regions_all": 25,
+   "n_regions_gt50": 15,
+   "small_sizes": [
+    21,
+    8,
+    1,
+    8,
+    47,
+    1,
+    6,
+    40,
+    13,
+    13
+   ],
+   "regions": [
+    {
+     "px": 1680,
+     "m2": 16776,
+     "bbox_x": [
+      900.6,
+      1023.8
+     ],
+     "bbox_z": [
+      685.7,
+      1023.8
+     ],
+     "rep": [
+      970.7,
+      852.6
+     ],
+     "snapped": false,
+     "bbox_px": [
+      797,
+      835,
+      729,
+      835
+     ],
+     "rep_px": [
+      818,
+      781
+     ],
+     "interior": [
+      971.7,
+      851.6
+     ],
+     "interior_px": [
+      819,
+      781
+     ],
+     "interior_clearance_m": 20.5
+    },
+    {
+     "px": 875,
+     "m2": 8737,
+     "bbox_x": [
+      1052.3,
+      1166.0
+     ],
+     "bbox_z": [
+      480.3,
+      600.4
+     ],
+     "rep": [
+      1111.5,
+      535.7
+     ],
+     "snapped": false,
+     "bbox_px": [
+      845,
+      880,
+      664,
+      701
+     ],
+     "rep_px": [
+      863,
+      681
+     ],
+     "interior": [
+      1110.7,
+      535.6
+     ],
+     "interior_px": [
+      863,
+      681
+     ],
+     "interior_clearance_m": 26.9
+    },
+    {
+     "px": 514,
+     "m2": 5133,
+     "bbox_x": [
+      -916.4,
+      -809.0
+     ],
+     "bbox_z": [
+      752.1,
+      846.9
+     ],
+     "rep": [
+      -869.3,
+      801.2
+     ],
+     "snapped": false,
+     "bbox_px": [
+      222,
+      255,
+      750,
+      779
+     ],
+     "rep_px": [
+      236,
+      765
+     ],
+     "interior": [
+      -854.8,
+      807.4
+     ],
+     "interior_px": [
+      241,
+      767
+     ],
+     "interior_clearance_m": 17.4
+    },
+    {
+     "px": 463,
+     "m2": 4623,
+     "bbox_x": [
+      470.8,
+      559.3
+     ],
+     "bbox_z": [
+      -259.1,
+      -189.6
+     ],
+     "rep": [
+      516.3,
+      -221.6
+     ],
+     "snapped": false,
+     "bbox_px": [
+      661,
+      688,
+      430,
+      451
+     ],
+     "rep_px": [
+      674,
+      441
+     ],
+     "interior": [
+      519.8,
+      -219.6
+     ],
+     "interior_px": [
+      676,
+      442
+     ],
+     "interior_clearance_m": 26.9
+    },
+    {
+     "px": 388,
+     "m2": 3874,
+     "bbox_x": [
+      1068.1,
+      1140.8
+     ],
+     "bbox_z": [
+      590.9,
+      730.0
+     ],
+     "rep": [
+      1109.6,
+      675.5
+     ],
+     "snapped": false,
+     "bbox_px": [
+      850,
+      872,
+      699,
+      742
+     ],
+     "rep_px": [
+      862,
+      725
+     ],
+     "interior": [
+      1088.6,
+      709.4
+     ],
+     "interior_px": [
+      856,
+      736
+     ],
+     "interior_clearance_m": 14.2
+    },
+    {
+     "px": 309,
+     "m2": 3086,
+     "bbox_x": [
+      761.6,
+      859.5
+     ],
+     "bbox_z": [
+      -1327.2,
+      -1260.8
+     ],
+     "rep": [
+      810.2,
+      -1290.7
+     ],
+     "snapped": false,
+     "bbox_px": [
+      753,
+      783,
+      92,
+      112
+     ],
+     "rep_px": [
+      767,
+      103
+     ],
+     "interior": [
+      810.5,
+      -1290.9
+     ],
+     "interior_px": [
+      768,
+      103
+     ],
+     "interior_clearance_m": 14.2
+    },
+    {
+     "px": 269,
+     "m2": 2686,
+     "bbox_x": [
+      559.3,
+      619.4
+     ],
+     "bbox_z": [
+      -281.2,
+      -214.9
+     ],
+     "rep": [
+      590.5,
+      -249.9
+     ],
+     "snapped": false,
+     "bbox_px": [
+      689,
+      707,
+      423,
+      443
+     ],
+     "rep_px": [
+      698,
+      432
+     ],
+     "interior": [
+      589.3,
+      -251.2
+     ],
+     "interior_px": [
+      698,
+      432
+     ],
+     "interior_clearance_m": 17.4
+    },
+    {
+     "px": 234,
+     "m2": 2337,
+     "bbox_x": [
+      790.0,
+      856.4
+     ],
+     "bbox_z": [
+      -1267.2,
+      -1181.8
+     ],
+     "rep": [
+      814.1,
+      -1228.1
+     ],
+     "snapped": false,
+     "bbox_px": [
+      762,
+      782,
+      111,
+      137
+     ],
+     "rep_px": [
+      769,
+      122
+     ],
+     "interior": [
+      810.5,
+      -1227.7
+     ],
+     "interior_px": [
+      768,
+      123
+     ],
+     "interior_clearance_m": 11.1
+    },
+    {
+     "px": 223,
+     "m2": 2227,
+     "bbox_x": [
+      711.0,
+      764.7
+     ],
+     "bbox_z": [
+      -1352.5,
+      -1276.6
+     ],
+     "rep": [
+      739.6,
+      -1315.9
+     ],
+     "snapped": false,
+     "bbox_px": [
+      737,
+      753,
+      84,
+      107
+     ],
+     "rep_px": [
+      745,
+      95
+     ],
+     "interior": [
+      741.0,
+      -1316.1
+     ],
+     "interior_px": [
+      746,
+      95
+     ],
+     "interior_clearance_m": 14.2
+    },
+    {
+     "px": 178,
+     "m2": 1777,
+     "bbox_x": [
+      985.9,
+      1030.2
+     ],
+     "bbox_z": [
+      -1099.7,
+      -1049.1
+     ],
+     "rep": [
+      1005.7,
+      -1072.8
+     ],
+     "snapped": false,
+     "bbox_px": [
+      824,
+      837,
+      164,
+      179
+     ],
+     "rep_px": [
+      829,
+      172
+     ],
+     "interior": [
+      1003.3,
+      -1072.8
+     ],
+     "interior_px": [
+      829,
+      172
+     ],
+     "interior_clearance_m": 17.4
+    },
+    {
+     "px": 150,
+     "m2": 1498,
+     "bbox_x": [
+      891.1,
+      967.0
+     ],
+     "bbox_z": [
+      1039.6,
+      1090.2
+     ],
+     "rep": [
+      916.1,
+      1059.0
+     ],
+     "snapped": false,
+     "bbox_px": [
+      794,
+      817,
+      841,
+      856
+     ],
+     "rep_px": [
+      801,
+      846
+     ],
+     "interior": [
+      908.5,
+      1050.7
+     ],
+     "interior_px": [
+      799,
+      844
+     ],
+     "interior_clearance_m": 7.9
+    },
+    {
+     "px": 137,
+     "m2": 1368,
+     "bbox_x": [
+      338.1,
+      388.7
+     ],
+     "bbox_z": [
+      -698.4,
+      -660.4
+     ],
+     "rep": [
+      362.5,
+      -679.0
+     ],
+     "snapped": false,
+     "bbox_px": [
+      619,
+      634,
+      291,
+      302
+     ],
+     "rep_px": [
+      626,
+      296
+     ],
+     "interior": [
+      361.8,
+      -677.8
+     ],
+     "interior_px": [
+      626,
+      297
+     ],
+     "interior_clearance_m": 14.2
+    },
+    {
+     "px": 84,
+     "m2": 839,
+     "bbox_x": [
+      881.6,
+      922.7
+     ],
+     "bbox_z": [
+      -1090.2,
+      -1049.1
+     ],
+     "rep": [
+      903.2,
+      -1070.2
+     ],
+     "snapped": false,
+     "bbox_px": [
+      791,
+      803,
+      167,
+      179
+     ],
+     "rep_px": [
+      797,
+      172
+     ],
+     "interior": [
+      902.2,
+      -1069.7
+     ],
+     "interior_px": [
+      797,
+      173
+     ],
+     "interior_clearance_m": 7.9
+    },
+    {
+     "px": 59,
+     "m2": 589,
+     "bbox_x": [
+      812.1,
+      859.5
+     ],
+     "bbox_z": [
+      -1197.6,
+      -1156.6
+     ],
+     "rep": [
+      836.2,
+      -1171.2
+     ],
+     "snapped": false,
+     "bbox_px": [
+      769,
+      783,
+      133,
+      145
+     ],
+     "rep_px": [
+      776,
+      140
+     ],
+     "interior": [
+      839.0,
+      -1170.8
+     ],
+     "interior_px": [
+      777,
+      141
+     ],
+     "interior_clearance_m": 4.7
+    },
+    {
+     "px": 55,
+     "m2": 549,
+     "bbox_x": [
+      846.9,
+      872.2
+     ],
+     "bbox_z": [
+      -935.4,
+      -906.9
+     ],
+     "rep": [
+      859.7,
+      -920.3
+     ],
+     "snapped": false,
+     "bbox_px": [
+      780,
+      787,
+      216,
+      224
+     ],
+     "rep_px": [
+      783,
+      220
+     ],
+     "interior": [
+      857.9,
+      -921.1
+     ],
+     "interior_px": [
+      783,
+      220
+     ],
+     "interior_clearance_m": 7.9
+    }
+   ]
+  },
+  "ParadiseIslandBeach_FishAreaScriptableObject": {
+   "uid": "0xffff00ff",
+   "total_px": 8961,
+   "total_m2": 89481,
+   "n_regions_all": 3,
+   "n_regions_gt50": 1,
+   "small_sizes": [
+    23,
+    1
+   ],
+   "regions": [
+    {
+     "px": 8937,
+     "m2": 89241,
+     "bbox_x": [
+      205.4,
+      711.0
+     ],
+     "bbox_z": [
+      -1478.9,
+      -1023.8
+     ],
+     "rep": [
+      398.2,
+      -1310.6
+     ],
+     "snapped": false,
+     "bbox_px": [
+      577,
+      736,
+      44,
+      187
+     ],
+     "rep_px": [
+      637,
+      96
+     ],
+     "interior": [
+      279.7,
+      -1205.5
+     ],
+     "interior_px": [
+      600,
+      130
+     ],
+     "interior_clearance_m": 67.9
+    }
+   ]
+  },
+  "Shipwreck_FishAreaScriptableObject": {
+   "uid": "0xff3328ff",
+   "total_px": 1408,
+   "total_m2": 14060,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 1408,
+     "m2": 14060,
+     "bbox_x": [
+      805.8,
+      954.3
+     ],
+     "bbox_z": [
+      -704.7,
+      -546.7
+     ],
+     "rep": [
+      881.1,
+      -633.4
+     ],
+     "snapped": false,
+     "bbox_px": [
+      767,
+      813,
+      289,
+      338
+     ],
+     "rep_px": [
+      790,
+      311
+     ],
+     "interior": [
+      883.2,
+      -633.6
+     ],
+     "interior_px": [
+      791,
+      311
+     ],
+     "interior_clearance_m": 36.3
+    }
+   ]
+  },
+  "BadFishingArea_ShallowSea_FishAreaScriptableObject": {
+   "uid": "0xff005ba8",
+   "total_px": 4990,
+   "total_m2": 49828,
+   "n_regions_all": 3,
+   "n_regions_gt50": 2,
+   "small_sizes": [
+    3
+   ],
+   "regions": [
+    {
+     "px": 3983,
+     "m2": 39773,
+     "bbox_x": [
+      688.9,
+      941.7
+     ],
+     "bbox_z": [
+      -271.8,
+      3.2
+     ],
+     "rep": [
+      819.2,
+      -140.6
+     ],
+     "snapped": false,
+     "bbox_px": [
+      730,
+      809,
+      426,
+      512
+     ],
+     "rep_px": [
+      770,
+      466
+     ],
+     "interior": [
+      778.9,
+      -207.0
+     ],
+     "interior_px": [
+      758,
+      446
+     ],
+     "interior_clearance_m": 23.7
+    },
+    {
+     "px": 1004,
+     "m2": 10026,
+     "bbox_x": [
+      -910.1,
+      -799.5
+     ],
+     "bbox_z": [
+      -540.4,
+      -388.7
+     ],
+     "rep": [
+      -857.4,
+      -474.1
+     ],
+     "snapped": false,
+     "bbox_px": [
+      224,
+      258,
+      341,
+      388
+     ],
+     "rep_px": [
+      240,
+      361
+     ],
+     "interior": [
+      -870.6,
+      -462.9
+     ],
+     "interior_px": [
+      236,
+      365
+     ],
+     "interior_clearance_m": 30.0
+    }
+   ]
+  },
+  "BadFishingArea_JungleSea_FishAreaScriptableObject": {
+   "uid": "0xff007aa3",
+   "total_px": 1362,
+   "total_m2": 13600,
+   "n_regions_all": 1,
+   "n_regions_gt50": 1,
+   "small_sizes": [],
+   "regions": [
+    {
+     "px": 1362,
+     "m2": 13600,
+     "bbox_x": [
+      1317.7,
+      1441.0
+     ],
+     "bbox_z": [
+      515.1,
+      669.9
+     ],
+     "rep": [
+      1373.0,
+      592.5
+     ],
+     "snapped": true,
+     "bbox_px": [
+      929,
+      967,
+      675,
+      723
+     ],
+     "rep_px": [
+      946,
+      699
+     ],
+     "interior": [
+      1373.0,
+      548.3
+     ],
+     "interior_px": [
+      946,
+      685
+     ],
+     "interior_clearance_m": 26.9
+    }
+   ]
+  },
+  "Ice Fishing_FishAreaScriptableObject": {
+   "uid": "0xffffe23f",
+   "total_px": 76,
+   "total_m2": 759,
+   "n_regions_all": 4,
+   "n_regions_gt50": 1,
+   "small_sizes": [
+    1,
+    4,
+    10
+   ],
+   "regions": [
+    {
+     "px": 61,
+     "m2": 609,
+     "bbox_x": [
+      -603.6,
+      -575.1
+     ],
+     "bbox_z": [
+      527.7,
+      559.3
+     ],
+     "rep": [
+      -588.7,
+      544.2
+     ],
+     "snapped": false,
+     "bbox_px": [
+      321,
+      329,
+      679,
+      688
+     ],
+     "rep_px": [
+      325,
+      683
+     ],
+     "interior": [
+      -589.3,
+      545.1
+     ],
+     "interior_px": [
+      325,
+      684
+     ],
+     "interior_clearance_m": 7.9
+    }
+   ]
+  }
+ }
+}

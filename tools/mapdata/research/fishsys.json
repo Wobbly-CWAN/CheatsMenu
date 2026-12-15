@@ -1,0 +1,1035 @@
+{
+ "1c7bd468": {
+  "scene": "Space.unity",
+  "ortho": 1800.0,
+  "default": {
+   "name": "Space_Default_FishAreaScriptableObject",
+   "uid": 4290427585,
+   "book": 1,
+   "catch": []
+  },
+  "areas": [
+   {
+    "name": "Space_AsteroidFishSkeletonArtefact_FishAreaScriptableObject",
+    "uid": 4282335042,
+    "book": 1,
+    "catch": [
+     {
+      "name": "FishCatchableScriptableObject_AsteroidSkeleton",
+      "title": "Asteroid Fish Skeleton",
+      "assetID": "c75354c1bb9aed042ba22dfb2971f99d",
+      "rarity": 2,
+      "isFish": 1
+     }
+    ]
+   },
+   {
+    "name": "Space_GlobeCatcher_FishAreaScriptableObject",
+    "uid": 4286047584,
+    "book": 1,
+    "catch": [
+     {
+      "name": "FishCatchableScriptableObject_GlobeCatcher",
+      "title": "Globe Catcher",
+      "assetID": "9b8c94be15069c8488cd1b41e318770a",
+      "rarity": 2,
+      "isFish": 1
+     }
+    ]
+   },
+   {
+    "name": "Space_MechaPiranha_FishAreaScriptableObject",
+    "uid": 4278650879,
+    "book": 1,
+    "catch": [
+     {
+      "name": "FishCatchableScriptableObject_MechaPiranha",
+      "title": "Mecha Piranha",
+      "assetID": "ea1541b73ebf0ef45980ff8e441842e0",
+      "rarity": 2,
+      "isFish": 1
+     }
+    ]
+   },
+   {
+    "name": "Space_PlatinumFish_FishAreaScriptableObject",
+    "uid": 4294967295,
+    "book": 1,
+    "catch": [
+     {
+      "name": "FishCatchableScriptableObject_PlatinumFish",
+      "title": "Platinum Fish",
+      "assetID": "3ebb6b9ea1aaedb41ba06d02daed1343",
+      "rarity": 2,
+      "isFish": 1
+     }
+    ]
+   },
+   {
+    "name": "Space_SpearfaceFish_FishAreaScriptableObject",
+    "uid": 4278255607,
+    "book": 1,
+    "catch": [
+     {
+      "name": "FishCatchableScriptableObject_Spearface",
+      "title": "Spear Face",
+      "assetID": "14ec04ba4767d614abc53e8fb5e9b6fb",
+      "rarity": 2,
+      "isFish": 1
+     }
+    ]
+   },
+   {
+    "name": "Space_SpinySpaceSquid_FishAreaScriptableObject",
+    "uid": 4294921984,
+    "book": 1,
+    "catch": [
+     {
+      "name": "FishCatchableScriptableObject_SpaceSquid",
+      "title": "Spiny Space Squid",
+      "assetID": "ee3c841b009c1af458fba5d8c2783f2f",
+      "rarity": 2,
+      "isFish": 1
+     }
+    ]
+   }
+  ]
+ },
+ "1f02be51": {
+  "scene": "WobblyIsland.unity",
+  "ortho": 1617.9200439453125,
+  "default": {
+   "name": "Default_FishAreaScriptableObject",
+   "uid": 4290427585,
+   "book": 1,
+   "catch": [
+    {
+     "name": "GiantTuna_FishCatchableScriptableObject",
+     "title": "Giant Tuna",
+     "assetID": "75099b50c0e2a23489617e19265661fd",
+     "rarity": 3,
+     "isFish": 1
+    },
+    {
+     "name": "SawFish_FishCatchableScriptableObject",
+     "title": "Sawfish",
+     "assetID": "ba6fa301d527bd943a56afa8accfce70",
+     "rarity": 3,
+     "isFish": 1
+    },
+    {
+     "name": "Flounder_FishCatchableScriptableObject",
+     "title": "Flounder",
+     "assetID": "9ef61fd041f6f114e8e7bfd075740e25",
+     "rarity": 2,
+     "isFish": 1
+    },
+    {
+     "name": "CatFish_FishCatchableScriptableObject",
+     "title": "Catfish",
+     "assetID": "8ca72ecfbb416e24ca412f0f23acc068",
+     "rarity": 2,
+     "isFish": 1
+    },
+    {
+     "name": "Cockle_FishCatchableScriptableObject",
+     "title": "Cockle",
+     "assetID": "6ca66c431ad0c624e9aa9a7c792e4f25",
+     "rarity": 2,
+     "isFish": 1
+    },
+    {
+     "name": "Sardine_FishCatchableScriptableObject",
+     "title": "Sardine",
+     "assetID": "8f5627dcf1b531140b3f2b0c4eaa2d19",
+     "rarity": 1,
+     "isFish": 1
+    },
+    {
+     "name": "Cod_FishCatchableScriptableObject",
+     "title": "Cod",
+     "assetID": "09f2c8278678dfb48ab0bc91b7fd876d",
+     "rarity": 1,
+     "isFish": 1
+    },
+    {
+     "name": "Carp_FishCatchableScriptableObject",
+     "title": "Carp",
+     "assetID": "3692699a3db578b47954811ce09afb6c",
+     "rarity": 1,
+     "isFish": 1
+    },
+    {
+     "name": "Herring_FishCatchableScriptableObject",
+     "title": "Herring",
+     "assetID": "a6b9999e29720b8459c518ece5130fbc",
+     "rarity": 1,
+     "isFish": 1
+    },
+    {
+     "name": "Haddock_FishCatchableScriptableObject",
+     "title": "Haddock",
+     "assetID": "1bb107922dc82cc4b8708a1f7126d06f",
+     "rarity": 1,
+     "isFish": 1
+    },
+    {
+     "name": "SeaUrchin_FishCatchableScriptableObject",
+     "title": "Sea Urchin",
+     "assetID": "64e3a71694e31a74793fcc19524ef176",
+     "rarity": 0,
+     "isFish": 0
+    },
+    {
+     "name": "Boot_FishCatchableScriptableObject",
+     "title": "Boot",
+     "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+     "rarity": 0,
+     "isFish": 0
+    },
+    {
+     "name": "ShoppingTrolley_FishCatchableScriptableObject",
+     "title": "Shopping Trolley",
+     "assetID": "144898146072c0b4f889d5bc757eebc4",
+     "rarity": 0,
+     "isFish": 0
+    },
+    {
+     "name": "Seaweed_FishCatchableScriptableObject",
+     "title": "Seaweed",
+     "assetID": "7c497310e6a2a0f419114caf960d1dde",
+     "rarity": 0,
+     "isFish": 0
+    }
+   ]
+  },
+  "areas": [
+   {
+    "name": "Default_FishAreaScriptableObject",
+    "uid": 4290427585,
+    "book": 1,
+    "catch": [
+     {
+      "name": "GiantTuna_FishCatchableScriptableObject",
+      "title": "Giant Tuna",
+      "assetID": "75099b50c0e2a23489617e19265661fd",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "SawFish_FishCatchableScriptableObject",
+      "title": "Sawfish",
+      "assetID": "ba6fa301d527bd943a56afa8accfce70",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Flounder_FishCatchableScriptableObject",
+      "title": "Flounder",
+      "assetID": "9ef61fd041f6f114e8e7bfd075740e25",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "CatFish_FishCatchableScriptableObject",
+      "title": "Catfish",
+      "assetID": "8ca72ecfbb416e24ca412f0f23acc068",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Cockle_FishCatchableScriptableObject",
+      "title": "Cockle",
+      "assetID": "6ca66c431ad0c624e9aa9a7c792e4f25",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Sardine_FishCatchableScriptableObject",
+      "title": "Sardine",
+      "assetID": "8f5627dcf1b531140b3f2b0c4eaa2d19",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Cod_FishCatchableScriptableObject",
+      "title": "Cod",
+      "assetID": "09f2c8278678dfb48ab0bc91b7fd876d",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Carp_FishCatchableScriptableObject",
+      "title": "Carp",
+      "assetID": "3692699a3db578b47954811ce09afb6c",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Herring_FishCatchableScriptableObject",
+      "title": "Herring",
+      "assetID": "a6b9999e29720b8459c518ece5130fbc",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Haddock_FishCatchableScriptableObject",
+      "title": "Haddock",
+      "assetID": "1bb107922dc82cc4b8708a1f7126d06f",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "SeaUrchin_FishCatchableScriptableObject",
+      "title": "Sea Urchin",
+      "assetID": "64e3a71694e31a74793fcc19524ef176",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Boot_FishCatchableScriptableObject",
+      "title": "Boot",
+      "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "ShoppingTrolley_FishCatchableScriptableObject",
+      "title": "Shopping Trolley",
+      "assetID": "144898146072c0b4f889d5bc757eebc4",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "DeepSea_FishAreaScriptableObject",
+    "uid": 4290871864,
+    "book": 1,
+    "catch": [
+     {
+      "name": "ClamShell_Artifact_FishCatchableScriptableObject",
+      "title": "Clam Shell",
+      "assetID": "4f04111717cfb5f46b60467b5f3286ee",
+      "rarity": 4,
+      "isFish": 0
+     },
+     {
+      "name": "Marlin_FishCatchableScriptableObject",
+      "title": "Marlin",
+      "assetID": "0776f2bdf2664e94189148167ebc1c27",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Squid_FishCatchableScriptableObject",
+      "title": "Squid",
+      "assetID": "cb391a3342f1c6d4fa615fa1826ac355",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Anglerfish_FishCatchableScriptableObject",
+      "title": "Anglerfish",
+      "assetID": "31a6815e30ff25041b464c44360d30dc",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Jellyfish_FishCatchableScriptableObject",
+      "title": "Jellyfish",
+      "assetID": "d5ff085f491ffe04ba7b2dc81b1d4b4a",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Grouper_FishCatchableScriptableObject",
+      "title": "Grouper",
+      "assetID": "ee0e28d0b7a916f45be59f5dde8c3a28",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "FlyingFish_FishCatchableScriptableObject",
+      "title": "Flying Fish",
+      "assetID": "4c799470799557a4ca399f022a1c9c2b",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Sardine_FishCatchableScriptableObject",
+      "title": "Sardine",
+      "assetID": "8f5627dcf1b531140b3f2b0c4eaa2d19",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Haddock_FishCatchableScriptableObject",
+      "title": "Haddock",
+      "assetID": "1bb107922dc82cc4b8708a1f7126d06f",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "Tropical_FishAreaScriptableObject",
+    "uid": 4278255564,
+    "book": 1,
+    "catch": [
+     {
+      "name": "StingRay_FishCatchableScriptableObject",
+      "title": "Stingray",
+      "assetID": "8b8de699eb0d1eb4e948d56eca267e2f",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Lionfish_FishCatchableScriptableObject",
+      "title": "Lionfish",
+      "assetID": "1003c03941ce1ec489a9db368cb2608c",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "SunFish_FishCatchableScriptableObject",
+      "title": "Sunfish",
+      "assetID": "ae6b682d90115ca4482628cb25dc938e",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "AngelFish_FishCatchableScriptableObject",
+      "title": "Angelfish",
+      "assetID": "71a63fcd47270534b90d098ae83480f0",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Eel_FishCatchableScriptableObject",
+      "title": "Eel",
+      "assetID": "ed53de4d94cd2d8418100c5bf6959375",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "SeaCucumber_FishCatchableScriptableObject",
+      "title": "Sea Cucumber",
+      "assetID": "483e1b3968b7e4f4aa3f1a42fc54f0ee",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "ParrotFish_FishCatchableScriptableObject",
+      "title": "Parrotfish",
+      "assetID": "a578c5aa89f0dd8458d8ecf7c94ab5e0",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "Coral_FishAreaScriptableObject",
+    "uid": 4278255615,
+    "book": 1,
+    "catch": [
+     {
+      "name": "Coral_Artifact_FishCatchableScriptableObject",
+      "title": "Coral",
+      "assetID": "1bc196da0be746946b50128efde8cc8d",
+      "rarity": 4,
+      "isFish": 0
+     },
+     {
+      "name": "ClownFish_FishCatchableScriptableObject",
+      "title": "Clownfish",
+      "assetID": "4460229391efb9344ad9db4649d35e40",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "BlueDragon_FishCatchableScriptableObject",
+      "title": "Blue Dragon",
+      "assetID": "3b81f270deb0c4d4cadb84a34f493d37",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "SunFish_FishCatchableScriptableObject",
+      "title": "Sunfish",
+      "assetID": "ae6b682d90115ca4482628cb25dc938e",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Pufferfish_FishCatchableScriptableObject",
+      "title": "Pufferfish",
+      "assetID": "0140d771a6bb17447ba04a1c1b48eac2",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "AngelFish_FishCatchableScriptableObject",
+      "title": "Angelfish",
+      "assetID": "71a63fcd47270534b90d098ae83480f0",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "SeaHorse_Green_FishCatchableScriptableObject",
+      "title": "Green Seahorse",
+      "assetID": "9962f02f3b9a3a349aae05ca711e7e87",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "SeaHorse_Yellow_FishCatchableScriptableObject",
+      "title": "Yellow Seahorse",
+      "assetID": "93203b4421768744686e3d0ba41f0081",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "SeaCucumber_FishCatchableScriptableObject",
+      "title": "Sea Cucumber",
+      "assetID": "483e1b3968b7e4f4aa3f1a42fc54f0ee",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "ParrotFish_FishCatchableScriptableObject",
+      "title": "Parrotfish",
+      "assetID": "a578c5aa89f0dd8458d8ecf7c94ab5e0",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "Dock_FishAreaScriptableObject",
+    "uid": 4284915941,
+    "book": 1,
+    "catch": [
+     {
+      "name": "GiantCrab_FishCatchableScriptableObject",
+      "title": "Giant Crab",
+      "assetID": "f8a5da7ede31a91438b2720eae270bb1",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Lobster_FishCatchableScriptableObject",
+      "title": "Lobster",
+      "assetID": "0158149fa7303454ebc719980e6ca41b",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Starfish_FishCatchableScriptableObject",
+      "title": "Starfish",
+      "assetID": "fd6da98a4e841ff4c859123ecd8cb043",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Oyster_FishCatchableScriptableObject",
+      "title": "Oyster",
+      "assetID": "57311e8139d6a834d833ae80db338f33",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Carp_FishCatchableScriptableObject",
+      "title": "Carp",
+      "assetID": "3692699a3db578b47954811ce09afb6c",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Prawn_FishCatchableScriptableObject",
+      "title": "Prawn",
+      "assetID": "683caba3502b057438c21ee217798858",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Herring_FishCatchableScriptableObject",
+      "title": "Herring",
+      "assetID": "a6b9999e29720b8459c518ece5130fbc",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Haddock_FishCatchableScriptableObject",
+      "title": "Haddock",
+      "assetID": "1bb107922dc82cc4b8708a1f7126d06f",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Worm_FishCatchableScriptableObject",
+      "title": "Worm",
+      "assetID": "5a663154d606f82489400336f20ef5c4",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Boot_FishCatchableScriptableObject",
+      "title": "Boot",
+      "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "ShoppingTrolley_FishCatchableScriptableObject",
+      "title": "Shopping Trolley",
+      "assetID": "144898146072c0b4f889d5bc757eebc4",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "FreshWater_FishAreaScriptableObject",
+    "uid": 4293902240,
+    "book": 1,
+    "catch": [
+     {
+      "name": "WobblyFish_FishCatchableScriptableObject",
+      "title": "Wobbly Fish",
+      "assetID": "fcc20e9ea86ec454d8d1fdad182935b6",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "RainbowTrout_FishCatchableScriptableObject",
+      "title": "Rainbow Trout",
+      "assetID": "e13f353d5bd83964e83a781b23e1cdde",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Salmon_Pink_FishCatchableScriptableObject",
+      "title": "Pink Salmon",
+      "assetID": "4714b61450a45c2439b170a23c469409",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Pike_FishCatchableScriptableObject",
+      "title": "Pike",
+      "assetID": "575249ddd766c134bba621e8652329dc",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Salmon_FishCatchableScriptableObject",
+      "title": "Salmon",
+      "assetID": "f543fee5c91888c4c800966d00fb0120",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Trout_FishCatchableScriptableObject",
+      "title": "Trout",
+      "assetID": "7df18c4c1ccd277488fa96db9abee200",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Bream_FishCatchableScriptableObject",
+      "title": "Bream",
+      "assetID": "bb25cba5bf3c1fa47b1c7b540a68b3d1",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Boot_FishCatchableScriptableObject",
+      "title": "Boot",
+      "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "ShoppingTrolley_FishCatchableScriptableObject",
+      "title": "Shopping Trolley",
+      "assetID": "144898146072c0b4f889d5bc757eebc4",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "ParadiseIslandBeach_FishAreaScriptableObject",
+    "uid": 4294902015,
+    "book": 0,
+    "catch": [
+     {
+      "name": "TurtleShell_Artifact_FishCatchableScriptableObject",
+      "title": "Sea Turtle Shell",
+      "assetID": "9b1489faae928cd43aa3ad6abd16592f",
+      "rarity": 4,
+      "isFish": 0
+     },
+     {
+      "name": "GiantTuna_FishCatchableScriptableObject",
+      "title": "Giant Tuna",
+      "assetID": "75099b50c0e2a23489617e19265661fd",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "SawFish_FishCatchableScriptableObject",
+      "title": "Sawfish",
+      "assetID": "ba6fa301d527bd943a56afa8accfce70",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Flounder_FishCatchableScriptableObject",
+      "title": "Flounder",
+      "assetID": "9ef61fd041f6f114e8e7bfd075740e25",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "CatFish_FishCatchableScriptableObject",
+      "title": "Catfish",
+      "assetID": "8ca72ecfbb416e24ca412f0f23acc068",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Cockle_FishCatchableScriptableObject",
+      "title": "Cockle",
+      "assetID": "6ca66c431ad0c624e9aa9a7c792e4f25",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Cod_FishCatchableScriptableObject",
+      "title": "Cod",
+      "assetID": "09f2c8278678dfb48ab0bc91b7fd876d",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Sardine_FishCatchableScriptableObject",
+      "title": "Sardine",
+      "assetID": "8f5627dcf1b531140b3f2b0c4eaa2d19",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Carp_FishCatchableScriptableObject",
+      "title": "Carp",
+      "assetID": "3692699a3db578b47954811ce09afb6c",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Herring_FishCatchableScriptableObject",
+      "title": "Herring",
+      "assetID": "a6b9999e29720b8459c518ece5130fbc",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Haddock_FishCatchableScriptableObject",
+      "title": "Haddock",
+      "assetID": "1bb107922dc82cc4b8708a1f7126d06f",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "SeaUrchin_FishCatchableScriptableObject",
+      "title": "Sea Urchin",
+      "assetID": "64e3a71694e31a74793fcc19524ef176",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Boot_FishCatchableScriptableObject",
+      "title": "Boot",
+      "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "Shipwreck_FishAreaScriptableObject",
+    "uid": 4281542911,
+    "book": 0,
+    "catch": [
+     {
+      "name": "Pearl_Artifact_FishCatchableScriptableObject",
+      "title": "Pearl",
+      "assetID": "ba6a3f40a17f15240a781d439968c8d2",
+      "rarity": 4,
+      "isFish": 0
+     },
+     {
+      "name": "GoldCoin_FishCatchableScriptableObject",
+      "title": "Gold Coin",
+      "assetID": "b541a9c0b4915c74dbeb9b9072bb643d",
+      "rarity": 3,
+      "isFish": 0
+     },
+     {
+      "name": "GoldIngot_FishCatchableScriptableObject",
+      "title": "Gold Ingot",
+      "assetID": "a391a78885d072249a549f4ad5cb16c3",
+      "rarity": 3,
+      "isFish": 0
+     },
+     {
+      "name": "Flounder_FishCatchableScriptableObject",
+      "title": "Flounder",
+      "assetID": "9ef61fd041f6f114e8e7bfd075740e25",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Sardine_FishCatchableScriptableObject",
+      "title": "Sardine",
+      "assetID": "8f5627dcf1b531140b3f2b0c4eaa2d19",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Carp_FishCatchableScriptableObject",
+      "title": "Carp",
+      "assetID": "3692699a3db578b47954811ce09afb6c",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Herring_FishCatchableScriptableObject",
+      "title": "Herring",
+      "assetID": "a6b9999e29720b8459c518ece5130fbc",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Haddock_FishCatchableScriptableObject",
+      "title": "Haddock",
+      "assetID": "1bb107922dc82cc4b8708a1f7126d06f",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Boot_FishCatchableScriptableObject",
+      "title": "Boot",
+      "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "BadFishingArea_ShallowSea_FishAreaScriptableObject",
+    "uid": 4278213544,
+    "book": 0,
+    "catch": [
+     {
+      "name": "Herring_FishCatchableScriptableObject",
+      "title": "Herring",
+      "assetID": "a6b9999e29720b8459c518ece5130fbc",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Sardine_FishCatchableScriptableObject",
+      "title": "Sardine",
+      "assetID": "8f5627dcf1b531140b3f2b0c4eaa2d19",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Boot_FishCatchableScriptableObject",
+      "title": "Boot",
+      "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "SeaUrchin_FishCatchableScriptableObject",
+      "title": "Sea Urchin",
+      "assetID": "64e3a71694e31a74793fcc19524ef176",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "BadFishingArea_JungleSea_FishAreaScriptableObject",
+    "uid": 4278221475,
+    "book": 0,
+    "catch": [
+     {
+      "name": "Eel_FishCatchableScriptableObject",
+      "title": "Eel",
+      "assetID": "ed53de4d94cd2d8418100c5bf6959375",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "SeaCucumber_FishCatchableScriptableObject",
+      "title": "Sea Cucumber",
+      "assetID": "483e1b3968b7e4f4aa3f1a42fc54f0ee",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Boot_FishCatchableScriptableObject",
+      "title": "Boot",
+      "assetID": "aedcec0f88af5934d9cf07910a07a83f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Seaweed_FishCatchableScriptableObject",
+      "title": "Seaweed",
+      "assetID": "7c497310e6a2a0f419114caf960d1dde",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "SeaUrchin_FishCatchableScriptableObject",
+      "title": "Sea Urchin",
+      "assetID": "64e3a71694e31a74793fcc19524ef176",
+      "rarity": 0,
+      "isFish": 0
+     }
+    ]
+   },
+   {
+    "name": "Ice Fishing_FishAreaScriptableObject",
+    "uid": 4294959679,
+    "book": 1,
+    "catch": [
+     {
+      "name": "Arctic Char_FishCatchableScriptableObject",
+      "title": "Arctic Char",
+      "assetID": "c3f911d077bece74bafaa457571d6fed",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Arctic Cod_FishCatchableScriptableObject",
+      "title": "Arctic Cod",
+      "assetID": "c4d52bcbb50208e46adec2cac0ca6f75",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Frozen Boot_FishCatchableScriptableObject",
+      "title": "Frozen Boot",
+      "assetID": "5b5b804d79a4e6843a56ecab8e5eb41f",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Ice Cube Fish_FishCatchableScriptableObject",
+      "title": "Ice Cube Fish",
+      "assetID": "63f624315ad92bb459e374c16b935f77",
+      "rarity": 3,
+      "isFish": 1
+     },
+     {
+      "name": "Ice Cube_FishCatchableScriptableObject",
+      "title": "Ice Cube",
+      "assetID": "17a0f64e761c1ba46834861dcdb26e17",
+      "rarity": 0,
+      "isFish": 0
+     },
+     {
+      "name": "Ice Fish_FishCatchableScriptableObject",
+      "title": "Ice Fish",
+      "assetID": "ea253729fafe4814d814bc8798348a98",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Sea Spider_FishCatchableScriptableObject",
+      "title": "Sea Spider",
+      "assetID": "67b0389476744b74ea94870279673a92",
+      "rarity": 1,
+      "isFish": 1
+     },
+     {
+      "name": "Snail Fish_FishCatchableScriptableObject",
+      "title": "Snail Fish",
+      "assetID": "8af8d0695b24b56408aa16b4354af4b7",
+      "rarity": 2,
+      "isFish": 1
+     },
+     {
+      "name": "Spider Crab_FishCatchableScriptableObject",
+      "title": "Spider Crab",
+      "assetID": "608b417b243596040a1aab73801b3320",
+      "rarity": 3,
+      "isFish": 1
+     }
+    ]
+   }
+  ]
+ }
+}
