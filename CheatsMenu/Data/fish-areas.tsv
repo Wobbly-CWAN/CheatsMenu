@@ -2,7 +2,7 @@
 # area is the game's FishAreaScriptableObject name. The species come from the game at run time.
 place	world	x	y	z	area	hint
 default	Island	481.9	10	504	Default_FishAreaScriptableObject	Shallow water along any coast or between the islands
-deepsea	Island	-90.1	10	-826.3	DeepSea_FishAreaScriptableObject	The deep sea around the island
+deepsea	Island	-60.1	10	-876.3	DeepSea_FishAreaScriptableObject	The deep sea around the island
 tropical	Island	-93.2	10	1458.3	Tropical_FishAreaScriptableObject	The tropical sea in the north and north-east
 coral-east	Island	1297.2	10	1382.5	Coral_FishAreaScriptableObject	A coral reef
 coral-west	Island	529.3	10	1294	Coral_FishAreaScriptableObject	A coral reef

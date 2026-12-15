@@ -18,7 +18,7 @@ namespace CheatsSelfTest
     {
         // The tables' sizes (tools/mapdata/gen.py prints them). Update with the table, on purpose.
         private const int ArtifactPlacesIsland = 36;
-        private const int ArtifactPlacesSpace = 4;     // grows when the Space interiors get their entrances
+        private const int ArtifactPlacesSpace = 12;
         private const int FishPoints = 12;
 
         private const int ResW = 1280, ResH = 720;
@@ -64,7 +64,7 @@ namespace CheatsSelfTest
         private static float Num(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
         private static List<MapRow> ArtifactRows() =>
-            ModTable("artifacts.tsv").Select(c => new MapRow { Id = c[0], World = c[1], X = Num(c[2]), Z = Num(c[4]), Guids = c[7].Split(';').Select(System.Guid.Parse).ToArray() }).ToList();
+            ModTable("artifacts.tsv").Select(c => new MapRow { Id = c[0], World = c[1], X = Num(c[2]), Z = Num(c[4]), Guids = c[7].Split(';').Select(System.Guid.Parse).ToArray(), Area = c[10] == "none" ? null : c[10] }).ToList();
 
         private static List<MapRow> FishRows() =>
             ModTable("fish-areas.tsv").Select(c => new MapRow { Id = c[0], World = c[1], X = Num(c[2]), Z = Num(c[4]), Area = c[5] }).ToList();
@@ -91,6 +91,25 @@ namespace CheatsSelfTest
         private static List<string> ExpectedArtifactPlaces(WorldMissionMuseum museum, List<MapRow> rows) =>
             rows.Where(r => r.Guids.Any(g => museum.GetCollectionDataFromArtifact(g) != null && !museum.HasFound(g))).Select(r => r.Id).ToList();
 
+        // A found flag set in memory by the check and not yet put back. Finish() puts it back too: a Guard that times out skips finally blocks.
+        private WorldMissionMuseum _pendingMuseum;
+        private Guid _pendingGuid;
+
+        private void RevertPendingFound()
+        {
+            var m = _pendingMuseum;
+            _pendingMuseum = null;
+            if (m) { try { m.SetFound(null, false, _pendingGuid); L.LogInfo("[selftest] put the pending found flag back"); } catch (Exception e) { L.LogError("[selftest] putting the found flag back failed: " + e.Message); } }
+        }
+
+        /// <summary>Game 0.9.6.5 has no Lab and Temple 04 artifacts; every later build has all of them.</summary>
+        private static bool OldGame()
+        {
+            var v = GameInfo.Version;
+            if (v != null) return v < new Version(1, 0);
+            return Application.version.StartsWith("0.");
+        }
+
         private IEnumerator ArtifactChecks(bool inSpace)
         {
             string at = inSpace ? "artifacts (Space)" : "artifacts";
@@ -103,6 +122,32 @@ namespace CheatsSelfTest
             int fixedCount = inSpace ? ArtifactPlacesSpace : ArtifactPlacesIsland;
             Check($"{at}: the table has {fixedCount} {world} places", rows.Count == fixedCount, $"{rows.Count}");
             Check($"{at}: no place is listed twice", rows.Select(r => r.Id).Distinct().Count() == rows.Count);
+
+            // Not circular: the table's own artifacts are all known to this museum (0.9.6.5: exactly the Lab's and Temple 04's are not).
+            var unknown = rows.SelectMany(r => r.Guids).Distinct().Where(g => museum.GetCollectionDataFromArtifact(g) == null).ToList();
+            if (OldGame() && !inSpace)
+            {
+                var oldOnes = rows.Where(r => r.Id == "lab" || r.Id == "temple-04").SelectMany(r => r.Guids).ToList();
+                Check($"{at}: on 0.9.6.5 exactly the Lab's and Temple 04's artifacts are unknown to the museum", oldOnes.Count == 2 && unknown.Count == 2 && !oldOnes.Except(unknown).Any(), $"{unknown.Count} unknown");
+            }
+            else Check($"{at}: every table artifact is known to this world's museum", unknown.Count == 0, string.Join(", ", unknown.Select(g => g.ToString()).ToArray()));
+
+            // Fishing places: SampleArea at the point returns the fishing area the table names.
+            var fishSystem = UnitySingleton<FishingSystem>.GetRawInstance();
+            var fishRows = rows.Where(r => r.Area != null).ToList();
+            if (fishSystem && fishRows.Count > 0)
+            {
+                var badArea = new List<string>();
+                foreach (var r in fishRows)
+                {
+                    var a = fishSystem.SampleArea(new Vector3(r.X, 0f, r.Z), out _);
+                    if (!a || a.name != r.Area) badArea.Add($"{r.Id} ({r.X}, {r.Z}) -> {(a ? a.name : "null")}, expected {r.Area}");
+                }
+                Check($"{at}: SampleArea at every fishing artifact point returns its area ({fishRows.Count})", badArea.Count == 0, string.Join("; ", badArea.ToArray()));
+            }
+            else if (fishRows.Count > 0) Skip($"{at}: SampleArea at the fishing artifact points", "no fishing system in this world");
+
+            var snapshot = rows.SelectMany(r => r.Guids).Distinct().ToDictionary(g => g, g => museum.HasFound(g));
             var expected = ExpectedArtifactPlaces(museum, rows);
             Info($"{at}: {rows.Count} places, {expected.Count} expected to show ({rows.Sum(r => r.Guids.Count(g => museum.GetCollectionDataFromArtifact(g) != null && !museum.HasFound(g)))} artifacts not found)");
 
@@ -126,10 +171,16 @@ namespace CheatsSelfTest
             Func<Guid, bool> safe = g =>
             {
                 var c = museum.GetCollectionDataFromArtifact(g);
-                return c != null && !museum.HasFound(g) && c.GetCollectedCount() + 1 < c.GetCount();
+                return c != null && !museum.HasFound(g) && c.GetCollectedCount() + 1 < c.GetCount() && all.Count(r => r.Guids.Contains(g)) == 1;   // never Coral (two places)
             };
-            var single = rows.FirstOrDefault(r => expected.Contains(r.Id) && r.Guids.Count(g => museum.GetCollectionDataFromArtifact(g) != null && !museum.HasFound(g)) == 1 && r.Guids.Any(safe));
-            if (single == null) Skip($"{at}: found one artifact, its icon goes", "no place with one artifact left that completes no collection");
+            // SetFound starts the museum mission if it hasn't started (a "mission started" prompt, and a save that SetFound(false) can't undo):
+            // only check the flag round trip when the mission is already going.
+            bool started = museum.HasMissionStarted();
+            if (!started) Info($"{at}: the museum mission hasn't started in this world, so no found flag is set");
+            int saves0 = _saves;
+            var single = !started ? null : rows.FirstOrDefault(r => expected.Contains(r.Id) && r.Guids.Count(g => museum.GetCollectionDataFromArtifact(g) != null && !museum.HasFound(g)) == 1 && r.Guids.Any(safe));
+            if (!started) Skip($"{at}: found one artifact, its icon goes", "the museum mission hasn't started (setting a flag would start it)");
+            else if (single == null) Skip($"{at}: found one artifact, its icon goes", "no place with one artifact left that completes no collection");
             else
             {
                 var g = single.Guids.First(safe);
@@ -137,21 +188,23 @@ namespace CheatsSelfTest
                 try
                 {
                     set = museum.SetFound(null, true, g);
+                    if (set) { _pendingMuseum = museum; _pendingGuid = g; }
                     Check($"{at}: SetFound(true) took ({single.Id})", set);
                     var w2 = new W();
                     yield return Until(() => !ModIcons(false).ContainsKey(single.Id), 8f, w2);
                     Check($"{at}: the found artifact's icon is gone ({single.Id})", w2.ok, $"{ModIcons(false).Count} icons");
                     Check($"{at}: the other icons stay", ModIcons(false).Count == expected.Count - 1, $"{ModIcons(false).Count} icons, {expected.Count - 1} expected");
                 }
-                finally { if (set) museum.SetFound(null, false, g); }
+                finally { if (set) RevertPendingFound(); }
                 var w3 = new W();
                 yield return Until(() => ModIcons(false).ContainsKey(single.Id), 8f, w3);
                 Check($"{at}: put back, the icon returns ({single.Id})", w3.ok && !museum.HasFound(g), $"{ModIcons(false).Count} icons");
             }
 
             // A place with several artifacts: one found changes the icon's text, the count of icons stays.
-            var multi = rows.FirstOrDefault(r => expected.Contains(r.Id) && r.Guids.Count(g => museum.GetCollectionDataFromArtifact(g) != null && !museum.HasFound(g)) >= 2 && r.Guids.Any(safe));
-            if (multi == null) Skip($"{at}: found one of several, the text changes", "no place with several artifacts left that completes no collection");
+            var multi = !started ? null : rows.FirstOrDefault(r => expected.Contains(r.Id) && r.Guids.Count(g => museum.GetCollectionDataFromArtifact(g) != null && !museum.HasFound(g)) >= 2 && r.Guids.Any(safe));
+            if (!started) Skip($"{at}: found one of several, the text changes", "the museum mission hasn't started");
+            else if (multi == null) Skip($"{at}: found one of several, the text changes", "no place with several artifacts left that completes no collection");
             else
             {
                 var g = multi.Guids.First(safe);
@@ -160,15 +213,20 @@ namespace CheatsSelfTest
                 try
                 {
                     set = museum.SetFound(null, true, g);
+                    if (set) { _pendingMuseum = museum; _pendingGuid = g; }
                     var w4 = new W();
                     yield return Until(() => ModIcons(false).TryGetValue(multi.Id, out var t) && t != before, 8f, w4);
                     Check($"{at}: one of several found, the icon is replaced with a shorter text ({multi.Id})", w4.ok && ModIcons(false).Count == expected.Count, $"'{before}' -> '{(ModIcons(false).TryGetValue(multi.Id, out var t1) ? t1 : "(none)")}', {ModIcons(false).Count} icons");
                 }
-                finally { if (set) museum.SetFound(null, false, g); }
+                finally { if (set) RevertPendingFound(); }
                 var w5 = new W();
                 yield return Until(() => ModIcons(false).TryGetValue(multi.Id, out var t) && t == before, 8f, w5);
                 Check($"{at}: put back, the text is as before ({multi.Id})", w5.ok, $"{(ModIcons(false).TryGetValue(multi.Id, out var t2) ? t2 : "(none)")}");
             }
+
+            Check($"{at}: no save was written between setting and putting back the found flags", _saves == saves0, $"{_saves - saves0} saves");
+            var after = rows.SelectMany(r => r.Guids).Distinct().Where(g => museum.HasFound(g) != snapshot[g]).ToList();
+            Check($"{at}: every artifact's found state is as before the check", after.Count == 0, string.Join(", ", after.Select(g => g.ToString()).ToArray()));
 
             Rule("ArtifactsOnMap", false);
             yield return Settle();

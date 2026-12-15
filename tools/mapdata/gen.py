@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Regenerate CheatsMenu/Data/artifacts.tsv and fish-areas.tsv.
 
-Run:  python3 -I tools/mapdata/gen.py [--research DIR] [--out DIR] [--strict]
+Run:  python3 -I tools/mapdata/gen.py [--research DIR] [--places FILE] [--out DIR]
 
 Reads tools/mapdata/places.tsv (hand-curated) and the research extracts in tools/mapdata/research/ (artifact_sources.tsv, regions.json,
 fishsys.json, icons.json and the decoded fishing textures). Needs Pillow and numpy. Reads no game files, writes only the two tables.
-Exit code 2: a placement rule is broken (see places.tsv's header for the rules). Artifacts with no place yet are listed; --strict fails on them.
+Exit code 2: a placement rule is broken (see places.tsv's header for the rules), or an artifact GUID has no place and isn't skipped on purpose.
 """
 import argparse, collections, json, math, os, sys
 
@@ -19,6 +19,12 @@ except ImportError:
 
 MIN_GAP = 40.0            # metres between mod icons, and from the game's vendor, museum and fishing-job icons
 OFFSET = 45.0             # how far a derived fishing-artifact point is moved
+MIN_ROOM = 25.0           # metres from a fish or fishing-artifact point to the nearest texture cell of another area
+# Areas that get no fish icon on purpose (owner, D63): not in the fishing book, and their fish are all catchable elsewhere.
+EXCLUDED_AREAS = {
+    'ParadiseIslandBeach_FishAreaScriptableObject', 'Shipwreck_FishAreaScriptableObject',
+    'BadFishingArea_ShallowSea_FishAreaScriptableObject', 'BadFishingArea_JungleSea_FishAreaScriptableObject',
+}
 GAME_SPRITES = {          # sprite name -> world; the game's icons the mod's must keep clear of
     'Minimap Icons_Treasure Hunt': 'Island',
     'Minimap Icons_Museum': 'Island',
@@ -92,7 +98,7 @@ class Texture:
         cx, row = self.cell(x, z)
         return self.names[self.ids[row, cx]]
 
-    def clearance(self, x, z, name, reach=40):
+    def clearance(self, x, z, name, reach=80):
         """Metres from the point to the nearest cell of another area, up to reach cells."""
         cx, row = self.cell(x, z)
         r0, r1, c0, c1 = max(row - reach, 0), min(row + reach + 1, self.size), max(cx - reach, 0), min(cx + reach + 1, self.size)
@@ -109,7 +115,6 @@ def main():
     ap.add_argument('--research', default=os.path.join(HERE, 'research'), help='the research extracts (default: next to this script)')
     ap.add_argument('--places', default=os.path.join(HERE, 'places.tsv'))
     ap.add_argument('--out', default=os.path.join(HERE, '..', '..', 'CheatsMenu', 'Data'), help='where artifacts.tsv and fish-areas.tsv go')
-    ap.add_argument('--strict', action='store_true', help='fail while any artifact has no place yet')
     args = ap.parse_args()
 
     # ---- the research ----
@@ -151,10 +156,10 @@ def main():
     # ---- the places ----
     rows = read_tsv(args.places)
     collections_ = {r['place']: r['hint'] for r in rows if r['table'] == 'collection'}
-    waive = collections.defaultdict(set)
+    exempt = {}     # place id -> (minimum room accepted, reason)
     for r in rows:
-        if r['table'] == 'waive':
-            waive[(r['world'], r['place'])].add(r['extra'])
+        if r['table'] == 'exempt':
+            exempt[r['place']] = (float(r['extra']), r['hint'])
     skipped = set()
     for r in rows:
         if r['table'] == 'skip':
@@ -206,6 +211,7 @@ def main():
                 x, z = best[1], best[2]
         elif derive != '-':
             fail('%s: derive %s' % (pid, derive))
+        area_name = derive.split('@', 1)[1] if '@' in derive else '-'
         guids, names, colls = [], [], []
         for item in r['extra'].split(';'):
             prefix, _, name = item.partition('=')
@@ -225,7 +231,7 @@ def main():
                 fail('%s: %s is also in a skip row' % (pid, name))
         if not guids:
             continue
-        placed.append({'place': pid, 'world': world, 'x': x, 'y': y, 'z': z, 'kind': r['kind'], 'hint': r['hint'],
+        placed.append({'place': pid, 'world': world, 'x': x, 'y': y, 'z': z, 'kind': r['kind'], 'hint': r['hint'], 'area': area_name,
                        'guids': guids, 'names': names, 'colls': colls})
 
     fish = []
@@ -245,13 +251,13 @@ def main():
         if area not in tex.index:
             fail('%s: unknown fishing area %s' % (pid, area))
             continue
+        if area in EXCLUDED_AREAS:
+            fail('%s: %s is left off on purpose (EXCLUDED_AREAS)' % (pid, area))
         if r['derive'] != 'in@' + area:
             fail('%s: a fish row needs derive in@%s' % (pid, area))
         got = tex.area(x, z)
         if got != area:
             fail('%s: (%s, %s) samples to %s, not %s' % (pid, num(x), num(z), got, area))
-        elif tex.clearance(x, z, area) < 5.0:
-            print('warning: %s (%s, %s) is only %.1f m inside %s; the in-game self-test (SampleArea) must confirm it' % (pid, num(x), num(z), tex.clearance(x, z, area), area))
         fish.append({'place': pid, 'world': world, 'x': x, 'y': y, 'z': z, 'area': area, 'hint': r['hint']})
 
     # ---- the spacing rules ----
@@ -266,11 +272,38 @@ def main():
             for sprite, gx, gz in game_icons[world]:
                 d = math.hypot(a[1] - gx, a[2] - gz)
                 if d < MIN_GAP - 1e-6:
-                    pid = a[0].split(':', 1)[-1]
-                    if sprite in waive.get((world, pid), ()):
-                        print('waived: %s is %.1f m from the game\'s "%s" icon' % (a[0], d, sprite))
-                        continue
                     fail('%s: %s is %.1f m from the game\'s "%s" icon (need %d)' % (world, a[0], d, sprite, MIN_GAP))
+
+    # ---- room: how far each fish and fishing-artifact point is from the nearest cell of another area ----
+    print('Room (m to the nearest cell of another area):')
+    rooms = []
+    for f in fish:
+        rooms.append(('fish:' + f['place'], f['place'], textures[f['world']], f['x'], f['z'], f['area']))
+    for p in placed:
+        if p['area'] != '-':
+            rooms.append((p['place'], p['place'], textures[p['world']], p['x'], p['z'], p['area']))
+    for label, pid, tex, x, z, area in rooms:
+        room = tex.clearance(x, z, area)
+        note = ''
+        if room < MIN_ROOM:
+            if pid in exempt and room >= exempt[pid][0] - 1e-6:
+                note = '  exempt: ' + exempt[pid][1]
+            else:
+                note = '  TOO LITTLE'
+                fail('%s has %.1f m of room in %s (need %d, or an exempt row with a lower floor and a reason)' % (label, room, area, MIN_ROOM))
+        print('  %-26s %6.1f%s' % (label, room, note))
+    for pid in exempt:
+        if not any(r[1] == pid for r in rooms):
+            fail('exempt row for %s matches no fish or fishing point' % pid)
+
+    # ---- coverage: every island area the fishing book shows has a fish point ----
+    for key, sysd in fishsys.items():
+        if sysd['scene'].startswith('Space'):
+            continue
+        have = {f['area'] for f in fish}
+        for a in sysd['areas']:
+            if a['book'] and a['name'] not in EXCLUDED_AREAS and a['name'] not in have:
+                fail('the fishing book shows %s but no fish point is in it' % a['name'])
 
     # ---- who has no place ----
     missing = collections.defaultdict(list)
@@ -278,12 +311,11 @@ def main():
         if g not in covered and g not in skipped:
             missing[a['world']].append((g, a['internal']))
     if missing:
-        print('\nArtifacts with no place yet:')
+        print('\nArtifacts with no place:')
         for w in sorted(missing):
             for g, n in missing[w]:
                 print('  %-6s %s  %s' % (w, g, n))
-        if args.strict:
-            fail('%d artifacts have no place yet (--strict)' % sum(len(v) for v in missing.values()))
+        fail('%d artifacts have no place yet' % sum(len(v) for v in missing.values()))
 
     if errors:
         sys.stderr.write('\nGATE FAILED:\n  ' + '\n  '.join(errors) + '\n')
@@ -293,11 +325,11 @@ def main():
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, 'artifacts.tsv'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('# Cheats Menu museum artifact places. Generated by tools/mapdata/gen.py from tools/mapdata/places.tsv; edit that, not this.\n')
-        f.write('# One row per icon. guids, names and collections are parallel lists joined by ";". Positions are world metres; y greys the icon on the minimap.\n')
-        f.write('place\tworld\tx\ty\tz\tkind\thint\tguids\tnames\tcollections\n')
+        f.write('# One row per icon. guids, names and collections are parallel lists joined by ";"; area is the fishing area of a fishing place, else none. Positions are world metres; y greys the icon on the minimap.\n')
+        f.write('place\tworld\tx\ty\tz\tkind\thint\tguids\tnames\tcollections\tarea\n')
         for p in placed:
             f.write('\t'.join([p['place'], p['world'], num(p['x']), num(p['y']), num(p['z']), p['kind'], p['hint'],
-                               ';'.join(p['guids']), ';'.join(p['names']), ';'.join(p['colls'])]) + '\n')
+                               ';'.join(p['guids']), ';'.join(p['names']), ';'.join(p['colls']), p['area']]) + '\n')
     with open(os.path.join(args.out, 'fish-areas.tsv'), 'w', encoding='utf-8', newline='\n') as f:
         f.write('# Cheats Menu uncaught-fish icon points, island only. Generated by tools/mapdata/gen.py from tools/mapdata/places.tsv; edit that, not this.\n')
         f.write('# area is the game\'s FishAreaScriptableObject name. The species come from the game at run time.\n')

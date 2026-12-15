@@ -61,7 +61,7 @@ namespace CheatsSelfTest
             _artifacts = Config.Bind("SelfTest", "Artifacts", false, "Also check museum artifacts on the map (icons against the table and the museum's found state; one artifact marked found in memory and put back, never saved). With Space it checks Space too.");
             _fish = Config.Bind("SelfTest", "Fish", false, "Also check uncaught fish on the map (read only: icons against the caught fish, SampleArea at every icon point; nothing in Space).");
             ForceWindow();
-            if (_unlock.Value || _presents.Value)
+            if (_unlock.Value || _presents.Value || _artifacts.Value)
             {
                 // For the whole run: a Guard that times out drops its enumerator without running finally blocks.
                 _log = new LogCapture();
@@ -89,7 +89,7 @@ namespace CheatsSelfTest
 
         private IEnumerator Run()
         {
-            yield return Guard("cheats", AllChecks(), 900f + (_space.Value ? 900f : 0f) + (_unlock.Value ? 900f : 0f));
+            yield return Guard("cheats", AllChecks(), 900f + (_space.Value ? 900f : 0f) + (_unlock.Value ? 900f : 0f) + (_artifacts.Value ? 600f : 0f) + (_fish.Value ? 300f : 0f));
             Finish();
         }
 
@@ -117,6 +117,7 @@ namespace CheatsSelfTest
 
         private void Finish()
         {
+            RevertPendingFound();
             try { if (_wc != null && _wc.IsLoaded) { RulesAllOff(); _wc.Activation.Value = false; } }
             catch (Exception e) { L.LogWarning("[selftest] final restore failed: " + e.Message); }
             L.LogInfo($"[selftest] RESULT {(_fail == 0 ? "PASS" : "FAIL")}: {_pass} passed, {_fail} failed, {_skip} skipped");

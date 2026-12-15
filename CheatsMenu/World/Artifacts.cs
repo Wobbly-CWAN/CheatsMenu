@@ -36,7 +36,7 @@ namespace CheatsMenu
             internal string[] Names, Collections;
         }
 
-        private sealed class Shown { internal ModMapIcon Icon; internal string Key; internal int Missing; }
+        private sealed class Shown { internal ModMapIcon Icon; internal string Key; internal List<Guid> Missing; }
 
         private const string IslandSprite = "Minimap Icons_Museum";
         private const string SpaceSprite = "Space Minimap Icons_Museum";
@@ -73,7 +73,7 @@ namespace CheatsMenu
         private static void LoadTable()
         {
             if (table != null) return;
-            var rows = MapTables.Read("artifacts.tsv", "place", 10, out tableProblem);
+            var rows = MapTables.Read("artifacts.tsv", "place", 11, out tableProblem);
             var list = new List<Place>();
             if (rows != null)
             {
@@ -141,6 +141,7 @@ namespace CheatsMenu
             {
                 if (p.World != world) continue;
                 var names = new List<string>();
+                var left = new List<Guid>();
                 var colls = new List<string>();
                 for (int i = 0; i < p.Guids.Length; i++)
                 {
@@ -148,6 +149,7 @@ namespace CheatsMenu
                     if (!known.TryGetValue(gd, out var isKnown)) known[gd] = isKnown = museum.GetCollectionDataFromArtifact(gd) != null;
                     if (!isKnown || museum.HasFound(gd)) continue;
                     names.Add(p.Names[i]);
+                    left.Add(gd);
                     if (!colls.Contains(p.Collections[i])) colls.Add(p.Collections[i]);
                 }
                 missing += names.Count;
@@ -160,7 +162,7 @@ namespace CheatsMenu
                 string title, text;
                 Describe(p, names, colls, out title, out text);
                 string key = title + "\n" + text;
-                if (have != null && have.Key == key) continue;
+                if (have != null && have.Key == key && have.Icon.Active) continue;   // an icon that has ended (its world went) is made again
                 if (have != null) { Dispose(have); icons.Remove(p.Id); }
                 var icon = ModMap.Add(Plugin.Instance, p.Id, p.Pos, sprite, new ModMapIconOptions { Title = title, Description = text, ShowTo = null });
                 if (icon.Error != null)
@@ -168,10 +170,10 @@ namespace CheatsMenu
                     Plugin.L.LogOnce("artifacts:add:" + p.Id, "Artifacts: the icon for " + p.Id + " couldn't be added: " + icon.Error, BepInEx.Logging.LogLevel.Warning);
                     continue;
                 }
-                icons[p.Id] = new Shown { Icon = icon, Key = key, Missing = names.Count };
+                icons[p.Id] = new Shown { Icon = icon, Key = key, Missing = left };
                 made++;
             }
-            missingTotal = icons.Values.Sum(s => s.Missing);
+            missingTotal = icons.Values.SelectMany(s => s.Missing).Distinct().Count();   // Coral has two places
             if (made > 0) ClientMark.Note("Cheats Menu's museum artifacts on the map showed icons");   // the icons come from this machine's own record
             if (!countLogged)
             {

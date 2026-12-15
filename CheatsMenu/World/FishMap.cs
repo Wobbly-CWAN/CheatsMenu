@@ -118,11 +118,11 @@ namespace CheatsMenu
                     if (have != null) { Dispose(have); icons.Remove(p.Id); }
                     continue;
                 }
+                string key = string.Join(",", fish.Select(f => f.GetAssetid() ?? f.name).ToArray());   // asset ids: no localised title is read unless the list changed
+                if (have != null && have.Key == key && have.Icon.Active) continue;
+                if (have != null) { Dispose(have); icons.Remove(p.Id); }
                 string title = "Uncaught fish: " + fish.Count;
                 string text = p.Hint + ". " + string.Join(", ", fish.Select(f => f.GetFishTitle()).ToArray()) + ".";
-                string key = title + "\n" + text;
-                if (have != null && have.Key == key) continue;
-                if (have != null) { Dispose(have); icons.Remove(p.Id); }
                 var icon = ModMap.Add(Plugin.Instance, "Fish " + p.Id, p.Pos, sprite, new ModMapIconOptions { Title = title, Description = text, ShowTo = null });
                 if (icon.Error != null)
                 {
