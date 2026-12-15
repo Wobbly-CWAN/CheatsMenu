@@ -39,7 +39,7 @@ namespace CheatsSelfTest
             catch (Exception e) { L.LogWarning("[selftest] forcing the window size failed: " + e.Message); }
         }
 
-        private sealed class MapRow { public string Id, World, Area; public float X, Z; public Guid[] Guids = new Guid[0]; }
+        private sealed class MapRow { public string Id, World, Area, Since; public float X, Z; public Guid[] Guids = new Guid[0]; }
 
         /// <summary>A table the mod embeds, read from its assembly: the rows after the header, split on tabs.</summary>
         private static List<string[]> ModTable(string file)
@@ -64,7 +64,7 @@ namespace CheatsSelfTest
         private static float Num(string s) => float.Parse(s, CultureInfo.InvariantCulture);
 
         private static List<MapRow> ArtifactRows() =>
-            ModTable("artifacts.tsv").Select(c => new MapRow { Id = c[0], World = c[1], X = Num(c[2]), Z = Num(c[4]), Guids = c[7].Split(';').Select(System.Guid.Parse).ToArray(), Area = c[10] == "none" ? null : c[10] }).ToList();
+            ModTable("artifacts.tsv").Select(c => new MapRow { Id = c[0], World = c[1], X = Num(c[2]), Z = Num(c[4]), Guids = c[7].Split(';').Select(System.Guid.Parse).ToArray(), Area = c[10] == "none" || c[10] == "-" ? null : c[10], Since = c[11] == "-" ? null : c[11] }).ToList();
 
         private static List<MapRow> FishRows() =>
             ModTable("fish-areas.tsv").Select(c => new MapRow { Id = c[0], World = c[1], X = Num(c[2]), Z = Num(c[4]), Area = c[5] }).ToList();
@@ -120,20 +120,19 @@ namespace CheatsSelfTest
             var all = ArtifactRows();
             var rows = all.Where(r => r.World == world).ToList();
             int fixedCount = inSpace ? ArtifactPlacesSpace : ArtifactPlacesIsland;
-            Check($"{at}: the table has {fixedCount} {world} places", rows.Count == fixedCount, $"{rows.Count}");
+            Check($"{at}: the table has {fixedCount} {world} places", all.Count(r => r.World == world) == fixedCount, $"{all.Count(r => r.World == world)}");
             Check($"{at}: no place is listed twice", rows.Select(r => r.Id).Distinct().Count() == rows.Count);
 
-            // Not circular: the table's own artifacts are all known to this museum (0.9.6.5: exactly the Lab's and Temple 04's are not).
+            // Rows newer than the running game (the Lab and Temple 04, game 1.0) get no icon on 0.9.6.5: its scenes don't have those artifacts.
+            if (OldGame()) rows = rows.Where(r => r.Since == null).ToList();
+            if (OldGame() && !inSpace) Check("artifacts: on 0.9.6.5 the island has 34 places that apply", rows.Count == ArtifactPlacesIsland - 2, $"{rows.Count}");
+            // Not circular: the table's own artifacts, for the rows that apply, are all known to this world's museum.
             var unknown = rows.SelectMany(r => r.Guids).Distinct().Where(g => museum.GetCollectionDataFromArtifact(g) == null).ToList();
-            if (OldGame() && !inSpace)
-            {
-                var oldOnes = rows.Where(r => r.Id == "lab" || r.Id == "temple-04").SelectMany(r => r.Guids).ToList();
-                Check($"{at}: on 0.9.6.5 exactly the Lab's and Temple 04's artifacts are unknown to the museum", oldOnes.Count == 2 && unknown.Count == 2 && !oldOnes.Except(unknown).Any(), $"{unknown.Count} unknown");
-            }
-            else Check($"{at}: every table artifact is known to this world's museum", unknown.Count == 0, string.Join(", ", unknown.Select(g => g.ToString()).ToArray()));
+            Check($"{at}: every table artifact that applies to this game is known to this world's museum", unknown.Count == 0, string.Join(", ", unknown.Select(g => g.ToString()).ToArray()));
 
             // Fishing places: SampleArea at the point returns the fishing area the table names.
             var fishSystem = UnitySingleton<FishingSystem>.GetRawInstance();
+            if (!fishSystem) fishSystem = UnityEngine.Object.FindObjectOfType<FishingSystem>(true);   // Space's may sit in a chunk that only loads near the ponds
             var fishRows = rows.Where(r => r.Area != null).ToList();
             if (fishSystem && fishRows.Count > 0)
             {
@@ -143,9 +142,9 @@ namespace CheatsSelfTest
                     var a = fishSystem.SampleArea(new Vector3(r.X, 0f, r.Z), out _);
                     if (!a || a.name != r.Area) badArea.Add($"{r.Id} ({r.X}, {r.Z}) -> {(a ? a.name : "null")}, expected {r.Area}");
                 }
-                Check($"{at}: SampleArea at every fishing artifact point returns its area ({fishRows.Count})", badArea.Count == 0, string.Join("; ", badArea.ToArray()));
+                Check($"{at}: SampleArea at every fishing artifact point returns its area ({fishRows.Count} points)", badArea.Count == 0, string.Join("; ", badArea.ToArray()));
             }
-            else if (fishRows.Count > 0) Skip($"{at}: SampleArea at the fishing artifact points", "no fishing system in this world");
+            else if (fishRows.Count > 0) Skip($"{at}: SampleArea at the fishing artifact points", "no FishingSystem is loaded here (singleton or scene search); in Space it may live in a chunk near the ponds");
 
             var snapshot = rows.SelectMany(r => r.Guids).Distinct().ToDictionary(g => g, g => museum.HasFound(g));
             var expected = ExpectedArtifactPlaces(museum, rows);

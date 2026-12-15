@@ -22,7 +22,7 @@ The page has two groups:
 | No knockouts | Hits, falls and explosions don't knock anyone out |
 | No drowning | Nobody drowns in deep water |
 | Presents on the map | Everyone sees the presents they haven't collected yet on their own map and minimap (the island's 120, Space's 51; ones inside buildings at the entrance) |
-| Museum artifacts on the map | Everyone sees where the museum artifacts this world hasn't found yet can be had: dig spots and loose items, cave, lab and temple entrances, sewer grates, fishing waters, and the three treasure map vendors. The text under an icon gives the collection and a hint, not the full answer. An icon goes when the artifact is found. The island (51 artifacts) and Space (12) |
+| Museum artifacts on the map | Everyone sees where the museum artifacts this world hasn't found yet can be had: dig spots and loose items, cave, lab and temple entrances, sewer grates, fishing waters, and the three treasure map vendors. The text under an icon gives the collection and a hint, not the full answer. An icon goes when the artifact is found. The island (51 artifacts) and Space (12). Mosquito in Amber and the Ancient Wobbly Bomb aren't in the game before 1.0, so they're not marked on 0.9.6.5 |
 | Uncaught fish on the map | Every fishing water of the island that still has a fish this world hasn't caught gets an icon: "Uncaught fish: 4", and tapping it lists them, rare first. The icon goes when you've caught them all there. Nothing in Space, where the game keeps no fish record |
 | Easy fishing | The fish doesn't fight back, a bite waits for you, and holding the reel brings it in within a few seconds |
 | Easy disco job | Wrong steps cost half as much |

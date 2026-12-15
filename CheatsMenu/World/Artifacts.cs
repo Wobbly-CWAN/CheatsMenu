@@ -32,6 +32,7 @@ namespace CheatsMenu
         {
             internal string Id, World, Kind, Hint;
             internal Vector3 Pos;
+            internal Version Since;
             internal Guid[] Guids;
             internal string[] Names, Collections;
         }
@@ -73,7 +74,7 @@ namespace CheatsMenu
         private static void LoadTable()
         {
             if (table != null) return;
-            var rows = MapTables.Read("artifacts.tsv", "place", 11, out tableProblem);
+            var rows = MapTables.Read("artifacts.tsv", "place", 12, out tableProblem);
             var list = new List<Place>();
             if (rows != null)
             {
@@ -90,7 +91,7 @@ namespace CheatsMenu
                         list.Clear();
                         break;
                     }
-                    list.Add(new Place { Id = c[0], World = c[1], Pos = pos, Kind = c[5], Hint = c[6], Guids = parsed.ToArray(), Names = names, Collections = colls });
+                    list.Add(new Place { Id = c[0], World = c[1], Pos = pos, Kind = c[5], Hint = c[6], Since = c[11] == "-" ? null : Version.Parse(c[11]), Guids = parsed.ToArray(), Names = names, Collections = colls });
                 }
             }
             table = list;
@@ -136,10 +137,12 @@ namespace CheatsMenu
             if (!museum) return "this world has no museum mission yet";
             if (museum != knownFor) { knownFor = museum; known.Clear(); }
 
+            var gameVersion = GameInfo.Version;
             int missing = 0, made = 0;
             foreach (var p in table)
             {
                 if (p.World != world) continue;
+                if (p.Since != null && gameVersion != null && gameVersion < p.Since) continue;   // not in this older build's scenes
                 var names = new List<string>();
                 var left = new List<Guid>();
                 var colls = new List<string>();
