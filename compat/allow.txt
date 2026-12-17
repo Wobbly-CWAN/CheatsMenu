@@ -13,8 +13,7 @@ assembly Space
 SpacePlayerControllerEmployment
 WobblySceneTransition
 
-# Teleport: newer-build helpers, called from NoInlining methods in a try; 0.9.6.5 teleports without them.
-PlayerCharacter::IsInCutscene()
+# Teleport: a newer-build helper, called from a NoInlining method in a try; 0.9.6.5 teleports without it.
 GameInstance::ForceNoLoadingDelay()
 
 # Easy arcade games: Speedway and Worm Boppers are in Space.dll, which doesn't exist before 1.0. EasyArcade.Init looks the types up by

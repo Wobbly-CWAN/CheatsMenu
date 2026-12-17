@@ -204,6 +204,8 @@ if [ -d "$copy/CheatsSelfTest-shots" ]; then mv "$copy/CheatsSelfTest-shots" "$W
 echo "deployed: toolkit $(sha256sum "$tk_dll" | cut -c1-16), CheatsMenu $(sha256sum "$mod_dll" | cut -c1-16), test plugin $(sha256sum "$st_dll" | cut -c1-16)"
 
 # ---- 4. run ----
+# The previous run's log must not count for this one (a launch that fails at once would otherwise read it as this run's result).
+[ -f "$log" ] && mv "$log" "$out/LogOutput-before-run.log"
 "$tk_repo/tools/launch-proton.sh" "$copy" "$exe" ${EXTRA_ARGS:-} > "$out/launch.log" 2>&1 &
 launcher=$!; start=$(date +%s); result=""
 limit=1200; [ -n "${ST_UNLOCK:-}" ] && limit=$((limit + 600)); [ -n "${ST_PRESENTS:-}" ] && limit=$((limit + 180))
@@ -231,7 +233,8 @@ fi
 wait $launcher 2>/dev/null; launcher=""
 
 # ---- 5. collect ----
-cp "$log" "$out/LogOutput.log" 2>/dev/null
+if [ -f "$log" ] && [ "$(stat -c %Y "$log")" -ge "$start" ]; then cp "$log" "$out/LogOutput.log"
+else echo "FAILED: the game wrote no log for this run (see $out/launch.log)"; : > "$out/LogOutput.log"; fi
 cp -r "$copy/CheatsSelfTest-shots" "$out/shots" 2>/dev/null
 cp "$ll/Wobbly Life/Player.log" "$out/Player.log" 2>/dev/null
 hashes > "$out/steam-saves-after.sha256"

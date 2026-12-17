@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0
+
+Needs ModdingToolkit 0.4.5.
+- Messages ("Teleported.", "Teleporting isn't allowed in this world.", "Added 10,000.") now show on screen, in the feed at the left above the minimap, in the view of the player who asked (split-screen too). The line at the top of the Cheats page stays for 15 s, for when the menu is open.
+- Travelling to Space and back now goes through the toolkit's own trip. It won't start while another player's vote prompt is open, since that would count as a No for them. When it can't start, the message says why: quit your job first, someone isn't in the world yet, or a prompt is open.
+- The messages between machines are unchanged, so a host or player still on Cheats Menu 0.4.0 works with 0.5.0 as before.
+
 ## 0.4.0
 
 Needs ModdingToolkit 0.4.4.

@@ -7,14 +7,14 @@
     <AssemblyName>CheatsMenu</AssemblyName>
     <RootNamespace>CheatsMenu</RootNamespace>
     <Product>CheatsMenu</Product>
-    <Version>0.4.0</Version>
+    <Version>0.5.0</Version>
     <!-- Used by BepInEx.PluginInfoProps to generate MyPluginInfo. -->
     <BepInExPluginGuid>cwan.cheatsmenu</BepInExPluginGuid>
     <BepInExPluginName>Cheats Menu</BepInExPluginName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
-    <!-- A toolkit build that isn't on nuget.org yet: -p:ToolkitVersion=0.4.4-dev.<stamp> -p:RestoreConfigFile=<a copy of NuGet.Config with the local feed added and mapped> (packageSourceMapping sends every package to nuget.org, so RestoreAdditionalProjectSources alone fails with NU1102). -->
-    <ToolkitVersion Condition="'$(ToolkitVersion)' == ''">0.4.4</ToolkitVersion>
+    <!-- A toolkit build that isn't on nuget.org yet: -p:ToolkitVersion=0.4.5-dev.<stamp> -p:RestoreConfigFile=<a copy of NuGet.Config with the local feed added and mapped> (packageSourceMapping sends every package to nuget.org, so RestoreAdditionalProjectSources alone fails with NU1102). -->
+    <ToolkitVersion Condition="'$(ToolkitVersion)' == ''">0.4.5</ToolkitVersion>
   </PropertyGroup>
 
   <ItemGroup>

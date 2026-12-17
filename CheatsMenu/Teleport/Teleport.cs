@@ -223,22 +223,12 @@ namespace CheatsMenu
             if (ch == null || ch.IsDead()) return "You can't teleport while you are dead.";
             var rag = ch.GetRagdollController();
             if (rag != null && rag.IsKnockedout()) return "You can't teleport while you are knocked out.";
-            if (InCutscene(ch) || !pc.IsAllowedToRespawn()) return "You can't teleport right now.";
+            if (SandboxState.PlayerOf(pc)?.InCutscene == true || !pc.IsAllowedToRespawn()) return "You can't teleport right now.";
             return null;
         }
 
-        // Games before 1.0 have neither member: no cutscene check (respawn rules still apply) and no loading-delay skip.
-        private static bool noCutsceneCheck, noLoadingDelay;
-
-        internal static bool InCutscene(PlayerCharacter ch)
-        {
-            if (noCutsceneCheck) return false;
-            try { return InCutsceneDirect(ch); }
-            catch (MissingMethodException) { noCutsceneCheck = true; Plugin.L.LogInfo("Teleport: this game has no cutscene check (before 1.0); the respawn rule alone decides."); return false; }
-        }
-
-        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static bool InCutsceneDirect(PlayerCharacter ch) => ch.IsInCutscene();
+        // Games before 1.0 have no loading-delay skip.
+        private static bool noLoadingDelay;
 
         private static void NoLoadingDelay()
         {

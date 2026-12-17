@@ -16,6 +16,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using IngameDebugConsole;
 using ModdingToolkit;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -231,6 +232,7 @@ namespace CheatsSelfTest
             yield return Guard("weather", WeatherCheck(weathers), 60f);
             yield return Guard("spawn", SpawnCheck(), 90f);
             yield return Guard("teleport", TeleportCheck(), 120f);
+            yield return Guard("travel button", TravelButtonCheck(), 60f);
             yield return Guard("menu", MenuCheck(), 120f);
 
             // ---- restore ----
@@ -1180,8 +1182,55 @@ namespace CheatsSelfTest
             Check("teleport: with the Teleport rule off, `tp 100 0 200` doesn't take the player there",
                   Flat(after, target) > Flat(before, target) - 15f && Flat(after, target) > 30f,
                   $"{V(before)} -> {V(after)}, {Flat(before, target):0} m -> {Flat(after, target):0} m from the target");
+            // The console refuses in the console. A request from elsewhere (the menu, the map marker) is refused by the host
+            // as a notice: the feed in the player's view (the mods menu shows the last one as a row), and the log line.
+            const string refusal = "Teleporting isn't allowed in this world.";
+            var request = HarmonyLib.AccessTools.TypeByName("CheatsMenu.Teleport")?.GetMethod("RequestCoords", NonPublicStatic);
+            var me = Net.LocalPlayers.FirstOrDefault();
+            if (request != null && me != null) request.Invoke(null, new object[] { me, new Vector3(100f, 0f, 200f) });
+            yield return Wait(1f);
+            var feed = FeedShown(Pc());
+            Check("notice: a refusal shows in the player's feed, at the left above the minimap", feed.Any(t => t.Contains(refusal)), $"feed [{string.Join(" | ", feed)}]");
+            yield return MenuRowsNow();
+            Check("notice: the Cheats page keeps the last message as a row", _rows.Any(t => t.Contains(refusal)), string.Join(" | ", _rows));
             Skip("teleport: `tp marker`", "a map marker can't be placed reliably without the map UI, and the probe already covers the marker capture");
             yield return EnsureAlive("teleport end", _home);
+        }
+
+        // ---- the player's feed (ModNotify), read as the toolkit's own test does ----
+
+        private static Transform NotifyView(PlayerController pc)
+        {
+            var ext = pc.GetPlayerBasedUI()?.GetUIGameplayCanvas()?.GetExternalCanvas();
+            return ext ? ext.transform.Find($"ModNotify P{pc.GetLocalPlayerid() + 1} (ModdingToolkit)") : null;
+        }
+
+        /// <summary>The lines this player's feed shows now, newest first.</summary>
+        private static List<string> FeedShown(PlayerController pc)
+        {
+            var v = pc ? NotifyView(pc) : null;
+            if (!v) return new List<string>();
+            return Enumerable.Range(0, ModNotify.FeedLines).Select(i => v.Find("Feed " + i)).Where(t => t && t.gameObject.activeSelf)
+                .Select(t => t.GetComponent<TMP_Text>()).Where(t => t && t.color.a > 0.01f).Select(t => t.text).ToList();
+        }
+
+        // ---- travel (the toolkit's trip; the trip itself runs under Space = true) ----
+
+        private IEnumerator TravelButtonCheck()
+        {
+            var type = HarmonyLib.AccessTools.TypeByName("WobblySceneTransition");
+            if (type == null) { Skip("travel: the island offers \"Go to space\"", "this game version has no Space"); yield break; }
+            var player = Net.LocalPlayers.FirstOrDefault();
+            Check("travel: the toolkit says the island can travel to Space, and not to itself", player != null && ModWorld.CanTravel(player, WorldKind.Space) && !ModWorld.CanTravel(player, WorldKind.Island),
+                  $"Space {(player != null && ModWorld.CanTravel(player, WorldKind.Space))}, island {(player != null && ModWorld.CanTravel(player, WorldKind.Island))}");
+            Rule("Travel", true);
+            yield return Settle();
+            yield return MenuRowsNow();
+            Check("travel: with the rule on, the island's Cheats page has \"Go to space\"", _rows.Any(t => t.StartsWith("Go to space")), string.Join(" | ", _rows));
+            Rule("Travel", false);
+            yield return Settle();
+            yield return MenuRowsNow();
+            Check("travel: with the rule off, no \"Go to space\" row", !_rows.Any(t => t.StartsWith("Go to space")), string.Join(" | ", _rows));
         }
 
         // ---- menu ----
