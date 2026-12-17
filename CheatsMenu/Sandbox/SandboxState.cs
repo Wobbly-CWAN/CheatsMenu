@@ -57,10 +57,21 @@ namespace CheatsMenu
                 catch (Exception e) { SandboxGate.Once("peer joined", "Sandbox: couldn't send the boost values to a new client: " + e); }
             };
             Net.SessionChanged += Clear;
+            Net.PeerLeft += OnPeerLeft;
             Rules.Changed += OnRuleChanged;
             // A new character on any machine: on the host, the next tick puts the stored boosts on it (its controller may
             // not be linked yet, so the tick keeps trying on every poll).
             GameInstance.onAssignedPlayerCharacter += _ => pollNow = true;
+        }
+
+        private static void OnPeerLeft(ModPeer peer)
+        {
+            if (peer == null) return;
+            unused.Clear();
+            foreach (var k in chosen.Keys)
+                if ((uint)(k >> 32) == peer.ConnectionId) unused.Add(k);
+            foreach (var k in unused) chosen.Remove(k);
+            pollNow = true;
         }
 
         private static void Clear()

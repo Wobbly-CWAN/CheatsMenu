@@ -56,7 +56,7 @@ F6 opens the console.
 
 ## Multiplayer
 
-The host decides. With Cheats Menu on the host:
+Tested on two PCs across all host/guest combinations (both modded, host-only, guest-only, vanilla host/guest, and mixed versions). The host decides. With Cheats Menu on the host:
 
 - Players who have the mod get every action the host allows, and infinite money if it's on. Money they add and things they unlock go into their own save. Their own achievements are switched off in that world too.
 - A player's character is saved in one of their own worlds, so the first unlock or free purchase also marks that world as cheated, on their own PC, after backing it up. The unlock asks first; for free purchases, a notice says so when they join a world with infinite money on.
