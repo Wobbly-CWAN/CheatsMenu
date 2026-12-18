@@ -29,7 +29,7 @@ namespace CheatsNetTest
 
         private static bool Near3(float a, float b, float tol = 0.02f) => Mathf.Abs(a - b) <= tol;
 
-        /// <summary>The mod's menu rows for a local player (opens the mods menu, reads it, closes it).</summary>
+        /// <summary>The Cheats page's rows for a local player (opens the mods menu and the Cheats entry, reads it, closes it).</summary>
         private List<string> _rows = new List<string>();
         private IEnumerator MenuRows(ModPlayer player)
         {
@@ -39,10 +39,39 @@ namespace CheatsNetTest
             ModMenu.Open(player);
             yield return Until(() => ModMenu.IsOpen(player), 8f);
             yield return Wait(1f);
-            var c = UnityEngine.Object.FindObjectsOfType<UIPlayerBasedSandBoxMenuCanvas>(true).FirstOrDefault(x => x && x.GetPlayerController() == pc && x.bOpen && x.gameObject.activeInHierarchy);
-            _rows = c && c.textMenu ? c.textMenu.menuButtons.Select(b => b && b.titleText ? b.titleText.text : "").ToList() : new List<string>();
+            if (KitMenu())
+            {
+                // Toolkit 0.4.6 and later: the root lists every mod's entries; the rows are on the Cheats page, read as drawn
+                // (one per text-area line and row).
+                OpenCheatsEntry(player);
+                yield return null; yield return null; yield return null;
+                _rows = KitRows(player);
+            }
+            else _rows = OldRows(pc);   // an older toolkit (a 0.4.4 client in pairings F/G): the game's buttons, as before
             ModMenu.Close(player);
             yield return Until(() => !ModMenu.IsOpen(player), 4f);
+        }
+
+        /// <summary>This machine's toolkit draws the menu itself (0.4.6 and later). Older ones have no KitProbe seam.</summary>
+        private static bool KitMenu()
+        {
+            BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue("cwan.moddingtoolkit", out var tk);
+            return tk != null && tk.Metadata.Version >= new Version(0, 4, 6);
+        }
+
+        // Kept out of MenuRows so a toolkit without the seam never JITs a call into it.
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void OpenCheatsEntry(ModPlayer player) => ModdingToolkit.Testing.KitProbe.OpenEntry(player, "Cheats");
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static List<string> KitRows(ModPlayer player) =>
+            ModdingToolkit.Testing.KitProbe.Rows(player).Where(r => r.Kind != "back").Select(r => r.Label).ToList();
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static List<string> OldRows(PlayerController pc)
+        {
+            var c = UnityEngine.Object.FindObjectsOfType<UIPlayerBasedSandBoxMenuCanvas>(true).FirstOrDefault(x => x && x.GetPlayerController() == pc && x.bOpen && x.gameObject.activeInHierarchy);
+            return c && c.textMenu ? c.textMenu.menuButtons.Select(b => b && b.titleText ? b.titleText.text : "").ToList() : new List<string>();
         }
 
         private static string Texts(IEnumerable<Cm.Note> notes) => string.Join(" | ", notes.Select(n => n.Text).ToArray());

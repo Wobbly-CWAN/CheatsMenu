@@ -23,6 +23,8 @@ ll="$STEAM_LIBRARY/steamapps/compatdata/1211020/pfx/drive_c/users/steamuser/AppD
 steam_saves="$ll/Wobbly Life/Save"
 tk_dll="$tk_repo/src/ModdingToolkit/bin/Release/net472/ModdingToolkit.dll"
 tk_xml="${tk_dll%.dll}.xml"
+# The self-test kit (ModdingToolkit.Testing): the test reads the mods menu through its KitProbe. Deployed beside the test plugin.
+kit_dll="$tk_repo/src/ModdingToolkit.Testing/bin/Release/net472/ModdingToolkit.Testing.dll"
 mod_dll="$mod_dir/CheatsMenu/bin/Release/net472/CheatsMenu.dll"
 # ST_DLL=<dll>: deploy another plugin in place of the self-test (it must log "[selftest] RESULT" when done). EXTRA_ARGS: more exe arguments.
 # ST_SLOT=<1-5>: the world to load (default 5). ST_SPACE=1: also travel to Space and back. ST_UNLOCK=1: also unlock the shop items
@@ -143,6 +145,8 @@ if [ -n "$running" ]; then echo "A Wobbly Life exe is already running (pids $run
 n=$(DOTNET_ROLL_FORWARD=Major ~/.dotnet/tools/ilspycmd "$tk_dll" 2>/dev/null | grep -c IgnoresAccessChecksTo)
 if [ "${n:-1}" != "0" ]; then echo "ModdingToolkit.dll carries IgnoresAccessChecksTo ($n hits): not the default GameLibs build. Refusing." >&2; exit 1; fi
 echo "toolkit built (default flavour, no IgnoresAccessChecksTo): $(sha256sum "$tk_dll" | cut -c1-16)"
+(cd "$tk_repo" && dotnet build src/ModdingToolkit.Testing -c Release) > "$out/build-kit.log" 2>&1 || { echo "Self-test kit build failed, see $out/build-kit.log" >&2; exit 1; }
+[ -f "$kit_dll" ] || { echo "Self-test kit DLL missing: $kit_dll" >&2; exit 1; }
 (cd "$mod_dir" && dotnet build CheatsMenu/CheatsMenu.csproj -c Release) > "$out/build-mod.log" 2>&1 || { echo "CheatsMenu build failed, see $out/build-mod.log" >&2; exit 1; }
 [ -f "$mod_dll" ] || { echo "CheatsMenu DLL missing: $mod_dll" >&2; exit 1; }
 
@@ -155,7 +159,7 @@ if [ -n "${USE_DLLS_FROM:-}" ]; then
 fi
 
 # ---- 2. build the test plugin ----
-if [ -z "${ST_DLL:-}" ]; then (cd "$here" && dotnet build CheatsSelfTest.csproj -c Release -p:WobblyLifeDir="$GAME_REF_COPY" -p:ToolkitDll="$tk_dll") > "$out/build-selftest.log" 2>&1 || { echo "Test plugin build failed, see $out/build-selftest.log" >&2; exit 1; }; fi
+if [ -z "${ST_DLL:-}" ]; then (cd "$here" && dotnet build CheatsSelfTest.csproj -c Release -p:WobblyLifeDir="$GAME_REF_COPY" -p:ToolkitDll="$tk_dll" -p:KitDll="$kit_dll") > "$out/build-selftest.log" 2>&1 || { echo "Test plugin build failed, see $out/build-selftest.log" >&2; exit 1; }; fi
 [ -f "$st_dll" ] || { echo "Test plugin DLL missing: $st_dll" >&2; exit 1; }
 
 hashes() { (cd "$steam_saves" && find . -type f -print0 | sort -z | xargs -0 sha256sum); }
@@ -200,6 +204,7 @@ set_key() { if grep -q "^$1 = " "$cfg"; then sed -i "s/^$1 = .*/$1 = $2/" "$cfg"
 did_st=1
 mkdir -p "$plugins/CheatsSelfTest"
 cp "$st_dll" "$plugins/CheatsSelfTest/"
+cp "$kit_dll" "$plugins/CheatsSelfTest/"
 if [ -d "$copy/CheatsSelfTest-shots" ]; then mv "$copy/CheatsSelfTest-shots" "$WORK/backups/CheatsSelfTest-shots.old-$ts"; fi
 echo "deployed: toolkit $(sha256sum "$tk_dll" | cut -c1-16), CheatsMenu $(sha256sum "$mod_dll" | cut -c1-16), test plugin $(sha256sum "$st_dll" | cut -c1-16)"
 

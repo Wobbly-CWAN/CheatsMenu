@@ -16,6 +16,7 @@ using BepInEx.Configuration;
 using BepInEx.Logging;
 using IngameDebugConsole;
 using ModdingToolkit;
+using ModdingToolkit.Testing;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -400,7 +401,9 @@ namespace CheatsSelfTest
             ModMenu.Open(player);
             yield return WaitFor(() => ModMenu.IsOpen(player), 8f);
             yield return new WaitForSecondsRealtime(1f);
-            _rows = Rows(CanvasFor(pc));
+            KitProbe.OpenEntry(player, "Cheats");   // the root lists every mod's entries; the rows are on the Cheats page
+            yield return Frames(3);
+            _rows = Rows(player);
             ModMenu.Close(player);
             yield return WaitFor(() => !ModMenu.IsOpen(player), 4f);
         }
@@ -1238,11 +1241,11 @@ namespace CheatsSelfTest
         private static UIPlayerBasedSandBoxMenuCanvas CanvasFor(PlayerController pc)
             => FindObjectsOfType<UIPlayerBasedSandBoxMenuCanvas>(true).FirstOrDefault(c => c && c.GetPlayerController() == pc && c.bOpen && c.gameObject.activeInHierarchy);
 
-        private static List<string> Rows(UIPlayerBasedSandBoxMenuCanvas c)
-            => c && c.textMenu ? c.textMenu.menuButtons.Select(b => b && b.titleText ? b.titleText.text : "").ToList() : new List<string>();
+        // The menu's rows as drawn, one per text-area line and one per row (the toolkit's KitProbe; kit pages make no game buttons).
+        private static List<string> Rows(ModPlayer p) => p == null ? new List<string>() : KitProbe.Rows(p).Where(r => r.Kind != "back").Select(r => r.Label).ToList();
 
-        // With one mod page the toolkit opens it directly, so the Cheats page's own "For everyone: ..." row counts too.
-        private static bool HasCheats(UIPlayerBasedSandBoxMenuCanvas c) => Rows(c).Any(t => t.IndexOf("Cheats", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("For everyone", StringComparison.OrdinalIgnoreCase) >= 0);
+        // The root lists "Cheats"; on the Cheats page itself its own "For everyone: ..." line counts too.
+        private static bool HasCheats(ModPlayer p) => Rows(p).Any(t => t.IndexOf("Cheats", StringComparison.OrdinalIgnoreCase) >= 0 || t.IndexOf("For everyone", StringComparison.OrdinalIgnoreCase) >= 0);
 
         private IEnumerator MenuCheck()
         {
@@ -1259,16 +1262,16 @@ namespace CheatsSelfTest
             var c = CanvasFor(pc);
             Check("menu: the mods menu opens for player 1", ModMenu.IsOpen(player) && c != null);
             if (c == null) { ModMenu.Close(player); yield break; }
-            yield return WaitFor(() => HasCheats(c), 4f);
-            Info("menu: root rows with activation on: " + string.Join(" | ", Rows(c)));
-            Check("menu: with activation on, the root lists \"Cheats\"", HasCheats(c), string.Join(" | ", Rows(c)));
+            yield return WaitFor(() => HasCheats(player), 4f);
+            Info("menu: root rows with activation on: " + string.Join(" | ", Rows(player)));
+            Check("menu: with activation on, the root lists \"Cheats\"", HasCheats(player), string.Join(" | ", Rows(player)));
             yield return Shot("menu-activation-on");
 
             _wc.Activation.Value = false;
-            yield return WaitFor(() => !HasCheats(c), 4f);
+            yield return WaitFor(() => !HasCheats(player), 4f);
             yield return Frames(3);
-            Info("menu: root rows with activation off: " + string.Join(" | ", Rows(c)));
-            Check("menu: with activation off, the root doesn't list \"Cheats\"", !HasCheats(c), string.Join(" | ", Rows(c)));
+            Info("menu: root rows with activation off: " + string.Join(" | ", Rows(player)));
+            Check("menu: with activation off, the root doesn't list \"Cheats\"", !HasCheats(player), string.Join(" | ", Rows(player)));
             yield return Shot("menu-activation-off");
 
             ModMenu.Close(player);
