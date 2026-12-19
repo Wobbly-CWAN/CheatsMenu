@@ -5,8 +5,8 @@ namespace CheatsMenu
     /// <summary>
     /// The icons on the Cheats pages: the game's own map icons, by sprite name. Made once here, never in a menu build. The
     /// "Minimap Icons_" ones are on every game version Cheats supports (0.9.6.5 has no rocket, and no Space to travel to);
-    /// the "Space Minimap Icons_" ones are from 1.0 on. In Space the island's map icons aren't loaded, so rows there use the
-    /// Space set where it has a fitting one (<see cref="Here"/>).
+    /// the "Space Minimap Icons_" ones are from 1.0 on and only loaded in Space. In Space, rows use the Space set where it has a
+    /// fitting one, to match the Space map (<see cref="Here"/>); the island's stay loaded there too (1.2, 2026-12-19 laptop run).
     /// </summary>
     internal static class Icons
     {
@@ -26,22 +26,30 @@ namespace CheatsMenu
         internal static readonly ModIcon SpaceSpeed = ModIcon.Game("Space Minimap Icons_Race");
         internal static readonly ModIcon Jump = ModIcon.Game("Minimap Icons_Jelly");
         internal static readonly ModIcon Clear = ModIcon.Game("Minimap Icons_Garbage");
-        internal static readonly ModIcon Time = ModIcon.Game("Dream UI_Clock Face");
-        internal static readonly ModIcon Weather = ModIcon.Game("Weather Machine_Icon_Storm");
-        internal static readonly ModIcon Sunny = ModIcon.Game("Weather Machine_Icon_Sunny");
-        internal static readonly ModIcon Rain = ModIcon.Game("Weather Machine_Icon_Rain");
-        internal static readonly ModIcon Snow = ModIcon.Game("Weather Machine_Icon_Snow");
-        internal static readonly ModIcon Fog = ModIcon.Game("Weather Machine_Icon_Fog");
+        // The time and weather pictures of the minimap's clock (the weather machine's are only loaded while it's open).
+        // 0.9.6.5 has no moon: the to-do list's clock stands in there.
+        internal static readonly ModIcon Moon = ModIcon.Game("Minimap_Weather_Moon");
+        internal static readonly ModIcon Clock = ModIcon.Game("To Do List Icons_Clock");
+        internal static readonly ModIcon Weather = ModIcon.Game("Minimap_Weather_Thunder");
+        internal static readonly ModIcon Sunny = ModIcon.Game("Minimap_Weather_Sunny");
+        internal static readonly ModIcon Rain = ModIcon.Game("Minimap_Weather_Rain");
+        internal static readonly ModIcon Snow = ModIcon.Game("Minimap_Weather_Snow");
+        internal static readonly ModIcon Fog = ModIcon.Game("Minimap_Weather_Fog");
+        internal static readonly ModIcon FogRain = ModIcon.Game("Minimap_Weather_Fogandrain");
+
+        /// <summary>The time of day row's icon: the moon where the game has one, else the clock.</summary>
+        internal static ModIcon Time => Moon.Sprite ? Moon : Clock;
 
         /// <summary>The Space icon in Space, else the island's.</summary>
         internal static ModIcon Here(ModIcon island, ModIcon space) => space != null && Where.InSpace() ? space : island;
 
-        /// <summary>A weather's icon by the words in its name ("Thunderstorm", "Heavy rain"); the storm icon for one it can't place.</summary>
+        /// <summary>A weather's icon by the words in its name ("Thunderstorm", "Heavy rain"); the thunder cloud for one it can't place.</summary>
         internal static ModIcon ForWeather(string name)
         {
             string n = (name ?? "").ToLowerInvariant();
             if (n.Contains("storm") || n.Contains("thunder") || n.Contains("lightning")) return Weather;
             if (n.Contains("snow") || n.Contains("blizzard")) return Snow;
+            if ((n.Contains("fog") || n.Contains("mist")) && n.Contains("rain")) return FogRain;
             if (n.Contains("fog") || n.Contains("mist")) return Fog;
             if (n.Contains("rain") || n.Contains("drizzle") || n.Contains("shower")) return Rain;
             if (n.Contains("sun") || n.Contains("clear") || n.Contains("default") || n.Contains("normal")) return Sunny;
