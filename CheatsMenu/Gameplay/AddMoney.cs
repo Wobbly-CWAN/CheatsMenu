@@ -32,9 +32,9 @@ namespace CheatsMenu
         {
             var player = menu.Player;
             if (player == null || !player.IsLocal || !Rules.On(Rule.AddMoney)) return;
-            menu.SubMenu("Add money", page =>
+            menu.AddSubMenu("Add money", Icons.Here(Icons.Money, Icons.SpaceMoney), page =>
             {
-                page.Text("Adds to your own balance. It stays after cheats are off.");
+                page.Info("Adds to your own balance. It stays after cheats are off.");
                 foreach (int amount in Amounts)
                 {
                     int a = amount;

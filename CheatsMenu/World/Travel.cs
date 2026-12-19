@@ -41,7 +41,8 @@ namespace CheatsMenu
             bool here;
             try { here = ModWorld.CanTravel(player, Target()); } catch { here = false; }
             if (!here) return;
-            menu.Button(Where.InSpace() ? "Back to the island" : "Go to space", () =>
+            bool inSpace = Where.InSpace();
+            menu.AddButton(inSpace ? "Back to the island" : "Go to space", inSpace ? Icons.SpaceRocket : Icons.Rocket, () =>
             {
                 string why = Request(player, out _);
                 if (why != null) Notice.Show(player, why);

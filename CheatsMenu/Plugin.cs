@@ -11,7 +11,7 @@ namespace CheatsMenu
     // Cheat rules for free-roam worlds. Player 1 on the host turns them on per world (pause > Mods > This world);
     // everyone uses the allowed ones from the in-game mods menu. The host enforces every rule.
     [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
-    [BepInDependency("cwan.moddingtoolkit", "0.4.5")]
+    [BepInDependency("cwan.moddingtoolkit", "0.4.7")]
     [ModNetwork(NetworkSide.Host)]
     [TestedGameVersions("0.9.6.5", "1.0.0.3", "1.1.0.0", "1.2.0.0")]
     public class Plugin : ToolkitMod
@@ -110,7 +110,7 @@ namespace CheatsMenu
 
         private static void BuildMenu(MenuPage menu)
         {
-            menu.Text(ForEveryoneLine());
+            menu.Info(ForEveryoneLine());
             Teleport.AddMenuItems(menu);
             Travel.AddMenuItems(menu);
             AddMoney.AddMenuItems(menu);

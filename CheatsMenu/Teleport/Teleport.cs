@@ -48,7 +48,7 @@ namespace CheatsMenu
         {
             if (!Rules.On(Rule.Teleport) || menu.Player == null) return;
             var player = menu.Player;
-            menu.Button("Teleport to marker", () => RequestMarker(player));
+            menu.AddButton("Teleport to marker", Icons.Teleport, () => RequestMarker(player));
         }
 
         private static IActionEnterExitInteract Entered(PlayerControllerInteractor inter) => EnteredRef != null ? EnteredRef(inter) : null;

@@ -37,9 +37,9 @@ namespace CheatsMenu
             if (player == null) return;
             // Space looks the same at every time (its time only moves asteroid showers and the day count), so the item stays out there.
             if (Rules.On(Rule.TimeOfDay) && !Where.InSpace())
-                menu.SubMenu("Time of day", page =>
+                menu.AddSubMenu("Time of day", Icons.Time, page =>
                 {
-                    page.Text("An earlier time starts the next day, like sleeping.");
+                    page.Info("An earlier time starts the next day, like sleeping.");
                     for (int i = 0; i < PresetNames.Length; i++)
                     {
                         float hour = PresetHours[i];
@@ -48,14 +48,14 @@ namespace CheatsMenu
                 });
             // Space has a single weather; a list of one is no choice.
             if (Rules.On(Rule.Weather) && WeatherNames().Count >= 2)
-                menu.SubMenu("Weather", page =>
+                menu.AddSubMenu("Weather", Icons.Weather, page =>
                 {
                     var names = WeatherNames();
                     if (names.Count == 0) { page.Text("No weather found."); return; }
                     for (int i = 0; i < names.Count; i++)
                     {
                         int index = i;
-                        page.Button(names[i], () => RequestWeather(player, index));
+                        page.AddButton(names[i], Icons.ForWeather(names[i]), () => RequestWeather(player, index));
                     }
                 });
         }

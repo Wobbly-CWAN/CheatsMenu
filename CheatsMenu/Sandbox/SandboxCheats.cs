@@ -44,13 +44,13 @@ namespace CheatsMenu
             if (p == null) return;
             if (Rules.On(Rule.Spawning)) AddSpawnRows(menu);
             if (Rules.On(Rule.Noclip))
-                menu.Toggle("Noclip", () => SandboxState.ShownNoclip(p), on => { if (on != SandboxState.ShownNoclip(p)) Report(ToggleNoclip(p)); });
+                menu.AddToggle("Noclip", Icons.Noclip, () => SandboxState.ShownNoclip(p), on => { if (on != SandboxState.ShownNoclip(p)) Report(ToggleNoclip(p)); });
             if (Rules.On(Rule.SpeedBoost))
-                menu.Stepper("Speed", () => SandboxState.ShownSpeed(p), v => Report(SetBoost(p, true, v)), 0.5f, SandboxGate.MinBoost, SandboxGate.MaxBoost, "0.0#", "x");
+                menu.AddStepper("Speed", Icons.Here(Icons.Speed, Icons.SpaceSpeed), () => SandboxState.ShownSpeed(p), v => Report(SetBoost(p, true, v)), 0.5f, SandboxGate.MinBoost, SandboxGate.MaxBoost, "0.0#", "x");
             if (Rules.On(Rule.JumpBoost))
-                menu.Stepper("Jump", () => SandboxState.ShownJump(p), v => Report(SetBoost(p, false, v)), 0.5f, SandboxGate.MinBoost, SandboxGate.MaxBoost, "0.0#", "x");
+                menu.AddStepper("Jump", Icons.Jump, () => SandboxState.ShownJump(p), v => Report(SetBoost(p, false, v)), 0.5f, SandboxGate.MinBoost, SandboxGate.MaxBoost, "0.0#", "x");
             if (Rules.On(Rule.ClearSpawned))
-                menu.Button("Clear spawned things", () => Report(Clear(p)));
+                menu.AddButton("Clear spawned things", Icons.Clear, () => Report(Clear(p)));
         }
 
         // Arcade lists each spawner group (props, vehicles) as its own row that opens the group's icon grid. The Space
@@ -62,10 +62,10 @@ namespace CheatsMenu
             if (groups.Count == 1 && SpaceVehicles.Offered().Count == 0)
             {
                 var only = groups[0];
-                menu.GamePage("Spawn things", _ => new SandboxPropCategoryMenu("Spawn things", only.Value));
+                menu.AddGamePage("Spawn things", Icons.Spawn, _ => new SandboxPropCategoryMenu("Spawn things", only.Value));
                 return;
             }
-            menu.SubMenu("Spawn things", page =>
+            menu.AddSubMenu("Spawn things", Icons.Spawn, page =>
             {
                 foreach (var g in SpawnCatalog.Groups())
                 {

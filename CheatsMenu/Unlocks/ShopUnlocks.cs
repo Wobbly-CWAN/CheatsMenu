@@ -371,7 +371,7 @@ namespace CheatsMenu
         {
             var p = menu.Player;
             if (p == null || !p.IsLocal) return;
-            if (Rules.On(Rule.UnlockShopItems)) { menu.SubMenu("Unlock shop items", BuildPage); return; }
+            if (Rules.On(Rule.UnlockShopItems)) { menu.AddSubMenu("Unlock shop items", Icons.Unlock, BuildPage); return; }
             // Allowed in this world, but this game version can't: say so where the player would look for it.
             var s = Rules.Setting(Rule.UnlockShopItems);
             if (Rules.Unavailable(Rule.UnlockShopItems) != null && Rules.File != null && Rules.File.ActiveHere && s != null && s.Value)
@@ -385,9 +385,10 @@ namespace CheatsMenu
             if (why != null) { page.Text(why); return; }
             KindRow(page, u, UnlockKind.Clothes);
             var vehicles = KindRow(page, u, UnlockKind.Vehicles);
+            // Page notes go to the text area at the top, so the rows stay together.
+            page.Info("Mission and museum rewards stay to be earned.");
             if (vehicles != null && vehicles.OtherWorld > 0)
-                page.Text(vehicles.Space ? $"Island vehicles ({vehicles.OtherWorld}) unlock on the island." : $"Space ships ({vehicles.OtherWorld}) unlock while you're in Space.");
-            page.Text("Mission and museum rewards stay to be earned.");
+                page.Info(vehicles.Space ? $"Island vehicles ({vehicles.OtherWorld}) unlock on the island." : $"Space ships ({vehicles.OtherWorld}) unlock while you're in Space.");
         }
 
         // One row per kind: "Clothes: 120 of 291 owned  >" opens the confirm page; "Unlocking clothes: 80 of 171" while it runs.
@@ -401,7 +402,8 @@ namespace CheatsMenu
             if (c.Found.Count == 0) { page.Text($"{title}: none sold here"); return c; }
             int owned = CountOwned(u, c);
             if (owned >= c.Found.Count) { page.Text($"{title}: all {c.Found.Count} owned"); return c; }
-            page.SubMenu($"{title}: {owned} of {c.Found.Count} owned", cp => BuildConfirm(cp, kind));
+            var icon = kind == UnlockKind.Clothes ? Icons.Here(Icons.Clothes, Icons.SpaceClothes) : c.Space ? Icons.SpaceShips : Icons.Vehicles;
+            page.AddSubMenu($"{title}: {owned} of {c.Found.Count} owned", icon, cp => BuildConfirm(cp, kind));
             return c;
         }
 
@@ -422,17 +424,12 @@ namespace CheatsMenu
             if (c.Problem != null) { page.Text($"{Title(kind, c.Space)}: {c.Problem}"); return; }
             int owned = CountOwned(u, c);
             if (c.Found.Count == 0 || owned >= c.Found.Count) { page.Text($"{Title(kind, c.Space)}: all {c.Found.Count} owned"); return; }
-            // The game's menu rows don't wrap, so the confirmation is a few short lines.
-            page.Text(kind == UnlockKind.Clothes ? "Unlocks every clothes piece the shops sell, for this character."
+            page.Info((kind == UnlockKind.Clothes ? "Unlocks every clothes piece the shops sell, for this character."
                 : c.Space ? "Unlocks every ship the Space shop sells, for this character."
-                : "Unlocks every vehicle the island's shops sell, for this character.");
-            page.Text("It can't be undone. Your world is backed up first.");
-            if (Net.IsOnlineClient)
-            {
-                page.Text($"Your own world{SlotText()} will be marked as cheated:");
-                page.Text("no achievements there.");
-            }
-            page.Button("Unlock", () => Notice.Show(p, Start(p, kind, out _)));
+                : "Unlocks every vehicle the island's shops sell, for this character.")
+                + " It can't be undone. Your world is backed up first.");
+            if (Net.IsOnlineClient) page.Info($"Your own world{SlotText()} will be marked as cheated: no achievements there.");
+            page.AddButton("Unlock", Icons.Unlock, () => Notice.Show(p, Start(p, kind, out _)));
         }
 
         // ================================================================== console

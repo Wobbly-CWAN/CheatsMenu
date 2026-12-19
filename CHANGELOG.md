@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.1
+
+Needs ModdingToolkit 0.4.7.
+- The Cheats page and its sub-pages have icons on their rows, the game's own map icons: a map marker for teleport, the rocket for the trip to Space, the bank (the ATM in Space) for money, keys for unlocking, a present for spawning, a parachute for noclip, the race flag for speed, jelly for jump, a bin bag for clearing, a clock for the time and the weather machine's pictures for the weather.
+- Messages show only in the feed at the left, not again at the top of the Cheats page, so the page stays tidy.
+- The unlock confirm page reads as two short paragraphs instead of four broken lines.
+
 ## 0.5.0
 
 Needs ModdingToolkit 0.4.5.
