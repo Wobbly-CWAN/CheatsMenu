@@ -31,9 +31,12 @@ namespace CheatsNetTest
 
         /// <summary>The Cheats page's rows for a local player (opens the mods menu and the Cheats entry, reads it, closes it).</summary>
         private List<string> _rows = new List<string>();
+        /// <summary>The Cheats page's action rows (buttons, submenus, arrow rows) whose icon slot is empty or missing; null when not read.</summary>
+        private List<string> _bare;
         private IEnumerator MenuRows(ModPlayer player)
         {
             _rows = new List<string>();
+            _bare = null;
             var pc = G.Pc(player);
             if (player == null || !pc) yield break;
             ModMenu.Open(player);
@@ -46,6 +49,7 @@ namespace CheatsNetTest
                 OpenCheatsEntry(player);
                 yield return null; yield return null; yield return null;
                 _rows = KitRows(player);
+                _bare = BareRows(player);
             }
             else _rows = OldRows(pc);   // an older toolkit (a 0.4.4 client in pairings F/G): the game's buttons, as before
             ModMenu.Close(player);
@@ -66,6 +70,13 @@ namespace CheatsNetTest
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static List<string> KitRows(ModPlayer player) =>
             ModdingToolkit.Testing.KitProbe.Rows(player).Where(r => r.Kind != "back").Select(r => r.Label).ToList();
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static List<string> BareRows(ModPlayer player) =>
+            ModdingToolkit.Testing.KitProbe.Rows(player)
+                .Where(r => r.Kind == "button" || r.Kind == "submenu" || r.Kind == "gamepage" || r.Kind == "toggle" || r.Kind == "stepper")
+                .Where(r => !(r.HasIcon && r.Object && r.Object.GetComponentsInChildren<UnityEngine.UI.Image>(true).Any(i => i && i.name == "Icon" && i.gameObject.activeInHierarchy && i.sprite)))
+                .Select(r => r.Label).ToList();
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static List<string> OldRows(PlayerController pc)
@@ -148,6 +159,9 @@ namespace CheatsNetTest
             var me = G.Local(0);
             yield return MenuRows(me);
             Check("CM-01 client: the menu shows the host's \"For everyone\" line", _rows.Any(t => t == a[1]), $"want '{a[1]}', rows: {string.Join(" | ", _rows)}");
+            // 0.5.1 and later: the game's map icons on every action row, also on a client (the rows come from the host's rules).
+            if (_bare != null && Cm.Present && Cm.Version >= new Version(0, 5, 1))
+                Check("CM-01 client: every action row on the Cheats page shows its icon", _bare.Count == 0, "without one: " + string.Join(", ", _bare) + $"; rows: {string.Join(" | ", _rows)}");
         }
 
         private IEnumerator CCm14(string[] a)

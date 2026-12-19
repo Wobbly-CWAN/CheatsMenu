@@ -235,6 +235,7 @@ namespace CheatsSelfTest
             yield return Guard("teleport", TeleportCheck(), 120f);
             yield return Guard("travel button", TravelButtonCheck(), 60f);
             yield return Guard("menu", MenuCheck(), 120f);
+            yield return Guard("menu icons", IconChecks(), 120f);
 
             // ---- restore ----
             RulesAllOff();
@@ -1278,6 +1279,67 @@ namespace CheatsSelfTest
             yield return WaitFor(() => !ModMenu.IsOpen(player), 4f);
             yield return WaitFor(() => gi.IsPlayerControllerInputEnabled(pc) == in0, 3f);
             Check("menu: closed again, gameplay input back", !ModMenu.IsOpen(player) && gi.IsPlayerControllerInputEnabled(pc) == in0);
+        }
+
+        // ---- icons on the Cheats pages (0.5.1): every action row draws its icon, and the text area holds only the "For everyone" line ----
+
+        private static readonly string[] MenuRules = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Teleport", "Travel", "AddMoney", "UnlockShopItems", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "ClearSpawned", "TimeOfDay", "Weather" };
+        private static readonly HashSet<string> ActionKinds = new HashSet<string> { "button", "submenu", "gamepage", "toggle", "choice", "stepper" };
+
+        /// <summary>True when the row's icon slot shows a loaded picture (a sprite that didn't load leaves the slot empty).</summary>
+        private static bool IconShown(KitProbeRow r)
+            => r.HasIcon && r.Object && r.Object.GetComponentsInChildren<Image>(true).Any(i => i && i.name == "Icon" && i.gameObject.activeInHierarchy && i.sprite);
+
+        private static string RowList(IEnumerable<KitProbeRow> rows) => string.Join(" | ", rows.Select(r => $"{r.Kind} '{r.Label}'{(r.HasIcon ? (IconShown(r) ? " [icon]" : " [EMPTY icon]") : "")}"));
+
+        /// <summary>Checks one open page's action rows for icons. <paramref name="what"/> names the page in the check lines.</summary>
+        private static void PageIcons(ModPlayer player, string what, int atLeast)
+        {
+            var rows = KitProbe.Rows(player);
+            Info($"icons: {what} rows: {RowList(rows)}");
+            var actions = rows.Where(r => ActionKinds.Contains(r.Kind)).ToList();
+            if (atLeast > 0) Check($"icons: {what} has at least {atLeast} action rows", actions.Count >= atLeast, RowList(rows));
+            var bare = actions.Where(r => !IconShown(r)).Select(r => r.Label).ToList();
+            Check($"icons: every action row on {what} shows its icon", bare.Count == 0, "without one: " + string.Join(", ", bare));
+        }
+
+        private IEnumerator IconChecks()
+        {
+            var player = Net.LocalPlayers.FirstOrDefault();
+            if (player == null) { Check("icons: a local player exists", false); yield break; }
+            _wc.Activation.Value = true;
+            yield return Settle();
+            foreach (var r in MenuRules) Rule(r, true);
+            yield return Settle();
+            ModMenu.Open(player);
+            yield return WaitFor(() => ModMenu.IsOpen(player), 8f);
+            yield return new WaitForSecondsRealtime(1f);
+            Check("icons: the root lists \"Cheats\"", KitProbe.OpenEntry(player, "Cheats"), string.Join(" | ", KitProbe.Labels(player)));
+            yield return Frames(3);
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            PageIcons(player, "the Cheats page", 9);
+            var info = KitProbe.Rows(player).Where(r => r.Kind == "info").Select(r => r.Label).ToList();
+            Check("text area: the Cheats page's text area is the \"For everyone\" line alone", info.Count == 1 && info[0].StartsWith("For everyone: "), string.Join(" | ", info));
+            yield return Shot("cheats-page-icons");
+
+            // Submenus with icons on their rows.
+            // Weather lists two or more weathers wherever its row shows; the unlock page can be all text when everything's owned.
+            foreach (var sub in new[] { "Weather", "Unlock shop items" })
+            {
+                if (!KitProbe.Press(player, sub)) { Check($"icons: the Cheats page opens \"{sub}\"", false, string.Join(" | ", KitProbe.Labels(player))); continue; }
+                yield return Frames(3);
+                yield return new WaitForSecondsRealtime(0.5f);
+                PageIcons(player, $"the \"{sub}\" page", sub == "Weather" ? 2 : 0);
+                yield return Shot("cheats-" + sub.ToLowerInvariant().Replace(' ', '-'));
+                KitProbe.Back(player);
+                yield return Frames(3);
+            }
+
+            ModMenu.Close(player);
+            yield return WaitFor(() => !ModMenu.IsOpen(player), 4f);
+            RulesAllOff();
+            yield return Settle();
         }
 
         // ================================================================== harness
