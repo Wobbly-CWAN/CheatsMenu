@@ -58,7 +58,7 @@ namespace CheatsMenu
             StartFeature("Easy disco job", g => EasyDisco.Init(g.Harmony), Rule.EasyDisco);
             StartFeature("Easy arcade games", g => EasyArcade.Init(g.Harmony), Rule.EasyArcade);
 
-            ModMenu.Add(this, "Cheats", BuildMenu);
+            ModMenu.Add(this, "Cheats", Icons.Root, BuildMenu);
             DebugScreen.AddSection(this, "Cheats Menu", DebugLines);
         }
 

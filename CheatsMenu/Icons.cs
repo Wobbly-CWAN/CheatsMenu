@@ -40,6 +40,10 @@ namespace CheatsMenu
         /// <summary>The time of day row's icon: the moon where the game has one, else the clock.</summary>
         internal static ModIcon Time => Moon.Sprite ? Moon : Clock;
 
+        /// <summary>The Tab menu's top-level "Cheats" entry: a wizard hat (wardrobe icons are loaded on the main menu and in worlds).
+        /// Not picked through First: that reads the sprite, and at registration no game sprite is loaded yet.</summary>
+        internal static readonly ModIcon Root = ModIcon.Game("Wardrobe Icons_Wizard Hat");
+
         /// <summary>The Space icon in Space, else the island's.</summary>
         internal static ModIcon Here(ModIcon island, ModIcon space) => space != null && Where.InSpace() ? space : island;
 
