@@ -29,6 +29,9 @@ namespace CheatsSelfTest
 
         private void ForceWindow()
         {
+            // Game Pass: a window size change crashes the game natively later on (the toolkit's self-test found it), so the run
+            // keeps the copy's own size there.
+            if (GamePass) { L.LogInfo("[selftest] Game Pass: the window size isn't forced"); return; }
             try
             {
                 var post = HarmonyLib.AccessTools.Method(typeof(SaveGraphicsData), nameof(SaveGraphicsData.PostLoad));
