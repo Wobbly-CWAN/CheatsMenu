@@ -20,3 +20,9 @@ GameInstance::ForceNoLoadingDelay()
 # name, finds none, logs once and leaves the games alone; the Plumbers cabinet (in every version) is patched either way.
 Space|SpeedwayArcadeGame|
 Space|WormBoppersArcade|
+# Their fields are plain C# in EasyArcade.Fields (NoInlining), reached only once the type was found, so 0.9.6.5 never JITs them.
+SpeedwayArcadeGame
+WormBoppersArcade
+SpeedwayArcadeGame::acceleration
+WormBoppersArcade::score
+WormBoppersArcade::gameSpeed

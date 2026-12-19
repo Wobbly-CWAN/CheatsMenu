@@ -18,7 +18,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using BepInEx;
-using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using HarmonyLib;
 using ModdingToolkit;
@@ -81,7 +80,11 @@ namespace CheatsNetTest
             Info($"role {NetRole.Value}; Cheats Menu {(Cm.Present ? Cm.Version.ToString() : "not installed")}; toolkit {ToolkitVersion}; game {GameInfo.Version} ({GameInfo.Flavour})");
         }
 
-        private static string ToolkitVersion => Chainloader.PluginInfos.TryGetValue("cwan.moddingtoolkit", out var p) ? p.Metadata.Version.ToString() : "?";
+        private static string ToolkitVersion => PluginVersion("cwan.moddingtoolkit") ?? "?";
+
+        /// <summary>A loaded plugin's instance and version, for the static helpers (the kit's lookups are protected; BepInEx 6 has no Chainloader).</summary>
+        internal static object LoadedPlugin(string guid) => PluginInstance(guid);
+        internal static Version LoadedVersion(string guid) => Version.TryParse(PluginVersion(guid) ?? "", out var v) ? v : null;
 
         protected override void Restore()
         {

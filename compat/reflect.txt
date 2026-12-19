@@ -1,4 +1,10 @@
 # Assembly|Type|kind|name|params (FullName, comma-separated; empty = none; * = any)
+# Methods patched or guarded (ModRpc.Guard) by name. The game's private fields are plain C# now (the SDK's access checks on
+# Steam, interop properties on Game Pass), so RefCheck reads them from the IL; only the ones still looked up by name are here.
+# Presents on the map: looked up by name through the toolkit's PatchGroup.Field (World/Presents.cs).
+Game|WizardPresent|field|presentGuidStr|
+Game|WizardPresent|field|bShowOnMap|
+Game|PlayerControllerUnlocker|field|onPresentCollected|
 Game|RagdollController|method|Knockout|
 Game|PlayerCharacterMovement|method|SimulateWater|
 Game|PlayerControllerEmployment|method|UpdateMoney|System.Int32
@@ -6,14 +12,9 @@ Game|PlayerControllerEmployment|method|GetLocalMoney|
 Space|SpacePlayerControllerEmployment|method|GetLocalMoney|
 Game|JobMissionTimer|method|OnServerUpdate|
 Game|JobMissionTimer|method|Show|PlayerController
-Game|JobMissionTimer|field|bRunning|
-Game|JobMissionTimer|field|playersData|
-Game|JobMissionTimerPlayerData|field|timeRemaining|
 Game|JobMissionTimerPlayerData|method|GetPlayerController|*
 Game|JobMissionTimerPlayerData|method|HasRanOutOfTime|*
 Game|JobMissionTimerPlayerData|method|IsValid|*
-Game|JobMissionComponent|field|jobMission|
-Game|JobMissionComponent|field|localControllers|
 Game|PlayerControllerWaypoint|method|CreateWaypoint|UnityEngine.Vector3
 Game|PlayerControllerWaypoint|method|DestroyWaypoint|*
 Sandbox|SandboxManager|method|ValidateUser|PlayerController,HawkNetworking.HawkConnection
@@ -26,31 +27,15 @@ Game|DayNightCycle|method|SetTimeOfDay|*
 Game|WeatherSystem|method|ServerSetWeatherByIndex|*
 Game|NetworkPrefab|method|SpawnNetworkPrefab|*
 Game|VanishComponent|method|VanishAndDestroy|UnityEngine.GameObject
-Sandbox|SandboxManager|field|categoriesData|
-Sandbox|SandboxManager|field|spawnedObjects|
-Game|PlayerControllerInteractor|field|enteredAction|
-Sandbox|SandboxManager|field|validSpawnables|
-Sandbox|SandboxMenuPropScriptableObject|field|propPrefab|
 # Easy mini-games (CheatsMenu/Minigames). Patched or injected by name; the Space and Plumbers ones are found through Easy.FindType.
 Game|FishingRod|method|OnCatchableReady|*
 Game|FishingRod|method|DriverUpdateCatching|*
-Game|FishingRod|field|readyCatchable_Difficulty|
-Game|FishingRod|field|fishPullingValue|
-Game|FishingRod|field|bRealingInClicked|
-Game|FishingRod|field|fishTargetSpeed|
-Game|FishingRod|field|actionInteract|
-Game|FishingRod|field|fishingJobUI|
-Game|FishingRod|field|bIsCatching|
 Game|FishingSystem|method|UpdateAwaitCatchable|System.Single,FishingAwaitingCatchable
 Game|DiscoJobMission|method|ServerUpdateSuccessInterval|System.Single
 Game|JobMission|method|OnClientJobCompleted|PlayerController
 Space|SpeedwayArcadeGame|method|ClientRequestExit|*
 Space|SpeedwayArcadeGame|method|OnServerPlayerEntered|*
-Space|SpeedwayArcadeGame|field|acceleration|
 Space|WormBoppersArcade|method|OnFailedHit|*
 Space|WormBoppersArcade|method|OnSuccessHit|*
-Space|WormBoppersArcade|field|gameSpeed|
-Space|WormBoppersArcade|field|score|
 Space|WormBoppersArcade|method|OnPlayerEntered|*
 ArcadeMachine-Plumbers|PlumbersWater|method|StartWaterGrowing|
-ArcadeMachine-Plumbers|PlumbersWater|field|waterGrowingSpeed|

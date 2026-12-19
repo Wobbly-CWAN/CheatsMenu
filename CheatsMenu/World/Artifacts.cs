@@ -57,8 +57,8 @@ namespace CheatsMenu
 
         internal static void Init(PatchGroup g)
         {
-            g.Method(typeof(WorldMissionMuseum), "HasFound", typeof(Guid));
-            g.Method(typeof(WorldMissionMuseum), "GetCollectionDataFromArtifact", typeof(Guid));
+            g.Method(typeof(WorldMissionMuseum), "HasFound", typeof(GameGuid));
+            g.Method(typeof(WorldMissionMuseum), "GetCollectionDataFromArtifact", typeof(GameGuid));
             g.Need(typeof(WorldMissionManager).GetMethod("GetFirstMissionByType"), "WorldMissionManager.GetFirstMissionByType<T>()");
             if (!ModMap.Available) throw new InvalidOperationException("the toolkit has no map icons on this game version");
             if (!ModMap.EntriesAvailable) throw new InvalidOperationException("the toolkit can't list the map's icons on this game version");
@@ -149,8 +149,8 @@ namespace CheatsMenu
                 for (int i = 0; i < p.Guids.Length; i++)
                 {
                     var gd = p.Guids[i];
-                    if (!known.TryGetValue(gd, out var isKnown)) known[gd] = isKnown = museum.GetCollectionDataFromArtifact(gd) != null;
-                    if (!isKnown || museum.HasFound(gd)) continue;
+                    if (!known.TryGetValue(gd, out var isKnown)) known[gd] = isKnown = museum.GetCollectionDataFromArtifact(gd.ToGame()) != null;
+                    if (!isKnown || museum.HasFound(gd.ToGame())) continue;
                     names.Add(p.Names[i]);
                     left.Add(gd);
                     if (!colls.Contains(p.Collections[i])) colls.Add(p.Collections[i]);

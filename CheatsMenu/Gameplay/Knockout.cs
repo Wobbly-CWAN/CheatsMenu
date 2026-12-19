@@ -10,7 +10,7 @@ namespace CheatsMenu
 
         internal static void Init(Harmony harmony)
         {
-            harmony.Patch(AccessTools.Method(typeof(RagdollController), "Knockout", Type.EmptyTypes) ?? throw new MissingMethodException("RagdollController.Knockout()"),
+            Hook.Patch(harmony, AccessTools.Method(typeof(RagdollController), "Knockout", Type.EmptyTypes) ?? throw new MissingMethodException("RagdollController.Knockout()"),
                 prefix: new HarmonyMethod(typeof(Knockout), nameof(Prefix)));
         }
 

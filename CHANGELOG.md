@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 (not released yet)
+
+Needs ModdingToolkit 0.5.0.
+- On the host, the sandbox requests (spawn, noclip, speed, jump, clear) are now checked through the toolkit's RPC guard (`ModRpc`) instead of patches on the game's handlers; they work the same.
+- Also builds for PC Game Pass (BepInEx 6, IL2CPP), from the same source. Not released for Game Pass yet. There, changing the weather and the vehicle spawn protection are off for now: the game's calls for them take optional numbers that the IL2CPP bridge can't pass yet.
+
 ## 0.5.1
 
 Needs ModdingToolkit 0.4.7.

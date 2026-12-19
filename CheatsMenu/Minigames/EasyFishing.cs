@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -26,16 +27,15 @@ namespace CheatsMenu
         internal static void Init(Harmony harmony)
         {
             var rod = typeof(FishingRod);
-            harmony.Patch(AccessTools.Method(rod, "OnCatchableReady") ?? throw new MissingMethodException("FishingRod.OnCatchableReady"),
+            Hook.Patch(harmony, AccessTools.Method(rod, "OnCatchableReady") ?? throw new MissingMethodException("FishingRod.OnCatchableReady"),
                 postfix: new HarmonyMethod(typeof(EasyFishing), nameof(ReadyPostfix)));
-            harmony.Patch(AccessTools.Method(rod, "DriverUpdateCatching") ?? throw new MissingMethodException("FishingRod.DriverUpdateCatching"),
+            Hook.Patch(harmony, AccessTools.Method(rod, "DriverUpdateCatching") ?? throw new MissingMethodException("FishingRod.DriverUpdateCatching"),
                 prefix: new HarmonyMethod(typeof(EasyFishing), nameof(CatchingPrefix)));
-            harmony.Patch(AccessTools.Method(rod, "DriverUpdateCatching"), postfix: new HarmonyMethod(typeof(EasyFishing), nameof(CatchingPostfix)));
-            harmony.Patch(AccessTools.Method(typeof(FishingSystem), "UpdateAwaitCatchable") ?? throw new MissingMethodException("FishingSystem.UpdateAwaitCatchable"),
+            Hook.Patch(harmony, AccessTools.Method(rod, "DriverUpdateCatching"), postfix: new HarmonyMethod(typeof(EasyFishing), nameof(CatchingPostfix)));
+            Hook.Patch(harmony, AccessTools.Method(typeof(FishingSystem), "UpdateAwaitCatchable") ?? throw new MissingMethodException("FishingSystem.UpdateAwaitCatchable"),
                 prefix: new HarmonyMethod(typeof(EasyFishing), nameof(AwaitPrefix)));
-            // The fields the patches inject (___name) must exist, or Harmony fails on first use instead of now.
-            foreach (var f in new[] { "readyCatchable_Difficulty", "actionInteract", "fishPullingValue", "bRealingInClicked", "fishTargetSpeed", "fishingJobUI", "bIsCatching" })
-                if (AccessTools.Field(rod, f) == null) throw new MissingFieldException("FishingRod." + f);
+            // The private fields the patches use, plain C# in their own methods: a build without them fails here, not in the game's call.
+            Touch(null);
             Plugin.L.LogInfo("Minigames: easy fishing patches applied (OnCatchableReady, DriverUpdateCatching, UpdateAwaitCatchable).");
         }
 
@@ -58,20 +58,36 @@ namespace CheatsMenu
             return c;
         }
 
-        private static void ReadyPostfix(ref FishDifficultyScriptableObject ___readyCatchable_Difficulty, ActionEnterExitInteract ___actionInteract)
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Touch(FishingRod r)
+        {
+            if (r == null) return;
+            _ = r.readyCatchable_Difficulty; _ = r.actionInteract; _ = r.fishPullingValue; _ = r.bRealingInClicked;
+            _ = r.fishTargetSpeed; _ = r.fishingJobUI; _ = r.bIsCatching;
+        }
+
+        private static void ReadyPostfix(FishingRod __instance)
         {
             try
             {
-                if (!Rules.On(Rule.EasyFishing) || !___readyCatchable_Difficulty) return;
-                ___readyCatchable_Difficulty = EasyFor(___readyCatchable_Difficulty);
-                var pc = ___actionInteract ? ___actionInteract.GetDriverController() : null;
-                if (pc && pc.IsLocal()) ClientMark.Note("Cheats Menu's easy fishing eased a bite");
-                Easy.Kicked("fish", "easy fish for " + (ModdingToolkit.Net.PlayerFor(pc)?.Name ?? "the local player") + " (speed 0)");
+                if (Rules.On(Rule.EasyFishing)) Ready(__instance);
             }
             catch (Exception e)
             {
                 if (!loggedReady) { loggedReady = true; Plugin.L.LogError($"Easy fishing: the OnCatchableReady postfix failed, vanilla fish: {e}"); }
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Ready(FishingRod rod)
+        {
+            var original = rod.readyCatchable_Difficulty;
+            if (!original) return;
+            rod.readyCatchable_Difficulty = EasyFor(original);
+            var interact = rod.actionInteract;
+            var pc = interact ? interact.GetDriverController() : null;
+            if (pc && pc.IsLocal()) ClientMark.Note("Cheats Menu's easy fishing eased a bite");
+            Easy.Kicked("fish", "easy fish for " + (ModdingToolkit.Net.PlayerFor(pc)?.Name ?? "the local player") + " (speed 0)");
         }
 
         private static void AwaitPrefix(float currentTime, FishingAwaitingCatchable catchable)
@@ -88,20 +104,26 @@ namespace CheatsMenu
             }
         }
 
-        private static void CatchingPrefix(ref float ___fishPullingValue, ref bool ___bRealingInClicked, ref float ___fishTargetSpeed)
+        private static void CatchingPrefix(FishingRod __instance)
         {
             try
             {
                 if (!Rules.On(Rule.EasyFishing)) return;
                 ClientMark.Note("Cheats Menu's easy fishing eased a catch");   // DriverUpdateCatching only runs for the player who fishes
-                if (___fishPullingValue < MeterFloor) ___fishPullingValue = MeterFloor;
-                ___bRealingInClicked = true;   // the game's "pressed" latch; it still needs the button held to reel
-                ___fishTargetSpeed = 0f;       // left over from the last fish otherwise, until the first reset
+                Catching(__instance);
             }
             catch (Exception e)
             {
                 if (!loggedCatch) { loggedCatch = true; Plugin.L.LogError($"Easy fishing: the catching prefix failed: {e}"); }
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Catching(FishingRod rod)
+        {
+            if (rod.fishPullingValue < MeterFloor) rod.fishPullingValue = MeterFloor;
+            rod.bRealingInClicked = true;   // the game's "pressed" latch; it still needs the button held to reel
+            rod.fishTargetSpeed = 0f;       // left over from the last fish otherwise, until the first reset
         }
 
         /// <summary>
@@ -111,18 +133,26 @@ namespace CheatsMenu
         /// both the success path and StopCatching_Internal call). A frame that ended the catch hides it here too: DriverUpdateCatching
         /// calls HideCatchingSlider and then returns, and nothing here may bring the glyph back.
         /// </summary>
-        private static void CatchingPostfix(float ___fishPullingValue, bool ___bIsCatching, UIFishingJob ___fishingJobUI)
+        private static void CatchingPostfix(FishingRod __instance)
         {
             try
             {
-                if (!___fishingJobUI || !Rules.On(Rule.EasyFishing)) return;
-                if (___bIsCatching && ___fishPullingValue >= 0f && ___fishPullingValue < 1f) ___fishingJobUI.ShowReadyToRealInGlyth("LeftArmGrab");
-                else ___fishingJobUI.HideReadyToRealInGlyth();
+                if (Rules.On(Rule.EasyFishing)) Glyph(__instance);
             }
             catch (Exception e)
             {
                 if (!loggedGlyph) { loggedGlyph = true; Plugin.L.LogError($"Easy fishing: the reel glyph postfix failed: {e}"); }
             }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Glyph(FishingRod rod)
+        {
+            var ui = rod.fishingJobUI;
+            if (!ui) return;
+            float v = rod.fishPullingValue;
+            if (rod.bIsCatching && v >= 0f && v < 1f) ui.ShowReadyToRealInGlyth("LeftArmGrab");
+            else ui.HideReadyToRealInGlyth();
         }
     }
 }

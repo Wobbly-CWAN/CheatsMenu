@@ -111,7 +111,7 @@ namespace CheatsNetTest
         // ---- the run preamble ----
 
         private static readonly string[] FourMods = { "cwan.cheatsmenu", "cwan.multiplehouses", "cwan.playableareaexpansion", "cwan.easybuttons" };
-        private static string[] Installed() => FourMods.Where(g => BepInEx.Bootstrap.Chainloader.PluginInfos.ContainsKey(g)).ToArray();
+        private static string[] Installed() => FourMods.Where(g => PluginLoaded(g)).ToArray();
 
         private IEnumerator Pre1()
         {

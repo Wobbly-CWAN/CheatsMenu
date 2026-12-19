@@ -25,6 +25,8 @@ namespace CheatsMenu
             // Nothing to patch: only public game calls. Fail early if the types are gone.
             if (typeof(DayNightCycle).GetMethod("SetTimeOfDay") == null) throw new MissingMethodException("DayNightCycle.SetTimeOfDay");
             if (typeof(WeatherSystem).GetMethod("ServerSetWeatherByIndex") == null) throw new MissingMethodException("WeatherSystem.ServerSetWeatherByIndex");
+            // The weather call takes a float? (the expiry override), which can't be passed on Game Pass yet: weather is off there.
+            if (Edition.NoNullableArgs != null) Rules.MarkUnavailable(Rule.Weather, "not available on Game Pass yet");
             Channel.On(MsgTime, OnTime);
             Channel.On(MsgWeather, OnWeather);
             ModConsole.Add(Plugin.Instance, "time", "time <hour 0-24>: set the time of day (an earlier time starts the next day)", TimeCommand);
@@ -156,6 +158,7 @@ namespace CheatsMenu
             int index = r.ReadInt32();
             if (!Net.IsAuthority || !Channel.Owns(from, player)) return;
             if (!Rules.On(Rule.Weather)) { Notice.Send(player, "Changing the weather isn't allowed in this world."); return; }
+            if (Edition.NoNullableArgs != null) { Notice.Send(player, "Changing the weather isn't available on Game Pass yet."); return; }
             try
             {
                 var names = WeatherNames();

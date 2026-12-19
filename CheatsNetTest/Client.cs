@@ -59,8 +59,8 @@ namespace CheatsNetTest
         /// <summary>This machine's toolkit draws the menu itself (0.4.6 and later). Older ones have no KitProbe seam.</summary>
         private static bool KitMenu()
         {
-            BepInEx.Bootstrap.Chainloader.PluginInfos.TryGetValue("cwan.moddingtoolkit", out var tk);
-            return tk != null && tk.Metadata.Version >= new Version(0, 4, 6);
+            var tk = LoadedVersion("cwan.moddingtoolkit");
+            return tk != null && tk >= new Version(0, 4, 6);
         }
 
         // Kept out of MenuRows so a toolkit without the seam never JITs a call into it.
@@ -82,7 +82,7 @@ namespace CheatsNetTest
         private static List<string> OldRows(PlayerController pc)
         {
             var c = UnityEngine.Object.FindObjectsOfType<UIPlayerBasedSandBoxMenuCanvas>(true).FirstOrDefault(x => x && x.GetPlayerController() == pc && x.bOpen && x.gameObject.activeInHierarchy);
-            return c && c.textMenu ? c.textMenu.menuButtons.Select(b => b && b.titleText ? b.titleText.text : "").ToList() : new List<string>();
+            return c && c.textMenu ? Edition.Seq(c.textMenu.menuButtons).Select(b => b && b.titleText ? b.titleText.text : "").ToList() : new List<string>();
         }
 
         private static string Texts(IEnumerable<Cm.Note> notes) => string.Join(" | ", notes.Select(n => n.Text).ToArray());
@@ -758,7 +758,7 @@ namespace CheatsNetTest
                 var seen = new HashSet<string>();
                 foreach (var d in UnityEngine.Object.FindObjectsOfType<WizardPresentData>())
                     foreach (var wp in (d ? d.GetWizardPresents() : null) ?? new WizardPresent[0])
-                        if (wp != null && seen.Add(wp.presentGuidStr ?? "") && wp.bShowOnMap && System.Guid.TryParse(wp.presentGuidStr, out var g) && !misc.IsPresentUnlocked(g)) expect++;
+                        if (wp != null && seen.Add(wp.presentGuidStr ?? "") && wp.bShowOnMap && System.Guid.TryParse(wp.presentGuidStr, out var g) && !misc.IsPresentUnlocked(g.ToGame())) expect++;
             }
             catch (Exception e) { Info("CM-22 expected count failed: " + e.Message); expect = -1; }
             int shown = Cm.ShownPresents(me);

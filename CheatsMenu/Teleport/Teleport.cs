@@ -24,20 +24,19 @@ namespace CheatsMenu
         // Marker x/z per controller, filled on every machine for everyone's markers.
         private static readonly Dictionary<PlayerController, Vector3> Markers = new Dictionary<PlayerController, Vector3>();
         private static readonly HashSet<uint> Busy = new HashSet<uint>();
-        // Assigned in Init, so a renamed field fails inside StartFeature (feature off) instead of inside the game's CreateWaypoint.
-        private static AccessTools.FieldRef<PlayerControllerInteractor, IActionEnterExitInteract> EnteredRef;
         private static int playerMask;
         private static bool failedLogged;
 
         internal static void Init(Harmony harmony)
         {
-            EnteredRef = AccessTools.FieldRefAccess<PlayerControllerInteractor, IActionEnterExitInteract>("enteredAction");
+            // Read once here, so a renamed field fails inside StartFeature (feature off) instead of inside a teleport.
+            InSeat(null);
             var create = AccessTools.Method(typeof(PlayerControllerWaypoint), "CreateWaypoint", new[] { typeof(Vector3) })
                 ?? throw new MissingMethodException("PlayerControllerWaypoint.CreateWaypoint(Vector3)");
             var destroy = AccessTools.Method(typeof(PlayerControllerWaypoint), "DestroyWaypoint")
                 ?? throw new MissingMethodException("PlayerControllerWaypoint.DestroyWaypoint");
-            harmony.Patch(create, postfix: new HarmonyMethod(typeof(Teleport), nameof(CreatePostfix)));
-            harmony.Patch(destroy, postfix: new HarmonyMethod(typeof(Teleport), nameof(DestroyPostfix)));
+            Hook.Patch(harmony, create, postfix: new HarmonyMethod(typeof(Teleport), nameof(CreatePostfix)));
+            Hook.Patch(harmony, destroy, postfix: new HarmonyMethod(typeof(Teleport), nameof(DestroyPostfix)));
 
             Channel.On(MsgMarker, OnMarker);
             Channel.On(MsgCoords, OnCoords);
@@ -51,7 +50,9 @@ namespace CheatsMenu
             menu.AddButton("Teleport to marker", Icons.Teleport, () => RequestMarker(player));
         }
 
-        private static IActionEnterExitInteract Entered(PlayerControllerInteractor inter) => EnteredRef != null ? EnteredRef(inter) : null;
+        /// <summary>True while the player sits in something (the interactor's private enteredAction). Plain C#, its own method.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool InSeat(PlayerControllerInteractor inter) => inter != null && inter.enteredAction != null;
 
         // ---- marker capture ----
 
@@ -196,11 +197,11 @@ namespace CheatsMenu
             // Out of a seat first. On the host the exit usually lands at once; give it a few frames, then refuse if the seat is locked
             // (taxi, news and quiz jobs, the magic carpet and others lock theirs).
             var inter = pc.GetPlayerControllerInteractor();
-            if (inter != null && Entered(inter) != null)
+            if (inter != null && InSeat(inter))
             {
                 inter.ForceRequestExit();
-                for (int f = 0; f < 15 && Entered(inter) != null; f++) yield return null;
-                if (Entered(inter) != null) { yield return "You can't leave that seat right now."; yield break; }
+                for (int f = 0; f < 15 && InSeat(inter); f++) yield return null;
+                if (InSeat(inter)) { yield return "You can't leave that seat right now."; yield break; }
                 if (pc == null || ch == null) { yield return "You can't teleport right now."; yield break; }
             }
 

@@ -91,11 +91,15 @@ namespace CheatsNetTest
 
         private static bool TrainingMet()
         {
-            var t = AccessTools.TypeByName("WobblySceneTransition");
-            if (t == null) return false;
-            var o = UnityEngine.Object.FindObjectOfType(t);
-            var m = t.GetMethod("IsRequirementsMet", Type.EmptyTypes);
-            return o != null && m != null && (bool)m.Invoke(o, null);
+            try { return TrainingMetNow(); }
+            catch (Exception) { return false; }   // a build without Space has no WobblySceneTransition
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool TrainingMetNow()
+        {
+            var o = UnityEngine.Object.FindObjectOfType<WobblySceneTransition>();
+            return o != null && o.IsRequirementsMet();
         }
 
         /// <summary>Once: whether both characters have done the astronaut training (the game's own requirement check).</summary>

@@ -68,8 +68,6 @@ namespace CheatsMenu
         };
 
         private static readonly List<Vehicle> vehicles = new List<Vehicle>();
-        private static AccessTools.FieldRef<SandboxMenuPropScriptableObject, AssetReference> propPrefabRef;
-        private static AccessTools.FieldRef<SandboxManager, HashSet<Guid>> validRef;
         private static SandboxManager acceptedOn;   // host: the manager whose valid list has them
         private static byte hostFlags;              // client: where the host said it accepts them
         private static bool ready;
@@ -77,8 +75,8 @@ namespace CheatsMenu
         /// <summary>Throws if the game renamed a private field; then the spawn menu is the game's catalog only, as before.</summary>
         internal static void Init()
         {
-            propPrefabRef = AccessTools.FieldRefAccess<SandboxMenuPropScriptableObject, AssetReference>("propPrefab");
-            validRef = AccessTools.FieldRefAccess<SandboxManager, HashSet<Guid>>("validSpawnables");
+            // The two private fields this uses, read once here so a build without them fails now (plain C#, NoInlining).
+            Touch(null, null);
             foreach (var row in Table)
                 vehicles.Add(new Vehicle { Name = row[0], Asset = row[1], AssetGuid = row[2], Guid = new Guid(row[2]) });
 
@@ -132,10 +130,8 @@ namespace CheatsMenu
                 if ((LocalFlags & Here) == 0) return;
                 var registered = Registered();
                 if (registered.Count == 0) return;
-                var valid = validRef(sm);
-                if (valid == null) return;
-                int added = 0;
-                foreach (var v in registered) if (valid.Add(v.Guid)) added++;
+                int added = AddValid(sm, registered);
+                if (added < 0) return;
                 acceptedOn = sm;
                 Plugin.L.LogInfo($"Spawn: {added} Space vehicle(s) added to this scene's spawnable list");
             }
@@ -150,7 +146,7 @@ namespace CheatsMenu
             if (!HawkNetworkManager.InstanceExists) return list;
             var nm = HawkNetworkManager.DefaultInstance;
             if (!nm) return list;
-            foreach (var v in vehicles) if (nm.GetNetworkPrefab(v.Guid) != null) list.Add(v);
+            foreach (var v in vehicles) if (nm.GetNetworkPrefab(v.Guid.ToGame()) != null) list.Add(v);
             return list;
         }
 
@@ -161,10 +157,33 @@ namespace CheatsMenu
             var so = ScriptableObject.CreateInstance<SandboxMenuPropScriptableObject>();
             so.name = v.Asset;
             so.hideFlags = HideFlags.DontUnloadUnusedAsset;   // a scene change unloads unused assets
-            propPrefabRef(so) = new AssetReference(v.AssetGuid);
+            SetPrefab(so, v.AssetGuid);
             v.Prop = so;
             return so;
         }
+
+        // ---- the private fields, plain C# (a missing one throws where the method is compiled, inside the caller's try) ----
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void Touch(SandboxMenuPropScriptableObject so, SandboxManager sm)
+        {
+            if (so != null) _ = so.propPrefab;
+            if (sm != null) _ = sm.validSpawnables;
+        }
+
+        /// <summary>Adds the vehicles to the manager's valid list; how many were new, or -1 when it has no list.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static int AddValid(SandboxManager sm, List<Vehicle> registered)
+        {
+            var valid = sm.validSpawnables;
+            if (valid == null) return -1;
+            int added = 0;
+            foreach (var v in registered) if (valid.Add(v.Guid.ToGame())) added++;
+            return added;
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void SetPrefab(SandboxMenuPropScriptableObject so, string assetGuid) => so.propPrefab = new AssetReference(assetGuid);
 
         // Client: the host accepts them (in Space, and on the island if its flag says so).
         private static void OnAccepts(ModPeer from, BinaryReader r)

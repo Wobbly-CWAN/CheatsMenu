@@ -21,8 +21,9 @@ namespace CheatsMenu
 
         internal static void Init(Harmony harmony)
         {
-            // Looked up by name: 0.9.6.5 has no WobblySceneTransition, so naming the type here would not load.
-            if (AccessTools.TypeByName("WobblySceneTransition") == null)
+            // Looked up by name in the game's assembly: 0.9.6.5 has no WobblySceneTransition, so naming the type here would not
+            // load. (Not AccessTools.TypeByName, which on Game Pass scans every interop assembly and logs each one it can't read.)
+            if (typeof(PlayerController).Assembly.GetType("WobblySceneTransition", false) == null)
             {
                 Rules.MarkUnavailable(Rule.Travel, "not available on this game version");
                 Plugin.L.LogInfo("Travel: this game has no Space (before 1.0), so the travel button stays off.");

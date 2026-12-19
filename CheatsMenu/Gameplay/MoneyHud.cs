@@ -22,8 +22,6 @@ namespace CheatsMenu
         private const string BigInfinity = "<size=160%>∞</size>";
         private const string SidewaysEight = "<rotate=90>8</rotate>";
 
-        private static AccessTools.FieldRef<UIPlayerBasedGameplayMoney, TextMeshProUGUI> TextRef;
-        private static AccessTools.FieldRef<UIPlayerBasedElement, PlayerController> PlayerRef;
         private static MethodInfo MoneyChanged;
         private static readonly Dictionary<TMP_FontAsset, bool> HasInfinity = new Dictionary<TMP_FontAsset, bool>();
 
@@ -31,9 +29,8 @@ namespace CheatsMenu
         {
             var hud = typeof(UIPlayerBasedGameplayMoney);
             MoneyChanged = AccessTools.Method(hud, "MoneyChanged", new[] { typeof(int) }) ?? throw new MissingMethodException("UIPlayerBasedGameplayMoney.MoneyChanged(int)");
-            TextRef = AccessTools.FieldRefAccess<UIPlayerBasedGameplayMoney, TextMeshProUGUI>("moneyText");
-            PlayerRef = AccessTools.FieldRefAccess<UIPlayerBasedElement, PlayerController>("playerController");
-            harmony.Patch(MoneyChanged, postfix: new HarmonyMethod(typeof(MoneyHud), nameof(MoneyChangedPostfix)));
+            TextOf(null); PlayerOf(null);   // the private fields: a build without them fails here
+            Hook.Patch(harmony, MoneyChanged, postfix: new HarmonyMethod(typeof(MoneyHud), nameof(MoneyChangedPostfix)));
             Rules.Changed += (r, on) => { if (r == Rule.InfiniteMoney) RefreshAll(); };
         }
 
@@ -41,9 +38,9 @@ namespace CheatsMenu
         {
             try
             {
-                var text = TextRef(__instance);
+                var text = TextOf(__instance);
                 if (!text) return;
-                var pc = PlayerRef(__instance);
+                var pc = PlayerOf(__instance);
                 if (!Rules.On(Rule.InfiniteMoney) || pc == null || !pc.IsLocal()) { RestoreSizing(text); return; }
                 FixSize(text);
                 text.text = Symbol(text);
@@ -85,16 +82,26 @@ namespace CheatsMenu
                 foreach (var hud in Resources.FindObjectsOfTypeAll<UIPlayerBasedGameplayMoney>())
                 {
                     if (!hud || !hud.gameObject.scene.IsValid()) continue;   // skip prefabs
-                    var pc = PlayerRef(hud);
+                    var pc = PlayerOf(hud);
                     if (pc == null || !pc.IsLocal()) continue;
                     var emp = pc.GetPlayerControllerEmployment();
                     if (!emp) continue;
-                    MoneyChanged.Invoke(hud, new object[] { emp.GetLocalMoney() });
+                    Rewrite(hud, emp.GetLocalMoney());
                     if (hud.isActiveAndEnabled) hud.Show();
                 }
             }
             catch (Exception e) { LogOnce(e); }
         }
+
+        // The counter's private members, plain C# in their own methods (D50: a build without them fails where they're compiled).
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static TextMeshProUGUI TextOf(UIPlayerBasedGameplayMoney hud) => hud != null ? hud.moneyText : null;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static PlayerController PlayerOf(UIPlayerBasedGameplayMoney hud) => hud != null ? hud.playerController : null;
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Rewrite(UIPlayerBasedGameplayMoney hud, int money) => hud.MoneyChanged(money);
 
         private static string Symbol(TMP_Text text)
         {

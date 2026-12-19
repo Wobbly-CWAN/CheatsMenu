@@ -1,29 +1,21 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="WobblyCWAN.Sdk/0.2.0">
+  <!-- Built with WobblyCWAN.Sdk for Steam (net472) and PC Game Pass (net6.0); see its README for the settings.
+       Game references: WobblyLife.GameLibs and WobblyLife.Interop by default, -p:WobblyLifeDir=<install> for a local install. -->
   <PropertyGroup>
-    <TargetFramework>net472</TargetFramework>
-    <LangVersion>latest</LangVersion>
     <!-- The DLL file name must equal the assembly name (BepInEx Chainloader constraint). -->
     <AssemblyName>CheatsMenu</AssemblyName>
     <RootNamespace>CheatsMenu</RootNamespace>
     <Product>CheatsMenu</Product>
-    <Version>0.5.1</Version>
-    <!-- Used by BepInEx.PluginInfoProps to generate MyPluginInfo. -->
+    <Version>0.6.0</Version>
     <BepInExPluginGuid>cwan.cheatsmenu</BepInExPluginGuid>
     <BepInExPluginName>Cheats Menu</BepInExPluginName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>
-    <!-- A toolkit build that isn't on nuget.org yet: -p:ToolkitVersion=0.4.7-dev.<stamp> -p:RestoreConfigFile=<a copy of NuGet.Config with the local feed added and mapped> (packageSourceMapping sends every package to nuget.org, so RestoreAdditionalProjectSources alone fails with NU1102). -->
-    <ToolkitVersion Condition="'$(ToolkitVersion)' == ''">0.4.7</ToolkitVersion>
+    <!-- The oldest toolkit the mod needs (ModRpc, Game Pass): the package it builds against, MyPluginInfo.TOOLKIT_MIN and the
+         netkan's min_version. A toolkit build that isn't on nuget.org yet: -p:ToolkitPackageVersion=0.5.0-dev.<stamp> with a
+         NuGet config that has its feed (-p:RestoreConfigFile=...). -->
+    <ToolkitVersion>0.5.0</ToolkitVersion>
   </PropertyGroup>
-
-  <ItemGroup>
-    <!-- BepInEx.Core and UnityEngine.Modules come in through the toolkit package. DEV: 0.3.0-* until 0.3.0 is on NuGet, then 0.3.*. -->
-    <PackageReference Include="WobblyCWAN.ModdingToolkit" Version="$(ToolkitVersion)" />
-    <PackageReference Include="BepInEx.PluginInfoProps" Version="2.1.0" PrivateAssets="all" />
-    <PackageReference Include="BepInEx.Analyzers" Version="1.0.8" PrivateAssets="all" />
-    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
-  </ItemGroup>
 
   <ItemGroup>
     <!-- Shop item lists, one per game version (written by tools/unlockdata). A wildcard, so the build works with none;
@@ -34,44 +26,7 @@
     <EmbeddedResource Include="Data/fish-areas.tsv" />
   </ItemGroup>
 
-  <!-- Game types. By default the WobblyLife.GameLibs package (stripped, publicized, compile-time only).
-       Publicized but WITHOUT IgnoresAccessChecksTo: touching a private member compiles, then fails at JIT time in game.
-       Private members go through HarmonyLib only (AccessTools, FieldRefAccess, ___field injection in patches). -->
-  <ItemGroup Condition="'$(WobblyLifeDir)' == ''">
-    <PackageReference Include="WobblyLife.GameLibs" Version="1.2.0" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+  <ItemGroup>
+    <GameReference Include="Game;Sandbox;Space;ArcadeMachine-Plumbers;Utils;HawkNetworking;Unity.Addressables;Unity.ResourceManager;Unity.TextMeshPro;UnityEngine.UI" />
   </ItemGroup>
-  <ItemGroup Condition="'$(WobblyLifeDir)' == ''">
-    <Reference Include="Game" HintPath="$(PkgWobblyLife_GameLibs)/lib/Game.dll" Private="false" />
-    <Reference Include="Sandbox" HintPath="$(PkgWobblyLife_GameLibs)/lib/Sandbox.dll" Private="false" />
-    <Reference Include="Space" HintPath="$(PkgWobblyLife_GameLibs)/lib/Space.dll" Private="false" />
-    <Reference Include="Utils" HintPath="$(PkgWobblyLife_GameLibs)/lib/Utils.dll" Private="false" />
-    <Reference Include="HawkNetworking" HintPath="$(PkgWobblyLife_GameLibs)/lib/HawkNetworking.dll" Private="false" />
-    <Reference Include="Unity.Addressables" HintPath="$(PkgWobblyLife_GameLibs)/lib/Unity.Addressables.dll" Private="false" />
-    <Reference Include="Unity.ResourceManager" HintPath="$(PkgWobblyLife_GameLibs)/lib/Unity.ResourceManager.dll" Private="false" />
-    <Reference Include="Unity.TextMeshPro" HintPath="$(PkgWobblyLife_GameLibs)/lib/Unity.TextMeshPro.dll" Private="false" />
-    <Reference Include="UnityEngine.UI" HintPath="$(PkgWobblyLife_GameLibs)/lib/UnityEngine.UI.dll" Private="false" />
-  </ItemGroup>
-
-  <!-- Or a local install, publicized at build time: -p:WobblyLifeDir="C:\path\to\Wobbly Life". -->
-  <ItemGroup Condition="'$(WobblyLifeDir)' != ''">
-    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.3" PrivateAssets="all" ExcludeAssets="runtime" />
-    <Reference Include="Game" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Game.dll" Private="false" Publicize="true" />
-    <Reference Include="Sandbox" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Sandbox.dll" Private="false" Publicize="true" />
-    <Reference Include="Space" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Space.dll" Private="false" Publicize="true" />
-    <Reference Include="Utils" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Utils.dll" Private="false" Publicize="true" />
-    <Reference Include="HawkNetworking" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/HawkNetworking.dll" Private="false" Publicize="true" />
-    <Reference Include="Unity.Addressables" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Unity.Addressables.dll" Private="false" />
-    <Reference Include="Unity.ResourceManager" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Unity.ResourceManager.dll" Private="false" />
-    <Reference Include="Unity.TextMeshPro" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/Unity.TextMeshPro.dll" Private="false" />
-    <Reference Include="UnityEngine.UI" HintPath="$(WobblyLifeDir)/Wobbly Life_Data/Managed/UnityEngine.UI.dll" Private="false" />
-  </ItemGroup>
-
-  <!-- Opt-in copy into the game: needs BOTH -p:WobblyLifeDir=... and -p:DeployToGame=true. -->
-  <Target Name="DeployToGame" AfterTargets="Build" Condition="'$(DeployToGame)' == 'true' And '$(WobblyLifeDir)' != ''">
-    <ItemGroup>
-      <DeployFiles Include="$(OutDir)$(AssemblyName).dll;$(OutDir)$(AssemblyName).pdb;$(OutDir)$(AssemblyName).xml" />
-    </ItemGroup>
-    <Copy SourceFiles="@(DeployFiles)" DestinationFolder="$(WobblyLifeDir)/BepInEx/plugins/$(AssemblyName)" SkipUnchangedFiles="true" />
-  </Target>
-
 </Project>

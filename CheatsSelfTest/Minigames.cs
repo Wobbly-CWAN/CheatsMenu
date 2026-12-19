@@ -5,7 +5,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using System.Runtime.Serialization;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using UnityEngine;
 
@@ -93,24 +93,21 @@ namespace CheatsSelfTest
             {
                 var go = new GameObject("selftest-plumbers-water");
                 Component water = null;
-                try { water = go.AddComponent(plumbersType); } catch (Exception e) { Skip("minigames: Plumbers water speed", "the water component couldn't be made: " + e.Message); }
+                try { water = Edition.AddComponent(go, plumbersType); } catch (Exception e) { Skip("minigames: Plumbers water speed", "the water component couldn't be made: " + e.Message); }
                 if (water != null)
                 {
-                    var speed = AccessTools.Field(plumbersType, "waterGrowingSpeed");
-                    var start = AccessTools.Method(plumbersType, "StartWaterGrowing");
-                    var reset = AccessTools.Method(plumbersType, "ResetWater");
-                    float vanilla = (float)speed.GetValue(water);
+                    float vanilla = PlumbersSpeed(water);
                     Rule("EasyArcade", false);
                     yield return Settle();
-                    start.Invoke(water, null); reset.Invoke(water, null);
-                    Check("minigames: Plumbers, rule off, a game start leaves the speed alone", Mathf.Approximately((float)speed.GetValue(water), vanilla), $"{speed.GetValue(water)} (scene value {vanilla})");
+                    PlumbersStart(water);
+                    Check("minigames: Plumbers, rule off, a game start leaves the speed alone", Mathf.Approximately(PlumbersSpeed(water), vanilla), $"{PlumbersSpeed(water)} (scene value {vanilla})");
                     Rule("EasyArcade", true);
                     yield return Settle();
-                    start.Invoke(water, null); reset.Invoke(water, null);
-                    Check("minigames: Plumbers, rule on, a game start halves the water speed", Mathf.Approximately((float)speed.GetValue(water), vanilla * 0.5f), $"{speed.GetValue(water)} (scene value {vanilla})");
+                    PlumbersStart(water);
+                    Check("minigames: Plumbers, rule on, a game start halves the water speed", Mathf.Approximately(PlumbersSpeed(water), vanilla * 0.5f), $"{PlumbersSpeed(water)} (scene value {vanilla})");
                     Rule("EasyArcade", false);
                     yield return Settle();
-                    Check("minigames: Plumbers, rule turned off, the speed is put back at once", Mathf.Approximately((float)speed.GetValue(water), vanilla), $"{speed.GetValue(water)}");
+                    Check("minigames: Plumbers, rule turned off, the speed is put back at once", Mathf.Approximately(PlumbersSpeed(water), vanilla), $"{PlumbersSpeed(water)}");
                 }
                 UnityEngine.Object.Destroy(go);
             }
@@ -119,7 +116,7 @@ namespace CheatsSelfTest
             {
                 var go = new GameObject("selftest-worm-boppers");
                 Component cabinet = null;
-                try { cabinet = go.AddComponent(worms); } catch (Exception e) { Skip("minigames: Worm Boppers lives", "the cabinet component couldn't be made: " + e.Message); }
+                try { cabinet = Edition.AddComponent(go, worms); } catch (Exception e) { Skip("minigames: Worm Boppers lives", "the cabinet component couldn't be made: " + e.Message); }
                 var arcade = Type.GetType("CheatsMenu.EasyArcade, CheatsMenu");
                 var failed = arcade == null ? null : AccessTools.Method(arcade, "WormFailedPrefix");
                 var entered = arcade == null ? null : AccessTools.Method(arcade, "WormEnteredPrefix");
@@ -152,10 +149,29 @@ namespace CheatsSelfTest
             yield return Settle();
         }
 
-        // Private game members go through Traverse / AccessTools: this DLL carries no IgnoresAccessChecksTo, so a direct access that
-        // compiles against the publicized DLL could still fail at run time.
-        private static T Get<T>(object o, string field) => Traverse.Create(o).Field(field).GetValue<T>();
-        private static void Set(object o, string field, object v) => Traverse.Create(o).Field(field).SetValue(v);
+        // Private game members are plain C# (the SDK's IgnoresAccessChecksTo on Steam; public interop properties on Game Pass). The
+        // Plumbers ones sit in their own methods so a build without the cabinet's assembly fails only when they're called.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static float PlumbersSpeed(Component water) => Edition.Cast<PlumbersWater>(water).waterGrowingSpeed;
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void PlumbersStart(Component water) { var w = Edition.Cast<PlumbersWater>(water); w.StartWaterGrowing(); w.ResetWater(); }
+
+        /// <summary>The rod fields the fishing checks change, to put back after.</summary>
+        private sealed class RodState
+        {
+            private FishCatchableScriptableObject _catchable; private FishAreaScriptableObject _area; private FishDifficultyScriptableObject _difficulty;
+            private float _readyTime, _pulling, _target, _time, _seconds; private bool _reeling;
+            internal RodState(FishingRod r)
+            {
+                _catchable = r.readyCatchable; _area = r.readyFishArea; _difficulty = r.readyCatchable_Difficulty; _readyTime = r.readyCatchableTime;
+                _pulling = r.fishPullingValue; _reeling = r.bRealingInClicked; _target = r.fishTargetSpeed; _time = r.fishTime; _seconds = r.fishTimeSeconds;
+            }
+            internal void Restore(FishingRod r)
+            {
+                r.readyCatchable = _catchable; r.readyFishArea = _area; r.readyCatchable_Difficulty = _difficulty; r.readyCatchableTime = _readyTime;
+                r.fishPullingValue = _pulling; r.bRealingInClicked = _reeling; r.fishTargetSpeed = _target; r.fishTime = _time; r.fishTimeSeconds = _seconds;
+            }
+        }
 
         private void FishingChecks(bool on)
         {
@@ -163,36 +179,35 @@ namespace CheatsSelfTest
             // The bite timer: a direct call on a fresh waiting entry, no rod needed.
             try
             {
-                var sys = UnitySingleton<FishingSystem>.InstanceExists ? UnitySingleton<FishingSystem>.Instance
-                    : (FishingSystem)FormatterServices.GetUninitializedObject(typeof(FishingSystem));
-                var update = AccessTools.Method(typeof(FishingSystem), "UpdateAwaitCatchable");
+                var sys = UnitySingleton<FishingSystem>.InstanceExists ? UnitySingleton<FishingSystem>.Instance : Edition.Uninitialized<FishingSystem>();
+                if (sys == null) { Skip($"{tag}: the bite timer", "no FishingSystem in this scene, and Game Pass can't make one without the game"); goto rod; }
                 float now = Time.time;
-                var searching = new FishingAwaitingCatchable(this, null, null, null) { secondsTillNextFind = 10f, timeSinceEvent = now };
-                update.Invoke(sys, new object[] { now, searching });
+                var searching = new FishingAwaitingCatchable(Edition.Owner(this), null, null, null) { secondsTillNextFind = 10f, timeSinceEvent = now };
+                sys.UpdateAwaitCatchable(now, searching);
                 Check($"{tag}: the wait for a bite is {(on ? "capped at 2 s" : "left at 10 s")}", on ? searching.secondsTillNextFind <= 2f : Mathf.Approximately(searching.secondsTillNextFind, 10f), $"{searching.secondsTillNextFind}");
-                var biting = new FishingAwaitingCatchable(this, null, null, null) { bFoundCatchable = true, timeSinceEvent = now - 10f };
-                update.Invoke(sys, new object[] { now, biting });
+                var biting = new FishingAwaitingCatchable(Edition.Owner(this), null, null, null) { bFoundCatchable = true, timeSinceEvent = now - 10f };
+                sys.UpdateAwaitCatchable(now, biting);
                 Check($"{tag}: a bite {(on ? "waits" : "is missed after 3 s")}", biting.bFoundCatchable == on, $"bFoundCatchable {biting.bFoundCatchable}");
             }
             catch (Exception e) { Check($"{tag}: the bite timer can be called", false, e.ToString()); }
 
+            rod:
             // A forced bite and a forced catching frame on a rod that exists in a loaded scene (inactive ones count), if there is one.
             FishingRod rod = null;
             foreach (var r in Resources.FindObjectsOfTypeAll<FishingRod>()) if (r && r.gameObject.scene.IsValid()) { rod = r; break; }
             if (!rod) { Skip($"{tag}: easy difficulty after OnCatchableReady, meter floor and reel latch", "no FishingRod in a loaded scene (not made until a player fishes, and the test doesn't spawn one); the timers above ran"); return; }
             var vanillaDiff = ScriptableObject.CreateInstance<FishDifficultyScriptableObject>();   // the defaults: speed 2 to 5
             var catchable = ScriptableObject.CreateInstance<FishCatchableScriptableObject>();
-            Set(catchable, "fishDifficulty", vanillaDiff);
-            var names = new[] { "readyCatchable", "readyFishArea", "readyCatchable_Difficulty", "readyCatchableTime", "fishPullingValue", "bRealingInClicked", "fishTargetSpeed", "fishTime", "fishTimeSeconds" };
-            var saved = names.Select(n => Get<object>(rod, n)).ToArray();
+            catchable.fishDifficulty = vanillaDiff;
+            var saved = new RodState(rod);
             try
             {
                 bool forced = true;
-                try { AccessTools.Method(typeof(FishingRod), "OnCatchableReady").Invoke(rod, new object[] { null, catchable }); }
+                try { rod.OnCatchableReady(null, catchable); }
                 catch (Exception e) { forced = false; Skip($"{tag}: easy difficulty after OnCatchableReady", "the forced call threw before the mod's postfix could run: " + (e.InnerException ?? e).GetType().Name + ": " + (e.InnerException ?? e).Message); }
                 if (forced)
                 {
-                    var d = Get<FishDifficultyScriptableObject>(rod, "readyCatchable_Difficulty");
+                    var d = rod.readyCatchable_Difficulty;
                     if (on)
                         Check($"{tag}: the rod got an easy copy (speed 0, no reset), the asset is untouched",
                             d && d != vanillaDiff && d.minSpeed == 0f && d.maxSpeed == 0f && d.minResetTime >= 1e5f && d.maxResetTime >= 1e5f
@@ -201,15 +216,15 @@ namespace CheatsSelfTest
                     else
                         Check($"{tag}: the rod keeps the fish's own difficulty", d == vanillaDiff);
                 }
-                Set(rod, "fishPullingValue", -5f); Set(rod, "bRealingInClicked", false); Set(rod, "fishTargetSpeed", 3f);
-                Set(rod, "fishTime", Time.time); Set(rod, "fishTimeSeconds", 1e6f);
-                try { AccessTools.Method(typeof(FishingRod), "DriverUpdateCatching").Invoke(rod, new object[] { 0f, false, null }); }
+                rod.fishPullingValue = -5f; rod.bRealingInClicked = false; rod.fishTargetSpeed = 3f;
+                rod.fishTime = Time.time; rod.fishTimeSeconds = 1e6f;
+                try { rod.DriverUpdateCatching(out _, out _, null); }
                 catch (Exception) { /* expected: the Rewired player is null. The mod's prefix has run by now, and the fail check comes after the input read. */ }
-                float meter = Get<float>(rod, "fishPullingValue"); bool latch = Get<bool>(rod, "bRealingInClicked"); float fish = Get<float>(rod, "fishTargetSpeed");
+                float meter = rod.fishPullingValue; bool latch = rod.bRealingInClicked; float fish = rod.fishTargetSpeed;
                 if (on) Check($"{tag}: the meter is lifted to 0.1, the latch is set, the fish isn't pulling", meter >= 0.1f && latch && fish == 0f, $"meter {meter}, latch {latch}, fish speed {fish}");
                 else Check($"{tag}: the meter and the latch are left alone", meter <= -4.9f && !latch, $"meter {meter}, latch {latch}");
             }
-            finally { for (int i = 0; i < names.Length; i++) Set(rod, names[i], saved[i]); }
+            finally { saved.Restore(rod); }
         }
 
         private void DiscoChecks(bool on)
@@ -220,9 +235,10 @@ namespace CheatsSelfTest
             try
             {
                 h.Patch(method, prefix: new HarmonyMethod(typeof(SelfTest).GetMethod(nameof(DiscoProbe), BindingFlags.NonPublic | BindingFlags.Static)) { priority = Priority.Last });
-                var job = UnityEngine.Object.FindObjectOfType<DiscoJobMission>() ?? (DiscoJobMission)FormatterServices.GetUninitializedObject(typeof(DiscoJobMission));
+                var job = UnityEngine.Object.FindObjectOfType<DiscoJobMission>() ?? Edition.Uninitialized<DiscoJobMission>();
+                if (job == null) { Skip($"{tag}: wrong steps", "no disco floor in this scene, and Game Pass can't make one without the game"); return; }
                 DiscoSeen.Clear();
-                foreach (var x in new[] { -0.3f, -0.6f, 0.3f }) method.Invoke(job, new object[] { x });
+                foreach (var x in new[] { -0.3f, -0.6f, 0.3f }) job.ServerUpdateSuccessInterval(x);
                 var s = DiscoSeen.ToArray();
                 float k = on ? 0.5f : 1f;
                 Check($"{tag}: wrong steps {(on ? "are halved" : "are unchanged")}, right steps are not", s.Length == 3 && Mathf.Approximately(s[0], -0.3f * k) && Mathf.Approximately(s[1], -0.6f * k) && Mathf.Approximately(s[2], 0.3f),

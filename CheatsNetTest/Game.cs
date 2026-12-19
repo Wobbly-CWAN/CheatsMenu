@@ -65,7 +65,7 @@ namespace CheatsNetTest
         {
             var ids = new HashSet<uint>();
             var sm = Sandbox;
-            var list = sm ? HarmonyLib.AccessTools.FieldRefAccess<SandboxManager, LinkedList<HawkNetworkBehaviour>>("spawnedObjects")(sm) : null;
+            var list = sm ? sm.spawnedObjects : null;
             if (list != null)
                 foreach (var b in list)
                     if (b && b.networkObject != null) ids.Add(b.networkObject.GetNetworkID());
@@ -97,9 +97,8 @@ namespace CheatsNetTest
             s = default;
             if (Mathf.Abs(x) > 1400f || Mathf.Abs(z) > 1400f) return false;
             var hits = Physics.RaycastAll(new Vector3(x, refY + 60f, z), Vector3.down, 500f, ~0, QueryTriggerInteraction.Collide);
-            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             Water water = null; float surf = 0f;
-            foreach (var h in hits)
+            foreach (var h in hits.OrderBy(a => a.distance))
             {
                 if (water == null)
                 {

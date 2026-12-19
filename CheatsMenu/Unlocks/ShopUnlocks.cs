@@ -37,20 +37,20 @@ namespace CheatsMenu
         internal static void Init(PatchGroup g)
         {
             // Nothing to patch. Fail here, not in a menu callback, if a game update renamed what this calls.
-            g.Method(typeof(PlayerControllerUnlocker), "UnlockClothing", typeof(object), typeof(ClothingAssetReference));
+            g.Method(typeof(PlayerControllerUnlocker), "UnlockClothing", Edition.CallerType, typeof(ClothingAssetReference));
             g.Method(typeof(PlayerControllerUnlocker), "IsClothingUnlocked", typeof(ClothingAssetReference));
             g.Method(typeof(PlayerControllerUnlocker), "UnlockVehicle", typeof(VehicleAssetReference));
-            g.Method(typeof(PlayerControllerUnlocker), "IsVehicleUnlocked", typeof(Guid));
+            g.Method(typeof(PlayerControllerUnlocker), "IsVehicleUnlocked", typeof(GameGuid));
             g.Method(typeof(ClothingManager), "GetAllClothingReferences", typeof(ClothingSelectionType));
-            g.Method(typeof(ClothingManager), "GetClothingReference", typeof(Guid));
-            g.Method(typeof(VehicleManager), "GetVehicleReference", typeof(Guid));
+            g.Method(typeof(ClothingManager), "GetClothingReference", typeof(GameGuid));
+            g.Method(typeof(VehicleManager), "GetVehicleReference", typeof(GameGuid));
             g.MethodNoArgs(typeof(PlayerController), "HasRecievedSave");
             g.MethodNoArgs(typeof(PlayerController), "GetPlayerControllerUnlocker");
             if (!ShopList.Load()) throw new InvalidOperationException("Unlock shop items: " + ShopList.Problem);
 
             ModConsole.Add(Plugin.Instance, "unlock", "unlock: what's left to unlock. unlock clothes|vehicles confirm: unlock everything the shops sell, for your character (can't be undone)", Command);
             ModWorld.Unloading += _ => OnUnloading();
-            Plugin.Instance.gameObject.AddComponent<UnlockTicker>();
+            Edition.AddComponent<UnlockTicker>();
             ready = true;
         }
 
@@ -96,14 +96,18 @@ namespace CheatsMenu
             var cm = UnitySingleton<ClothingManager>.GetRawInstance();
             if (!cm) { c.Problem = "the game's clothes aren't loaded here"; return; }
             // Any lookup by GUID bakes the catalog. The per-type lookup doesn't, and on 0.9.6.5 it throws until something has.
-            cm.GetClothingReference(Guid.Empty);
+            cm.GetClothingReference(Guid.Empty.ToGame());
             var byGuid = new Dictionary<Guid, ClothingAssetReference>();
             foreach (var type in new[] { ClothingSelectionType.Hat, ClothingSelectionType.Top, ClothingSelectionType.Bottom, ClothingSelectionType.Outfit })
             {
                 var refs = cm.GetAllClothingReferences(type);
                 if (refs == null) continue;
                 foreach (var r in refs)
-                    if (r != null && r.clothingGuid != Guid.Empty && !byGuid.ContainsKey(r.clothingGuid)) byGuid[r.clothingGuid] = r;
+                {
+                    if (r == null) continue;
+                    var guid = r.clothingGuid.ToGuid();
+                    if (guid != Guid.Empty && !byGuid.ContainsKey(guid)) byGuid[guid] = r;
+                }
             }
             foreach (var i in items)
             {
@@ -126,7 +130,7 @@ namespace CheatsMenu
                 if (i.Kind != UnlockKind.Vehicles) continue;
                 bool mine = string.Equals(i.Sub, here, StringComparison.OrdinalIgnoreCase);
                 if (mine) c.Listed++;
-                var r = vm.GetVehicleReference(i.Guid);
+                var r = vm.GetVehicleReference(i.Guid.ToGame());
                 if (r == null) continue;
                 if (mine) c.Found.Add(new Entry { Item = i, Vehicle = r });
                 else c.OtherWorld++;
@@ -291,7 +295,7 @@ namespace CheatsMenu
             {
                 var e = j.Todo[j.Next++];
                 if (Owned(j.Unlocker, e)) { j.Done++; continue; }
-                if (e.Clothing != null) j.Unlocker.UnlockClothing(Plugin.Instance, e.Clothing);   // never a ClothesShop: that completes a mission
+                if (e.Clothing != null) j.Unlocker.UnlockClothing(Edition.UnlockCaller, e.Clothing);   // never a ClothesShop: that completes a mission
                 else j.Unlocker.UnlockVehicle(e.Vehicle);
                 j.InFlight[e] = now;
             }
@@ -477,7 +481,7 @@ namespace CheatsMenu
         }
     }
 
-    internal sealed class UnlockTicker : MonoBehaviour
+    internal sealed partial class UnlockTicker : MonoBehaviour
     {
         private bool failed;
 

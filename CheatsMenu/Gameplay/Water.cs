@@ -13,17 +13,21 @@ namespace CheatsMenu
 
         internal static void Init(Harmony harmony)
         {
-            harmony.Patch(AccessTools.Method(typeof(PlayerCharacterMovement), "SimulateWater", Type.EmptyTypes) ?? throw new MissingMethodException("PlayerCharacterMovement.SimulateWater()"),
+            Reset(null);   // the private field: a build without it fails here
+            Hook.Patch(harmony, AccessTools.Method(typeof(PlayerCharacterMovement), "SimulateWater", Type.EmptyTypes) ?? throw new MissingMethodException("PlayerCharacterMovement.SimulateWater()"),
                 prefix: new HarmonyMethod(typeof(Water), nameof(Prefix)));
         }
 
-        private static void Prefix(ref bool ___bDrowning)
+        private static void Prefix(PlayerCharacterMovement __instance)
         {
-            try { if (Rules.On(Rule.NoWaterDeath)) ___bDrowning = false; }
+            try { if (Rules.On(Rule.NoWaterDeath)) Reset(__instance); }
             catch (Exception e)
             {
                 if (!logged) { logged = true; Plugin.L.LogError($"Water: prefix failed: {e}"); }
             }
         }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static void Reset(PlayerCharacterMovement m) { if (m != null) m.bDrowning = false; }
     }
 }

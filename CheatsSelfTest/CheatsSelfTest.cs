@@ -2,7 +2,8 @@
 // The mod is a black box: it is driven through its console commands (DebugLogConsole.ExecuteCommand) and the per-world
 // activation switch; the assertions read the game's own state (money, ragdoll, drowning, noclip, speed, clock, weather,
 // position, the mods menu rows). Game types are publicized, so private access compiles here.
-// Auto mode: waits for the main menu, loads a save slot (solo, offline), runs the checks, logs PASS/FAIL/SKIP and RESULT, quits.
+// It runs on the test kit's SelfTestPlugin (ModdingToolkit.Testing): auto mode waits for the main menu (on Game Pass, for the
+// Xbox sign-in), loads a save slot (solo, offline), runs the checks, logs PASS/FAIL/SKIP and RESULT, quits.
 // Hands-on (Auto = false): F10 runs the checks where you stand. Never released.
 using System;
 using System.Collections;
@@ -11,7 +12,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using BepInEx;
-using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using IngameDebugConsole;
@@ -27,106 +27,58 @@ namespace CheatsSelfTest
     [BepInPlugin(Guid, "Cheats SelfTest", "0.0.1")]
     [BepInDependency("cwan.moddingtoolkit")]
     [BepInDependency("cwan.cheatsmenu")]
-    public partial class SelfTest : BaseUnityPlugin
+    public partial class SelfTest : SelfTestPlugin
     {
         internal const string Guid = "cwan.cheatsselftest";
         internal const string ModGuid = "cwan.cheatsmenu";
-        internal static ManualLogSource L;
 
-        private ConfigEntry<bool> _auto, _quit;
-        private ConfigEntry<int> _slot;
         private ConfigEntry<bool> _space;
         private ConfigEntry<bool> _unlock;
         private ConfigEntry<bool> _presents;
         private ConfigEntry<bool> _minigames;
         private ConfigEntry<bool> _artifacts, _fish;
-        private static int _pass, _fail, _skip, _shot;
-        private static string _shotDir;
-        private bool _started, _island;
+        /// <summary>True on the Game Pass build (IL2CPP): checks of what can't work there yet are SKIPs with the reason.</summary>
+        private static bool GamePass => GameInfo.Flavour == BuildFlavour.GamePass;
 
         private static readonly string[] RuleNames = { "InfiniteMoney", "NoTimeLimits", "NoKnockout", "NoWaterDeath", "Spawning", "Noclip", "SpeedBoost", "JumpBoost", "TimeOfDay", "Weather", "ClearSpawned", "Teleport", "AddMoney", "Travel", "UnlockShopItems", "PresentsOnMap", "ArtifactsOnMap", "FishOnMap", "EasyFishing", "EasyDisco", "EasyArcade" };
 
-        private BaseUnityPlugin _mod;
+        private object _mod;
         private WorldConfigFile _wc;
         private Vector3 _home;
 
-        private void Awake()
+        // The constructor, not Awake: on Game Pass a plugin isn't a MonoBehaviour. The kit binds [SelfTest] Auto, QuitWhenDone and SaveSlot.
+        public SelfTest()
         {
-            L = Logger;
-            _auto = Config.Bind("SelfTest", "Auto", false, "Run every check by itself from the main menu, then quit. Loads a save slot and changes its per-world settings: use a copy.");
-            _quit = Config.Bind("SelfTest", "QuitWhenDone", true, "Quit the game after the automatic run.");
-            _slot = Config.Bind("SelfTest", "SaveSlot", 5, new ConfigDescription("Save slot the automatic run loads (1-5).", new AcceptableValueRange<int>(1, 5)));
-            _space = Config.Bind("SelfTest", "Space", false, "Also travel to Space and back (needs a world with the astronaut training done). Travelling saves the world: run with FULL_RESTORE=1.");
-            _unlock = Config.Bind("SelfTest", "Unlock", false, "Also unlock the shop items (clothes, the island's vehicles, and with Space the Space ships). It rewrites PlayerData_N.sav: run with FULL_RESTORE=1.");
-            _presents = Config.Bind("SelfTest", "Presents", false, "Also check presents on the map (icon counts for player 1, one present marked collected in memory only, nothing saved). With Space it checks Space too.");
-            _minigames = Config.Bind("SelfTest", "Minigames", false, "Also check the easy mini-games (patches applied, easy fish, disco interval, Plumbers speed). Writes nothing to the save.");
-            _artifacts = Config.Bind("SelfTest", "Artifacts", false, "Also check museum artifacts on the map (icons against the table and the museum's found state; one artifact marked found in memory and put back, never saved). With Space it checks Space too.");
-            _fish = Config.Bind("SelfTest", "Fish", false, "Also check uncaught fish on the map (read only: icons against the caught fish, SampleArea at every icon point; nothing in Space).");
+            _space = BindConfig("SelfTest", "Space", false, "Also travel to Space and back (needs a world with the astronaut training done). Travelling saves the world: run with FULL_RESTORE=1.");
+            _unlock = BindConfig("SelfTest", "Unlock", false, "Also unlock the shop items (clothes, the island's vehicles, and with Space the Space ships). It rewrites PlayerData_N.sav: run with FULL_RESTORE=1.");
+            _presents = BindConfig("SelfTest", "Presents", false, "Also check presents on the map (icon counts for player 1, one present marked collected in memory only, nothing saved). With Space it checks Space too.");
+            _minigames = BindConfig("SelfTest", "Minigames", false, "Also check the easy mini-games (patches applied, easy fish, disco interval, Plumbers speed). Writes nothing to the save.");
+            _artifacts = BindConfig("SelfTest", "Artifacts", false, "Also check museum artifacts on the map (icons against the table and the museum's found state; one artifact marked found in memory and put back, never saved). With Space it checks Space too.");
+            _fish = BindConfig("SelfTest", "Fish", false, "Also check uncaught fish on the map (read only: icons against the caught fish, SampleArea at every icon point; nothing in Space).");
             ForceWindow();
             if (_unlock.Value || _presents.Value || _artifacts.Value)
             {
                 // For the whole run: a Guard that times out drops its enumerator without running finally blocks.
                 _log = new LogCapture();
                 BepInEx.Logging.Logger.Listeners.Add(_log);
-                SaveGameManager.onPreSave += CountSave;
+                Edition.OnPreSave(CountSave);
             }
-            _shotDir = System.IO.Path.Combine(Paths.GameRootPath, "CheatsSelfTest-shots");
-            Directory.CreateDirectory(_shotDir);
-            SceneManager.sceneLoaded += OnSceneLoaded;
-            L.LogInfo($"[selftest] ready. Auto={_auto.Value} slot={_slot.Value}. Hands-on: F10 runs the checks. Shots: {_shotDir}");
+            // The runner's load check reads BepInEx's header in this cfg, written only when a bind adds a key: save it here.
+            Config.Save();
+            L.LogInfo($"[selftest] ready. Auto={Auto.Value} slot={SaveSlot.Value}. Hands-on: F10 runs the checks.");
         }
 
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-        {
-            if (scene.name.Contains("_") && scene.name.Contains(",")) return;   // map chunk scenes
-            L.LogInfo($"[selftest] scene '{scene.name}' mode {mode} t={Time.realtimeSinceStartup:F1}");
-            if (scene.name == "WobblyIsland") _island = true;
-            if (scene.name == "MainMenu" && !_started && _auto.Value) { _started = true; StartCoroutine(AutoRun()); }
-        }
+        // The kit's limits: one section is 120 s unless it says otherwise; the whole world run as the old runner allowed.
+        protected override float SectionLimit => 120f;
+        protected override float WorldLimit => 900f + (_space.Value ? 900f : 0f) + (_unlock.Value ? 900f : 0f) + (_artifacts.Value ? 600f : 0f) + (_fish.Value ? 300f : 0f);
 
-        private void Update()
-        {
-            if (!_auto.Value && Input.GetKeyDown(KeyCode.F10)) StartCoroutine(Run());
-        }
+        protected override IEnumerator WorldChecks() => AllChecks();
 
-        private IEnumerator Run()
-        {
-            yield return Guard("cheats", AllChecks(), 900f + (_space.Value ? 900f : 0f) + (_unlock.Value ? 900f : 0f) + (_artifacts.Value ? 600f : 0f) + (_fish.Value ? 300f : 0f));
-            Finish();
-        }
-
-        private IEnumerator AutoRun()
-        {
-            yield return new WaitForSecondsRealtime(3f);
-            float t0 = Time.realtimeSinceStartup;
-            while (SaveGameManager.Instance == null || SaveGameManager.Instance.GetSaveInfoData() == null)
-            {
-                if (Time.realtimeSinceStartup - t0 > 60f) { Check("save info loads", false); Finish(); yield break; }
-                yield return null;
-            }
-            L.LogInfo($"[selftest] loading save slot {_slot.Value}");
-            SaveGameManager.Instance.SetActiveSlot(slot => UnitySingleton<GameInstance>.Instance.Play(false, LoadScene.WobblyIsland, WobblyNetworkFilter.Game), _slot.Value);
-            t0 = Time.realtimeSinceStartup;
-            while (!_island || Pc() == null || Pc().GetPlayerCharacter() == null)
-            {
-                if (Time.realtimeSinceStartup - t0 > 180f) { Check("island and player load", false); Finish(); yield break; }
-                yield return null;
-            }
-            L.LogInfo("[selftest] island and player loaded, waiting for chunks");
-            yield return new WaitForSecondsRealtime(15f);
-            yield return Run();
-        }
-
-        private void Finish()
+        protected override void Restore()
         {
             RevertPendingFound();
-            try { if (_wc != null && _wc.IsLoaded) { RulesAllOff(); _wc.Activation.Value = false; } }
-            catch (Exception e) { L.LogWarning("[selftest] final restore failed: " + e.Message); }
-            L.LogInfo($"[selftest] RESULT {(_fail == 0 ? "PASS" : "FAIL")}: {_pass} passed, {_fail} failed, {_skip} skipped");
-            if (_quit.Value && _auto.Value) StartCoroutine(QuitSoon());
+            if (_wc != null && _wc.IsLoaded) { RulesAllOff(); _wc.Activation.Value = false; }
         }
-
-        private IEnumerator QuitSoon() { yield return new WaitForSecondsRealtime(3f); Application.Quit(); }
 
         // ================================================================== helpers on the game
 
@@ -190,9 +142,9 @@ namespace CheatsSelfTest
         {
             var pc = Pc();
             if (pc == null || !pc.GetPlayerCharacter()) { Check("setup: local player 1 and character exist", false); yield break; }
-            if (!Chainloader.PluginInfos.TryGetValue(ModGuid, out var pi) || pi.Instance == null) { Check("setup: the Cheats Menu plugin is loaded", false); yield break; }
-            _mod = pi.Instance;
-            _wc = WorldConfig.For(_mod);
+            _mod = PluginInstance(ModGuid);
+            if (!(_mod is BaseUnityPlugin modPlugin)) { Check("setup: the Cheats Menu plugin is loaded", false); yield break; }
+            _wc = WorldConfig.For(modPlugin);
             var w = new W();
             yield return Until(() => _wc.IsLoaded, 30f, w);
             Check("setup: the Cheats Menu's world config is loaded", w.ok && _wc.Activation != null, $"IsLoaded {_wc.IsLoaded}, Activation {(_wc.Activation != null)}");
@@ -281,8 +233,8 @@ namespace CheatsSelfTest
             var gi = UnitySingleton<GameInstance>.Instance;
             var tr = UnityEngine.Object.FindObjectOfType<WobblySceneTransition>();
             if (!tr) { Check("space: the island has its trip to Space", false); yield break; }
-            if (!tr.IsRequirementsMet()) { Skip("space: travel, teleport and spawning in Space", $"slot {_slot.Value} hasn't done the astronaut training"); yield break; }
-            Info($"space: slot {_slot.Value} has done the astronaut training");
+            if (!tr.IsRequirementsMet()) { Skip("space: travel, teleport and spawning in Space", $"slot {SaveSlot.Value} hasn't done the astronaut training"); yield break; }
+            Info($"space: slot {SaveSlot.Value} has done the astronaut training");
 
             _wc.Activation.Value = true;
             yield return Settle();
@@ -316,8 +268,7 @@ namespace CheatsSelfTest
 
             // Every Space vehicle, one at a time (cleared in between, so the overlap vanish can't hide a failure).
             var sm = UnityEngine.Object.FindObjectOfType<SandboxManager>();
-            var listField = typeof(SandboxManager).GetField("spawnedObjects", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            Func<int> count = () => sm && listField != null ? (listField.GetValue(sm) as ICollection)?.Count ?? -1 : -1;
+            Func<int> count = () => sm ? SpawnedCount(sm) : -1;
             var keys = SpaceCatalogKeys();
             Check("space: the mod's catalog lists Space vehicles", keys.Count > 0, $"{keys.Count}: {string.Join(", ", keys)}");
             int ok = 0; var failed = new List<string>();
@@ -460,7 +411,7 @@ namespace CheatsSelfTest
             if (misc == null) yield break;
             var guids = new List<System.Guid>();
             foreach (var wp in all) if (wp != null && wp.bShowOnMap && System.Guid.TryParse(wp.presentGuidStr, out var parsed)) guids.Add(parsed);
-            Func<List<System.Guid>> uncollected = () => guids.Where(x => !misc.IsPresentUnlocked(x)).ToList();
+            Func<List<System.Guid>> uncollected = () => guids.Where(x => !misc.IsPresentUnlocked(x.ToGame())).ToList();
             int expected = uncollected().Count;
             Info($"{at}: {all.Length} presents, {guids.Count} show on the map, {expected} not collected by player 1");
 
@@ -500,14 +451,14 @@ namespace CheatsSelfTest
                 else
                 {
                     var g = todo[0];
-                    misc.UnlockPresent(g);
+                    misc.UnlockPresent(g.ToGame());
                     try
                     {
                         collected.Invoke(null, new object[] { pc, g });
                         Check($"{at}: after one present is collected (in memory), one icon fewer", shown() == expected - 1, $"{shown()} icons, {expected - 1} expected");
                     }
-                    finally { misc.LockPresent(g); }
-                    Check($"{at}: that present is uncollected again in memory", !misc.IsPresentUnlocked(g));
+                    finally { misc.LockPresent(g.ToGame()); }
+                    Check($"{at}: that present is uncollected again in memory", !misc.IsPresentUnlocked(g.ToGame()));
                 }
 
                 Rule("PresentsOnMap", false);
@@ -559,11 +510,11 @@ namespace CheatsSelfTest
         {
             var cm = UnitySingleton<ClothingManager>.GetRawInstance();
             if (!cm) return new List<ClothingAssetReference>();
-            cm.GetClothingReference(System.Guid.Empty);   // bakes the catalog (0.9.6.5's per-type lookup throws before)
+            cm.GetClothingReference(System.Guid.Empty.ToGame());   // bakes the catalog (0.9.6.5's per-type lookup throws before)
             var all = new Dictionary<Guid, ClothingAssetReference>();
             foreach (var type in new[] { ClothingSelectionType.Hat, ClothingSelectionType.Top, ClothingSelectionType.Bottom, ClothingSelectionType.Outfit })
-                foreach (var r in cm.GetAllClothingReferences(type) ?? new List<ClothingAssetReference>())
-                    if (r != null && !all.ContainsKey(r.clothingGuid)) all[r.clothingGuid] = r;
+                foreach (var r in Edition.Seq(cm.GetAllClothingReferences(type)))
+                    if (r != null && !all.ContainsKey(r.clothingGuid.ToGuid())) all[r.clothingGuid.ToGuid()] = r;
             return rows.Where(r => r.Kind == "Clothes" && all.ContainsKey(r.Guid)).Select(r => all[r.Guid]).ToList();
         }
 
@@ -571,7 +522,7 @@ namespace CheatsSelfTest
         {
             var vm = UnitySingleton<VehicleManager>.GetRawInstance();
             if (!vm) return new List<VehicleAssetReference>();
-            return rows.Where(r => r.Kind == "Vehicles" && r.Sub == list).Select(r => vm.GetVehicleReference(r.Guid)).Where(v => v != null).ToList();
+            return rows.Where(r => r.Kind == "Vehicles" && r.Sub == list).Select(r => vm.GetVehicleReference(r.Guid.ToGame())).Where(v => v != null).ToList();
         }
 
         private static int OwnedClothes(PlayerControllerUnlocker u, List<ClothingAssetReference> l) => l.Count(c => u.IsClothingUnlocked(c));
@@ -582,6 +533,8 @@ namespace CheatsSelfTest
         {
             public readonly List<string> Lines = new List<string>();
             public void LogEvent(object sender, LogEventArgs e) { lock (Lines) Lines.Add(e.Data?.ToString() ?? ""); }
+            // BepInEx 6 (Game Pass) asks a listener which levels it wants; BepInEx 5 ignores this.
+            public LogLevel LogLevelFilter => LogLevel.All;
             public void Dispose() { }
             public List<string> Since(int n) { lock (Lines) return Lines.Skip(n).ToList(); }
             public int Count { get { lock (Lines) return Lines.Count; } }
@@ -605,7 +558,7 @@ namespace CheatsSelfTest
             var wm = UnitySingleton<WorldMissionManager>.GetRawInstance();
             var list = wm ? wm.GetAllMissions() : null;
             all = list?.Count ?? 0;
-            return new HashSet<string>(list == null ? new string[0] : list.Where(m => m && m.IsCompleted()).Select(m => m.GetGuidStr() + " " + m.name));
+            return new HashSet<string>(list == null ? new string[0] : Edition.Seq(list).Where(m => m && m.IsCompleted()).Select(m => m.GetGuidStr() + " " + m.name));
         }
 
         private static Dictionary<string, string> MuseumCollections()
@@ -613,9 +566,13 @@ namespace CheatsSelfTest
             var d = new Dictionary<string, string>();
             var wm = UnitySingleton<WorldMissionManager>.GetRawInstance();
             if (!wm) return d;
-            foreach (var m in wm.GetAllMissions().OfType<WorldMissionMuseum>())
-                foreach (var c in m.collectionDatas ?? new MissionMuseumCollectionData[0])
+            foreach (var mission in Edition.Seq(wm.GetAllMissions()))
+            {
+                var m = mission ? Edition.As<WorldMissionMuseum>(mission) : null;
+                if (!m || m.collectionDatas == null) continue;
+                foreach (var c in m.collectionDatas)
                     if (c) d[m.name + "/" + c.name] = $"{(c.IsUnlocked() ? "unlocked" : "locked")} {c.GetCollectedCount()}/{c.GetCount()}";
+            }
             return d;
         }
 
@@ -775,15 +732,18 @@ namespace CheatsSelfTest
             yield return Settle();
         }
 
+        /// <summary>The manager's private spawned list's length, -1 without one (plain C#: game fields are properties on Game Pass).</summary>
+        private static int SpawnedCount(SandboxManager sm) => sm.spawnedObjects?.Count ?? -1;
+
         // The top-right money counter of local player 1.
         private static string CounterText()
         {
             foreach (var h in Resources.FindObjectsOfTypeAll<UIPlayerBasedGameplayMoney>())
             {
                 if (!h || !h.gameObject.scene.IsValid()) continue;
-                var owner = HarmonyLib.Traverse.Create(h).Field("playerController").GetValue<PlayerController>();
+                var owner = h.playerController;
                 if (owner == null || !owner.IsLocal() || owner.GetLocalPlayerid() != 0) continue;
-                var t = HarmonyLib.Traverse.Create(h).Field("moneyText").GetValue<TMPro.TextMeshProUGUI>();
+                var t = h.moneyText;
                 return t ? t.text : null;
             }
             return null;
@@ -900,9 +860,8 @@ namespace CheatsSelfTest
             s = default;
             if (Mathf.Abs(x) > 1400f || Mathf.Abs(z) > 1400f) return false;
             var hits = Physics.RaycastAll(new Vector3(x, refY + 60f, z), Vector3.down, 500f, ~0, QueryTriggerInteraction.Collide);
-            Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
             Water water = null; float surf = 0f;
-            foreach (var h in hits)
+            foreach (var h in hits.OrderBy(a => a.distance))
             {
                 if (water == null)
                 {
@@ -1061,6 +1020,13 @@ namespace CheatsSelfTest
 
         private IEnumerator WeatherCheck(WeatherData[] all)
         {
+            if (GamePass)
+            {
+                // The game's weather call takes a float? (Il2CppInterop #240: Nullable arguments can't be passed yet), so the mod
+                // marks the rule unavailable there and the test can't put the weather back either.
+                Skip("weather: `weather <n>` changes the weather", "Game Pass: Il2CppInterop can't pass the Nullable argument of ServerSetWeatherByIndex (#240)");
+                yield break;
+            }
             if (!UnitySingleton<WeatherSystem>.InstanceExists || all == null) { Check("weather: WeatherSystem exists", false); yield break; }
             var ws = UnitySingleton<WeatherSystem>.Instance;
             var orig = ws.GetCurrentWeatherData();
@@ -1086,9 +1052,8 @@ namespace CheatsSelfTest
         {
             yield return EnsureAlive("spawn", _home);
             var sm = UnityEngine.Object.FindObjectOfType<SandboxManager>();
-            var listField = typeof(SandboxManager).GetField("spawnedObjects", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
-            if (!sm || listField == null) { Check("spawn: the scene's SandboxManager and its spawned list exist", false, $"manager {(bool)sm}, field {listField != null}"); yield break; }
-            Func<int> count = () => (listField.GetValue(sm) as ICollection)?.Count ?? -1;
+            if (!sm) { Check("spawn: the scene's SandboxManager and its spawned list exist", false, "no manager"); yield break; }
+            Func<int> count = () => SpawnedCount(sm);
 
             // A prop from the mod's own catalog (internal), so the check works whatever the game version calls things.
             string key = null, name = null, group = null; int total = 0;
@@ -1203,7 +1168,7 @@ namespace CheatsSelfTest
 
         // ---- the player's feed (ModNotify), read as the toolkit's own test does ----
 
-        private static Transform NotifyView(PlayerController pc)
+        private static new Transform NotifyView(PlayerController pc)
         {
             var ext = pc.GetPlayerBasedUI()?.GetUIGameplayCanvas()?.GetExternalCanvas();
             return ext ? ext.transform.Find($"ModNotify P{pc.GetLocalPlayerid() + 1} (ModdingToolkit)") : null;
@@ -1240,7 +1205,7 @@ namespace CheatsSelfTest
         // ---- menu ----
 
         private static UIPlayerBasedSandBoxMenuCanvas CanvasFor(PlayerController pc)
-            => FindObjectsOfType<UIPlayerBasedSandBoxMenuCanvas>(true).FirstOrDefault(c => c && c.GetPlayerController() == pc && c.bOpen && c.gameObject.activeInHierarchy);
+            => UnityEngine.Object.FindObjectsOfType<UIPlayerBasedSandBoxMenuCanvas>(true).FirstOrDefault(c => c && c.GetPlayerController() == pc && c.bOpen && c.gameObject.activeInHierarchy);
 
         // The menu's rows as drawn, one per text-area line and one per row (the toolkit's KitProbe; kit pages make no game buttons).
         private static List<string> Rows(ModPlayer p) => p == null ? new List<string>() : KitProbe.Rows(p).Where(r => r.Kind != "back").Select(r => r.Label).ToList();
@@ -1360,51 +1325,5 @@ namespace CheatsSelfTest
             w.t = Time.realtimeSinceStartup - t0;
         }
 
-        private static IEnumerator WaitFor(Func<bool> cond, float timeout) { yield return Until(cond, timeout, new W()); }
-
-        private static IEnumerator Wait(float s)
-        {
-            float t0 = Time.realtimeSinceStartup;
-            while (Time.realtimeSinceStartup - t0 < s) yield return null;
-        }
-
-        private static IEnumerator Frames(int n) { for (int i = 0; i < n; i++) yield return null; }
-
-        internal IEnumerator Guard(string what, IEnumerator e, float limit = 120f)
-        {
-            L.LogInfo($"[selftest] --- {what} ---");
-            float t0 = Time.realtimeSinceStartup;
-            var stack = new Stack<IEnumerator>();
-            stack.Push(e);
-            while (stack.Count > 0)
-            {
-                var top = stack.Peek();
-                bool more;
-                try { more = top.MoveNext(); }
-                catch (Exception ex) { Check($"{what}: runs without exceptions", false, ex.ToString()); yield break; }
-                if (!more) { stack.Pop(); continue; }
-                if (Time.realtimeSinceStartup - t0 > limit) { Check($"{what}: finishes within {limit:F0} s", false); yield break; }
-                if (top.Current is IEnumerator nested) { stack.Push(nested); continue; }
-                yield return top.Current;
-            }
-        }
-
-        private static void Check(string what, bool ok, string detail = "")
-        {
-            if (ok) _pass++; else _fail++;
-            L.Log(ok ? LogLevel.Info : LogLevel.Error, $"[selftest] {(ok ? "PASS" : "FAIL")} {what}{(string.IsNullOrEmpty(detail) ? "" : ": " + detail)}");
-        }
-
-        private static void Skip(string what, string why = "hands-on") { _skip++; L.LogWarning($"[selftest] SKIP ({why}) {what}"); }
-        private static new void Info(string msg) => L.LogInfo("[selftest] " + msg);
-
-        private static IEnumerator Shot(string name)
-        {
-            yield return new WaitForEndOfFrame();
-            var file = System.IO.Path.Combine(_shotDir, $"{++_shot:00}-{name}.png");
-            ScreenCapture.CaptureScreenshot(file);
-            yield return null; yield return null;
-            Info("screenshot " + file);
-        }
     }
 }

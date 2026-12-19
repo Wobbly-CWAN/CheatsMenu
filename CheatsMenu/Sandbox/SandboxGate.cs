@@ -10,18 +10,17 @@ namespace CheatsMenu
     /// <summary>
     /// Host side of the five vanilla Sandbox requests (spawn, noclip, speed, jump, clear). Each handler calls the private
     /// <c>ValidateUser</c> first, which refuses everything in free roam (the controller isn't a ModdablePlayerController
-    /// with Sandbox on). A prefix on each handler says which rule it needs; the postfix on <c>ValidateUser</c> turns a
+    /// with Sandbox on). A <see cref="ModRpc"/> guard on each handler says which rule it needs (never a Harmony patch on the
+    /// handler: it takes HawkRPCInfo, which Game Pass's detour corrupts); the postfix on <c>ValidateUser</c> turns a
     /// refusal into a yes only when that rule is on and the controller's owner is the sender. It never turns a yes into a
-    /// no, so the arcade Sandbox is untouched. Speed and jump come as an unclamped delta, so the handler's finalizer clamps
+    /// no, so the arcade Sandbox is untouched. Speed and jump come as an unclamped delta, so the call's After clamps
     /// the result to 0.5x-3x. An opened spawn first makes sure the manager accepts Space vehicles (<see cref="SpaceVehicles"/>).
     /// </summary>
     internal static class SandboxGate
     {
         internal const float MinBoost = 0.5f, MaxBoost = 3f;
 
-        private static readonly Type[] RpcArgs = { typeof(HawkNetReader), typeof(HawkRPCInfo) };
-
-        /// <summary>The handler running now. Set by its prefix, put back by its finalizer.</summary>
+        /// <summary>The handler running now. Set by its guard, put back by the call's After.</summary>
         private struct Scope
         {
             internal bool Active, Opened;
@@ -35,7 +34,7 @@ namespace CheatsMenu
         private struct Snap { internal PlayerCharacter Character; internal PlayerCharacterMovement Movement; internal float Value; }
         private static readonly List<Snap> snaps = new List<Snap>();
 
-        private static AccessTools.FieldRef<SandboxManager, LinkedList<HawkNetworkBehaviour>> spawnedRef;
+        private static bool canCount;   // the manager's private spawned list can be read (for the "Cleared N things" notice)
 
         /// <summary>True while <c>ServerSpawnProp</c> runs for a request this gate let through.</summary>
         internal static bool SpawnOpened => scope.Active && scope.Opened && scope.Rule == Rule.Spawning;
@@ -45,41 +44,41 @@ namespace CheatsMenu
 
         internal static void Patch(Harmony harmony)
         {
-            Handler(harmony, "ServerSpawnProp", nameof(SpawnPrefix));
-            Handler(harmony, "ServerToggleNoClip", nameof(NoclipPrefix));
-            Handler(harmony, "ServerIncreasePlayerSpeed", nameof(SpeedPrefix));
-            Handler(harmony, "ServerIncreasePlayerJump", nameof(JumpPrefix));
-            Handler(harmony, "ServerClearAllSpawnedObjects", nameof(ClearPrefix));
+            Handler("ServerSpawnProp", Rule.Spawning);
+            Handler("ServerToggleNoClip", Rule.Noclip);
+            Handler("ServerIncreasePlayerSpeed", Rule.SpeedBoost);
+            Handler("ServerIncreasePlayerJump", Rule.JumpBoost);
+            Handler("ServerClearAllSpawnedObjects", Rule.ClearSpawned);
 
             var validate = AccessTools.Method(typeof(SandboxManager), "ValidateUser", new[] { typeof(PlayerController), typeof(HawkConnection) });
             if (validate == null || validate.ReturnType != typeof(bool))
                 throw new MissingMethodException(nameof(SandboxManager), "ValidateUser(PlayerController, HawkConnection)");
-            harmony.Patch(validate, postfix: new HarmonyMethod(typeof(SandboxGate), nameof(ValidatePostfix)));
+            Hook.Patch(harmony, validate, postfix: new HarmonyMethod(typeof(SandboxGate), nameof(ValidatePostfix)));
 
             // Only for the "Cleared N things" notice: without it the notice leaves the number out.
-            try { spawnedRef = AccessTools.FieldRefAccess<SandboxManager, LinkedList<HawkNetworkBehaviour>>("spawnedObjects"); }
-            catch (Exception e) { spawnedRef = null; Plugin.L.LogWarning("Sandbox: can't read the spawned list, so Clear won't say how many it removed. " + e.Message); }
+            try { SpawnedCount(null); canCount = true; }
+            catch (Exception e) { canCount = false; Plugin.L.LogWarning("Sandbox: can't read the spawned list, so Clear won't say how many it removed. " + e.Message); }
         }
 
-        private static void Handler(Harmony harmony, string name, string prefix)
+        /// <summary>Guards one RPC handler. Throws when it can't (the handler is gone, or ModRpc can't hook this game), so the feature is off.</summary>
+        private static void Handler(string name, Rule rule)
         {
-            var m = AccessTools.Method(typeof(SandboxManager), name, RpcArgs);
-            if (m == null) throw new MissingMethodException(nameof(SandboxManager), name + "(HawkNetReader, HawkRPCInfo)");
-            harmony.Patch(m, prefix: new HarmonyMethod(typeof(SandboxGate), prefix), finalizer: new HarmonyMethod(typeof(SandboxGate), nameof(HandlerFinalizer)));
+            if (!ModRpc.Guard<SandboxManager>(name, (sm, call) => { Enter(rule, call); return true; }))
+                throw new MissingMethodException(nameof(SandboxManager), name + " (an RPC handler ModRpc.Guard can watch)");
         }
 
-        // ---- patches ----
+        /// <summary>The manager's private spawned list's length (plain C#, its own method), 0 without a manager.</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static int SpawnedCount(SandboxManager sm) => sm != null ? sm.spawnedObjects?.Count ?? 0 : 0;
 
-        private static void SpawnPrefix(out Scope __state) => Enter(Rule.Spawning, out __state);
-        private static void NoclipPrefix(out Scope __state) => Enter(Rule.Noclip, out __state);
-        private static void SpeedPrefix(out Scope __state) => Enter(Rule.SpeedBoost, out __state);
-        private static void JumpPrefix(out Scope __state) => Enter(Rule.JumpBoost, out __state);
-        private static void ClearPrefix(out Scope __state) => Enter(Rule.ClearSpawned, out __state);
+        // ---- the guard and the validate postfix ----
 
-        private static void Enter(Rule rule, out Scope saved)
+        // Before the handler: say which rule it needs. The call's After (also when another guard drops it) puts the outer scope back.
+        private static void Enter(Rule rule, ModRpcCall call)
         {
-            saved = scope;
+            var saved = scope;
             scope = new Scope { Active = true, Rule = rule };
+            call.After(c => Exit(saved));
         }
 
         private static void ValidatePostfix(SandboxManager __instance, PlayerController playerController, HawkConnection sender, ref bool __result)
@@ -96,17 +95,17 @@ namespace CheatsMenu
                 scope.Opened = true;
                 scope.Requester = playerController;
                 if (scope.Rule == Rule.SpeedBoost || scope.Rule == Rule.JumpBoost) TakeSnaps(scope.Rule == Rule.SpeedBoost);
-                else if (scope.Rule == Rule.ClearSpawned && spawnedRef != null && __instance) scope.SpawnedBefore = spawnedRef(__instance)?.Count ?? 0;
+                else if (scope.Rule == Rule.ClearSpawned && canCount && __instance) scope.SpawnedBefore = SpawnedCount(__instance);
                 // Before the handler's own valid-spawnable check, which runs right after this returns.
                 else if (scope.Rule == Rule.Spawning) SpaceVehicles.Accept(__instance);
             }
             catch (Exception e) { Once("validate", "Sandbox: the request check failed: " + e); }
         }
 
-        private static void HandlerFinalizer(SandboxManager __instance, Scope __state)
+        private static void Exit(Scope outer)
         {
             var s = scope;
-            scope = __state;
+            scope = outer;
             if (!s.Active || !s.Opened) return;
             try
             {
@@ -163,7 +162,7 @@ namespace CheatsMenu
         {
             var p = SandboxState.PlayerOf(s.Requester);
             if (p == null) return;
-            if (spawnedRef == null) { Notice.Send(p, "Cleared the spawned things."); return; }
+            if (!canCount) { Notice.Send(p, "Cleared the spawned things."); return; }
             int n = s.SpawnedBefore;
             Notice.Send(p, n == 0 ? "There was nothing spawned to clear." : n == 1 ? "Cleared 1 spawned thing." : $"Cleared {n} spawned things.");
         }

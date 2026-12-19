@@ -35,6 +35,7 @@ namespace CheatsMenu
             internal ModPlayer Player;
             internal PlayerController Pc;
             internal PlayerControllerUnlocker Unlocker;
+            internal object DataLoaded, Collected;   // the event handles (Edition)
         }
 
         private static bool ready;
@@ -55,11 +56,11 @@ namespace CheatsMenu
             g.Field(typeof(WizardPresent), "bShowOnMap");
             g.Property(typeof(WizardPresent), "PresentAdjustedPosition");
             g.Field(typeof(PlayerControllerUnlocker), "onPresentCollected");
-            g.Need(typeof(PlayerController).GetEvent("onPersistentDataLoaded"), "PlayerController.onPersistentDataLoaded");
+            if (!Edition.HasDataLoadedEvent) throw new MissingMemberException("PlayerController.onPersistentDataLoaded");
             g.MethodNoArgs(typeof(PlayerController), "GetPlayerControllerUnlocker");
             g.MethodNoArgs(typeof(PlayerController), "GetPlayerPersistentData");
             g.Property(typeof(SavePlayerPersistentData), "MiscData");
-            g.Method(typeof(PlayerMiscData), "IsPresentUnlocked", typeof(Guid));
+            g.Method(typeof(PlayerMiscData), "IsPresentUnlocked", typeof(GameGuid));
             if (!ModMap.Available) throw new InvalidOperationException("the toolkit has no map icons on this game version");
 
             ModConsole.Add(Plugin.Instance, "presents", "presents: how many presents player 1 still has to find (the map icons are a world setting)", Command);
@@ -135,8 +136,8 @@ namespace CheatsMenu
             string why = Build();
             if (why != null) return why;
             var s = new Switched { Player = p, Pc = pc, Unlocker = pc.GetPlayerControllerUnlocker() };
-            pc.onPersistentDataLoaded += OnDataLoaded;
-            if (s.Unlocker) s.Unlocker.onPresentCollected += OnCollected;
+            s.DataLoaded = Edition.OnDataLoaded(pc, OnDataLoaded);
+            if (s.Unlocker) s.Collected = Edition.OnPresentCollected(s.Unlocker, OnCollected);
             on[p.NetworkId] = s;
             Refresh(s);
             return null;
@@ -196,7 +197,7 @@ namespace CheatsMenu
             int shown = 0;
             foreach (var i in icons)
             {
-                if (misc.IsPresentUnlocked(i.Guid)) i.Icon.Hide(s.Player);
+                if (misc.IsPresentUnlocked(i.Guid.ToGame())) i.Icon.Hide(s.Player);
                 else { i.Icon.Show(s.Player); shown++; }
             }
             if (shown > 0) ClientMark.Note("Cheats Menu's presents on the map showed icons");   // a local player, and the icons come from their own save
@@ -237,8 +238,8 @@ namespace CheatsMenu
 
         private static void Unsubscribe(Switched s)
         {
-            if (s.Pc) s.Pc.onPersistentDataLoaded -= OnDataLoaded;
-            if (s.Unlocker) s.Unlocker.onPresentCollected -= OnCollected;
+            if (s.Pc && s.DataLoaded != null) Edition.OffDataLoaded(s.Pc, s.DataLoaded);
+            if (s.Unlocker && s.Collected != null) Edition.OffPresentCollected(s.Unlocker, s.Collected);
         }
 
         /// <summary>Removes every icon and every switch-on. <paramref name="newWorld"/>: also forget what was logged for this world.</summary>

@@ -20,7 +20,7 @@ namespace CheatsMenu
             internal SandboxMenuPropScriptableObject Prop;
         }
 
-        private static Func<SandboxManager, SandBoxMenuPropSpawnerCategory[]> source;
+        private static Func<SandboxManager, IList<SandBoxMenuPropSpawnerCategory>> source;
         private static SandboxManager manager;
         private static SandboxManager builtFor;
         private static int builtSpace;   // how many Space vehicles the cached entries have
@@ -36,7 +36,7 @@ namespace CheatsMenu
             if (flat == null || flat.ReturnType != typeof(SandboxMenuCategoryScriptableObject[]))
                 throw new MissingFieldException("SandboxManager.categoriesData (and no GetCategories()): " + modern?.Message);
             SandboxManager flatFor = null;
-            SandBoxMenuPropSpawnerCategory[] flatGroups = null;
+            IList<SandBoxMenuPropSpawnerCategory> flatGroups = null;
             source = sm =>
             {
                 if (!ReferenceEquals(flatFor, sm)) { flatFor = sm; flatGroups = GroupFlat((SandboxMenuCategoryScriptableObject[])flat.Invoke(sm, null)); }
@@ -47,21 +47,23 @@ namespace CheatsMenu
 
         // Its own class and method: on a game without SandboxMenuPropSpawnerCategoriesData only these fail to load.
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
-        private static Func<SandboxManager, SandBoxMenuPropSpawnerCategory[]> ModernSource() => ModernCatalog.Source();
+        private static Func<SandboxManager, IList<SandBoxMenuPropSpawnerCategory>> ModernSource() => ModernCatalog.Source();
 
         private static class ModernCatalog
         {
-            private static AccessTools.FieldRef<SandboxManager, SandboxMenuPropSpawnerCategoriesData> categoriesRef;
-
-            internal static Func<SandboxManager, SandBoxMenuPropSpawnerCategory[]> Source()
+            // The private field in plain C#: on a game without it (before 1.0) this method fails to compile, inside Init's try.
+            internal static Func<SandboxManager, IList<SandBoxMenuPropSpawnerCategory>> Source()
             {
-                categoriesRef = AccessTools.FieldRefAccess<SandboxManager, SandboxMenuPropSpawnerCategoriesData>("categoriesData");
+                Read(null);
                 return sm =>
                 {
-                    var data = categoriesRef(sm);
+                    var data = Read(sm);
                     return data ? data.GetPropSpawners() : null;
                 };
             }
+
+            [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+            private static SandboxMenuPropSpawnerCategoriesData Read(SandboxManager sm) => sm != null ? sm.categoriesData : null;
         }
 
         /// <summary>A flat category list as spawner groups, one per name prefix ("PropSpawner_..." and "VehicleSpawner_..."), in first-seen order.</summary>

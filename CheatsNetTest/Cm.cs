@@ -7,7 +7,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using BepInEx;
-using BepInEx.Bootstrap;
 using HarmonyLib;
 using ModdingToolkit;
 using UnityEngine;
@@ -36,10 +35,10 @@ namespace CheatsNetTest
 
         internal static void Init()
         {
-            if (Present || !Chainloader.PluginInfos.TryGetValue(Guid, out var pi) || pi.Instance == null) return;
-            Plugin = pi.Instance;
+            if (Present || !(NetTest.LoadedPlugin(Guid) is BaseUnityPlugin plugin)) return;
+            Plugin = plugin;
             Asm = Plugin.GetType().Assembly;
-            Version = pi.Metadata.Version;
+            Version = NetTest.LoadedVersion(Guid);
             RuleNames = Enum.GetNames(T("Rule"));
         }
 

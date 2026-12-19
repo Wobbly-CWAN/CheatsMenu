@@ -21,9 +21,10 @@ namespace CheatsMenu
         internal static void Init(Harmony harmony)
         {
             var emp = typeof(PlayerControllerEmployment);
-            harmony.Patch(AccessTools.Method(emp, "UpdateMoney", new[] { typeof(int) }) ?? throw new MissingMethodException("PlayerControllerEmployment.UpdateMoney(int)"),
+            ControllerOf(null);   // the private field the patches read: a build without it fails here
+            Hook.Patch(harmony, AccessTools.Method(emp, "UpdateMoney", new[] { typeof(int) }) ?? throw new MissingMethodException("PlayerControllerEmployment.UpdateMoney(int)"),
                 prefix: new HarmonyMethod(typeof(Money), nameof(UpdateMoneyPrefix)));
-            harmony.Patch(AccessTools.Method(emp, "GetLocalMoney", Type.EmptyTypes) ?? throw new MissingMethodException("PlayerControllerEmployment.GetLocalMoney()"),
+            Hook.Patch(harmony, AccessTools.Method(emp, "GetLocalMoney", Type.EmptyTypes) ?? throw new MissingMethodException("PlayerControllerEmployment.GetLocalMoney()"),
                 postfix: new HarmonyMethod(typeof(Money), nameof(GetLocalMoneyPostfix)));
 
             // Space is optional: it overrides GetLocalMoney with its own balance.
@@ -32,7 +33,7 @@ namespace CheatsMenu
             try { space = SpaceEmploymentType(); } catch (Exception e) { Plugin.L.LogWarning("Money: Space.dll isn't loadable: " + e.Message); }
             var spaceGet = space == null ? null : AccessTools.DeclaredMethod(space, "GetLocalMoney", Type.EmptyTypes);
             if (spaceGet == null) Plugin.L.LogInfo("Money: SpacePlayerControllerEmployment.GetLocalMoney not found, Space keeps its own balance display.");
-            else harmony.Patch(spaceGet, postfix: new HarmonyMethod(typeof(Money), nameof(GetLocalMoneyPostfix)));
+            else Hook.Patch(harmony, spaceGet, postfix: new HarmonyMethod(typeof(Money), nameof(GetLocalMoneyPostfix)));
 
             Rules.Changed += OnRuleChanged;
             Net.SessionChanged += () => { warned = false; };
@@ -42,15 +43,20 @@ namespace CheatsMenu
             catch (Exception e) { Plugin.L.LogWarning("Money: the counter keeps showing the balance (" + e.Message + ")."); }
         }
 
+        /// <summary>The employment's private controller (plain C#; its own method, so a build without the field fails in Init).</summary>
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static PlayerController ControllerOf(PlayerControllerEmployment e) => e != null ? e.playerController : null;
+
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static Type SpaceEmploymentType() => typeof(SpacePlayerControllerEmployment);
 
-        private static bool UpdateMoneyPrefix(int amount, PlayerController ___playerController)
+        private static bool UpdateMoneyPrefix(PlayerControllerEmployment __instance, int amount)
         {
             try
             {
                 if (amount >= 0 || !Rules.On(Rule.InfiniteMoney)) return true;
-                bool skip = ___playerController != null && ___playerController.IsLocal();
+                var pc = ControllerOf(__instance);
+                bool skip = pc != null && pc.IsLocal();
                 // Marking writes files: not inside the purchase. ClientMark.Tick does it next frame, on an online client only.
                 if (skip) ClientMark.Note("Cheats Menu's infinite money paid for a purchase");
                 return !skip;
@@ -70,12 +76,13 @@ namespace CheatsMenu
             foreach (var p in Net.LocalPlayers) Notice.Show(p, $"Buying for free marks your own world{ShopUnlocks.SlotText()} as cheated.");
         }
 
-        private static void GetLocalMoneyPostfix(ref int __result, PlayerController ___playerController)
+        private static void GetLocalMoneyPostfix(PlayerControllerEmployment __instance, ref int __result)
         {
             try
             {
                 if (__result >= Floor || !Rules.On(Rule.InfiniteMoney)) return;
-                if (___playerController != null && ___playerController.IsLocal()) __result = Floor;
+                var pc = ControllerOf(__instance);
+                if (pc != null && pc.IsLocal()) __result = Floor;
             }
             catch (Exception e)
             {

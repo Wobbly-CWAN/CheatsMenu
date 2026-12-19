@@ -23,7 +23,7 @@ namespace CheatsMenu
             SandboxGate.Patch(group.Harmony);
             SandboxState.Init();
             AddCommands();
-            Plugin.Instance.gameObject.AddComponent<SandboxTicker>();
+            Edition.AddComponent<SandboxTicker>();
 
             // Space vehicles are extra too: without them the spawn menu is the game's catalog, as before.
             try { SpaceVehicles.Init(); }

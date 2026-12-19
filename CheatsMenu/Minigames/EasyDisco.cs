@@ -13,10 +13,10 @@ namespace CheatsMenu
 
         internal static void Init(Harmony harmony)
         {
-            harmony.Patch(AccessTools.Method(typeof(DiscoJobMission), "ServerUpdateSuccessInterval", new[] { typeof(float) }) ?? throw new MissingMethodException("DiscoJobMission.ServerUpdateSuccessInterval(float)"),
+            Hook.Patch(harmony, AccessTools.Method(typeof(DiscoJobMission), "ServerUpdateSuccessInterval", new[] { typeof(float) }) ?? throw new MissingMethodException("DiscoJobMission.ServerUpdateSuccessInterval(float)"),
                 prefix: new HarmonyMethod(typeof(EasyDisco), nameof(IntervalPrefix)));
             // The client-side end of a job: on an online client a finished disco job is progress in their own world.
-            harmony.Patch(AccessTools.Method(typeof(JobMission), "OnClientJobCompleted", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMission.OnClientJobCompleted(PlayerController)"),
+            Hook.Patch(harmony, AccessTools.Method(typeof(JobMission), "OnClientJobCompleted", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMission.OnClientJobCompleted(PlayerController)"),
                 postfix: new HarmonyMethod(typeof(EasyDisco), nameof(JobCompletedPostfix)));
             Plugin.L.LogInfo("Minigames: easy disco job patch applied (ServerUpdateSuccessInterval, OnClientJobCompleted).");
         }

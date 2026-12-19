@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using ModdingToolkit;
 using UnityEngine;
@@ -8,8 +9,9 @@ using UnityEngine;
 namespace CheatsMenu
 {
     /// <summary>
-    /// Easy arcade games: one rule, three games. Everything is reached by name (Easy.FindType), so nothing here is a compile-time
-    /// reference to Space.dll or ArcadeMachine-Plumbers.dll: Space doesn't exist before game 1.0, and WormBoppersArcade is internal.
+    /// Easy arcade games: one rule, three games. The types are found by name (Easy.FindType) and patched only when they exist:
+    /// Space doesn't exist before game 1.0. Their private fields are plain C# in <see cref="Fields"/>, which only a patched game's
+    /// code reaches.
     /// - Speedway (Space, host, 1.0+): the first two bullet hits of a game are forgiven (ClientRequestExit, whose only caller is the
     ///   host's bullet hit), and the bike speeds up at a quarter of the rate (0.6 to 0.15 in the scene), so the 40 s run ends near speed 16.
     ///   maxSpeed stays: below the start speed it would flip the bullet-rate formula.
@@ -30,7 +32,8 @@ namespace CheatsMenu
 
         private class State { public Component Instance; public float Original; public int Hits; }
         private static readonly Dictionary<int, State> speedway = new Dictionary<int, State>(), plumbers = new Dictionary<int, State>(), worms = new Dictionary<int, State>();
-        private static FieldInfo speedwayAcceleration, plumbersSpeed;
+        private static Func<Component, float> speedwayAcceleration, plumbersSpeed;
+        private static Action<Component, float> setSpeedwayAcceleration, setPlumbersSpeed;
         private static bool loggedSpeedway, loggedWorm, loggedPlumbers;
 
         internal static void Init(Harmony harmony)
@@ -67,7 +70,6 @@ namespace CheatsMenu
             return (MethodBase)AccessTools.Method(t, name, args) ?? throw new MissingMethodException(t.Name + "." + name);
         }
 
-        private static FieldInfo NeedField(Type t, string name) => AccessTools.Field(t, name) ?? throw new MissingFieldException(t.Name + "." + name);
 
         // ---- Speedway ----
 
@@ -75,10 +77,11 @@ namespace CheatsMenu
         {
             var exit = Need(t, "ClientRequestExit");
             var entered = Need(t, "OnServerPlayerEntered");
-            var accel = NeedField(t, "acceleration");
-            harmony.Patch(exit, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(SpeedwayExitPrefix)));
-            harmony.Patch(entered, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(SpeedwayEnteredPrefix)));
-            speedwayAcceleration = accel;
+            Fields.TouchSpeedway();   // the field: a build without it fails here
+            Hook.Patch(harmony, exit, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(SpeedwayExitPrefix)));
+            Hook.Patch(harmony, entered, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(SpeedwayEnteredPrefix)));
+            speedwayAcceleration = Fields.SpeedwayAcceleration;
+            setSpeedwayAcceleration = Fields.SetSpeedwayAcceleration;
         }
 
         /// <summary>
@@ -86,7 +89,7 @@ namespace CheatsMenu
         /// A new entry first drops the entries of destroyed objects, so the tables stay as small as the scene is across scene loads,
         /// also while the rule is off (the entered prefixes record every cabinet).
         /// </summary>
-        private static State Of(Dictionary<int, State> table, Component c, FieldInfo field)
+        private static State Of(Dictionary<int, State> table, Component c, Func<Component, float> field)
         {
             int id = c.GetInstanceID();
             if (!table.TryGetValue(id, out var s))
@@ -94,13 +97,13 @@ namespace CheatsMenu
                 List<int> gone = null;
                 foreach (var kv in table) if (!kv.Value.Instance) (gone ?? (gone = new List<int>())).Add(kv.Key);
                 if (gone != null) foreach (var g in gone) table.Remove(g);
-                table[id] = s = new State { Instance = c, Original = field == null ? 0f : (float)field.GetValue(c) };   // not changed by us yet: it's the scene's value
+                table[id] = s = new State { Instance = c, Original = field == null ? 0f : field(c) };   // not changed by us yet: it's the scene's value
             }
             return s;
         }
 
         /// <summary>A new game: the lives are full again, and the bike's acceleration is the easy one (or the scene's own, with the rule off).</summary>
-        private static void SpeedwayEnteredPrefix(Component __instance, PlayerController controller, ref float ___acceleration)
+        private static void SpeedwayEnteredPrefix(Component __instance, PlayerController controller)
         {
             try
             {
@@ -108,11 +111,12 @@ namespace CheatsMenu
                 s.Hits = 0;
                 if (Rules.On(Rule.EasyArcade))
                 {
-                    ___acceleration = s.Original * SpeedwayAccelerationFactor;
+                    float easy = s.Original * SpeedwayAccelerationFactor;
+                    setSpeedwayAcceleration(__instance, easy);
                     if (controller && controller.IsLocal()) ClientMark.Note("Cheats Menu's easy arcade games changed Speedway");   // runs on the host in practice, so a client never marks here
-                    Easy.Kicked("speedway", $"easy Speedway (acceleration {s.Original:0.##} to {___acceleration:0.##}, {SpeedwayLives} lives)");
+                    Easy.Kicked("speedway", $"easy Speedway (acceleration {s.Original:0.##} to {easy:0.##}, {SpeedwayLives} lives)");
                 }
-                else ___acceleration = s.Original;
+                else setSpeedwayAcceleration(__instance, s.Original);
             }
             catch (Exception e)
             {
@@ -144,11 +148,10 @@ namespace CheatsMenu
             var failed = Need(t, "OnFailedHit");
             var success = Need(t, "OnSuccessHit");
             var entered = Need(t, "OnPlayerEntered");
-            NeedField(t, "gameSpeed");
-            NeedField(t, "score");
-            harmony.Patch(failed, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(WormFailedPrefix)));
-            harmony.Patch(entered, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(WormEnteredPrefix)));
-            harmony.Patch(success, postfix: new HarmonyMethod(typeof(EasyArcade), nameof(WormSuccessPostfix)));
+            Fields.TouchWorms();   // the fields: a build without them fails here
+            Hook.Patch(harmony, failed, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(WormFailedPrefix)));
+            Hook.Patch(harmony, entered, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(WormEnteredPrefix)));
+            Hook.Patch(harmony, success, postfix: new HarmonyMethod(typeof(EasyArcade), nameof(WormSuccessPostfix)));
         }
 
         /// <summary>A new game on this cabinet: the lives are full again. Entering with the rule on is a use of it (the client mark).</summary>
@@ -166,12 +169,12 @@ namespace CheatsMenu
         }
 
         /// <summary>Forgives the first four misses of a game. The fifth, or any miss once the score has reached the mission's, is the game's own.</summary>
-        private static bool WormFailedPrefix(Component __instance, int ___score)
+        private static bool WormFailedPrefix(Component __instance)
         {
             try
             {
                 if (!Rules.On(Rule.EasyArcade)) return true;
-                if (___score >= WormMissionScore) return true;
+                if (Fields.WormScore(__instance) >= WormMissionScore) return true;
                 var s = Of(worms, __instance, null);
                 if (++s.Hits >= WormLives) return true;
                 ClientMark.Note("Cheats Menu's easy arcade games forgave a Worm Boppers miss");   // OnFailedHit runs for the player at the cabinet
@@ -185,9 +188,9 @@ namespace CheatsMenu
             }
         }
 
-        private static void WormSuccessPostfix(ref float ___gameSpeed)
+        private static void WormSuccessPostfix(Component __instance)
         {
-            try { if (___gameSpeed > WormSpeedCap && Rules.On(Rule.EasyArcade)) ___gameSpeed = WormSpeedCap; }
+            try { if (Rules.On(Rule.EasyArcade) && Fields.WormSpeed(__instance) > WormSpeedCap) Fields.SetWormSpeed(__instance, WormSpeedCap); }
             catch (Exception e)
             {
                 if (!loggedWorm) { loggedWorm = true; Plugin.L.LogError($"Easy Worm Boppers: the success postfix failed: {e}"); }
@@ -204,21 +207,24 @@ namespace CheatsMenu
         {
             var t = Easy.FindType("ArcadeMachine-Plumbers", "PlumbersWater") ?? throw new MissingMemberException("PlumbersWater");
             var start = Need(t, "StartWaterGrowing", Type.EmptyTypes);
-            plumbersSpeed = NeedField(t, "waterGrowingSpeed");
-            harmony.Patch(start, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(PlumbersStartPrefix)));
+            Fields.TouchPlumbers();   // the field: a build without it fails here
+            plumbersSpeed = Fields.PlumbersSpeed;
+            setPlumbersSpeed = Fields.SetPlumbersSpeed;
+            Hook.Patch(harmony, start, prefix: new HarmonyMethod(typeof(EasyArcade), nameof(PlumbersStartPrefix)));
         }
 
-        private static void PlumbersStartPrefix(Component __instance, ref float ___waterGrowingSpeed)
+        private static void PlumbersStartPrefix(Component __instance)
         {
             try
             {
                 var s = Of(plumbers, __instance, plumbersSpeed);
                 if (Rules.On(Rule.EasyArcade))
                 {
-                    ___waterGrowingSpeed = s.Original * PlumbersFactor;
-                    Easy.Kicked("plumbers", $"easy Plumbers (water speed {s.Original:0.##} to {___waterGrowingSpeed:0.##})");
+                    float easy = s.Original * PlumbersFactor;
+                    setPlumbersSpeed(__instance, easy);
+                    Easy.Kicked("plumbers", $"easy Plumbers (water speed {s.Original:0.##} to {easy:0.##})");
                 }
-                else ___waterGrowingSpeed = s.Original;
+                else setPlumbersSpeed(__instance, s.Original);
             }
             catch (Exception e)
             {
@@ -233,22 +239,50 @@ namespace CheatsMenu
             if (rule != Rule.EasyArcade || on) return;
             try
             {
-                Restore(speedway, speedwayAcceleration);
-                Restore(plumbers, plumbersSpeed);
+                Restore(speedway, setSpeedwayAcceleration);
+                Restore(plumbers, setPlumbersSpeed);
             }
             catch (Exception e) { Plugin.L.LogOnce("easy arcade restore", "Easy arcade games: putting the values back failed: " + e); }
         }
 
-        private static void Restore(Dictionary<int, State> table, FieldInfo field)
+        private static void Restore(Dictionary<int, State> table, Action<Component, float> set)
         {
-            if (field == null) return;
+            if (set == null) return;
             var gone = new List<int>();
             foreach (var kv in table)
             {
                 if (!kv.Value.Instance) { gone.Add(kv.Key); continue; }
-                field.SetValue(kv.Value.Instance, kv.Value.Original);
+                set(kv.Value.Instance, kv.Value.Original);
             }
             foreach (var id in gone) table.Remove(id);
+        }
+
+        /// <summary>
+        /// The games' private fields, plain C#. Each method is compiled on first use, so a game without Space (before 1.0) never
+        /// compiles the Space ones: their types are found by name first, and nothing calls these unless they were.
+        /// </summary>
+        private static class Fields
+        {
+            [MethodImpl(MethodImplOptions.NoInlining)] internal static void TouchSpeedway() => SpeedwayAcceleration(null);
+            [MethodImpl(MethodImplOptions.NoInlining)] internal static void TouchWorms() { WormScore(null); WormSpeed(null); }
+            [MethodImpl(MethodImplOptions.NoInlining)] internal static void TouchPlumbers() => PlumbersSpeed(null);
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            internal static float SpeedwayAcceleration(Component c) => c != null ? Edition.Cast<SpeedwayArcadeGame>(c).acceleration : 0f;
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            internal static void SetSpeedwayAcceleration(Component c, float v) => Edition.Cast<SpeedwayArcadeGame>(c).acceleration = v;
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            internal static int WormScore(Component c) => c != null ? Edition.Cast<WormBoppersArcade>(c).score : 0;
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            internal static float WormSpeed(Component c) => c != null ? Edition.Cast<WormBoppersArcade>(c).gameSpeed : 0f;
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            internal static void SetWormSpeed(Component c, float v) => Edition.Cast<WormBoppersArcade>(c).gameSpeed = v;
+
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            internal static float PlumbersSpeed(Component c) => c != null ? Edition.Cast<PlumbersWater>(c).waterGrowingSpeed : 0f;
+            [MethodImpl(MethodImplOptions.NoInlining)]
+            internal static void SetPlumbersSpeed(Component c, float v) => Edition.Cast<PlumbersWater>(c).waterGrowingSpeed = v;
         }
     }
 }

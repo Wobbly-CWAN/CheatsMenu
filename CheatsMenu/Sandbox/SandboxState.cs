@@ -61,7 +61,7 @@ namespace CheatsMenu
             Rules.Changed += OnRuleChanged;
             // A new character on any machine: on the host, the next tick puts the stored boosts on it (its controller may
             // not be linked yet, so the tick keeps trying on every poll).
-            GameInstance.onAssignedPlayerCharacter += _ => pollNow = true;
+            Edition.OnAssignedCharacter(_ => pollNow = true);
         }
 
         private static void OnPeerLeft(ModPeer peer)
@@ -364,7 +364,7 @@ namespace CheatsMenu
     }
 
     /// <summary>Runs <see cref="SandboxState.Tick"/> every frame, on the plugin's object.</summary>
-    internal sealed class SandboxTicker : MonoBehaviour
+    internal sealed partial class SandboxTicker : MonoBehaviour
     {
         private bool failed;
 

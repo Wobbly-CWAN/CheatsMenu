@@ -1,6 +1,6 @@
 using System;
-using System.Collections;
-using System.Reflection;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using HawkNetworking;
 
@@ -13,34 +13,33 @@ namespace CheatsMenu
     /// </summary>
     internal static class Timers
     {
-        // JobMissionTimerPlayerData is internal to Game.dll, so it is only ever held as object here.
-        private static FieldInfo playersData, remaining, jobMissionField, localControllers, runningField;
-        private static MethodInfo hasRanOut, isValid, getController;
         private static bool loggedUpdate, loggedShow, loggedChange, loggedDone;
 
         internal static void Init(Harmony harmony)
         {
             var timer = typeof(JobMissionTimer);
-            var dataType = timer.Assembly.GetType("JobMissionTimerPlayerData") ?? throw new MissingMemberException("JobMissionTimerPlayerData");
-            playersData = AccessTools.Field(timer, "playersData") ?? throw new MissingFieldException("JobMissionTimer.playersData");
-            runningField = AccessTools.Field(timer, "bRunning") ?? throw new MissingFieldException("JobMissionTimer.bRunning");
-            jobMissionField = AccessTools.Field(typeof(JobMissionComponent), "jobMission") ?? throw new MissingFieldException("JobMissionComponent.jobMission");
-            localControllers = AccessTools.Field(typeof(JobMissionComponent), "localControllers") ?? throw new MissingFieldException("JobMissionComponent.localControllers");
-            remaining = AccessTools.Field(dataType, "timeRemaining") ?? throw new MissingFieldException("JobMissionTimerPlayerData.timeRemaining");
-            hasRanOut = AccessTools.Method(dataType, "HasRanOutOfTime") ?? throw new MissingMethodException("JobMissionTimerPlayerData.HasRanOutOfTime");
-            isValid = AccessTools.Method(dataType, "IsValid") ?? throw new MissingMethodException("JobMissionTimerPlayerData.IsValid");
-            getController = AccessTools.Method(dataType, "GetPlayerController") ?? throw new MissingMethodException("JobMissionTimerPlayerData.GetPlayerController");
+            // The private fields and the entry's methods, plain C# in their own methods: a build without them fails here.
+            Touch(null);
 
-            harmony.Patch(AccessTools.Method(timer, "OnServerUpdate", Type.EmptyTypes) ?? throw new MissingMethodException("JobMissionTimer.OnServerUpdate()"),
+            Hook.Patch(harmony, AccessTools.Method(timer, "OnServerUpdate", Type.EmptyTypes) ?? throw new MissingMethodException("JobMissionTimer.OnServerUpdate()"),
                 prefix: new HarmonyMethod(typeof(Timers), nameof(ServerUpdatePrefix)));
-            harmony.Patch(AccessTools.Method(timer, "Show", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMissionTimer.Show(PlayerController)"),
+            Hook.Patch(harmony, AccessTools.Method(timer, "Show", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMissionTimer.Show(PlayerController)"),
                 prefix: new HarmonyMethod(typeof(Timers), nameof(ShowPrefix)));
 
             // The client-side end of a job (runs on the player's own machine, from the host's RPC).
-            harmony.Patch(AccessTools.Method(typeof(JobMission), "OnClientJobCompleted", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMission.OnClientJobCompleted(PlayerController)"),
+            Hook.Patch(harmony, AccessTools.Method(typeof(JobMission), "OnClientJobCompleted", new[] { typeof(PlayerController) }) ?? throw new MissingMethodException("JobMission.OnClientJobCompleted(PlayerController)"),
                 postfix: new HarmonyMethod(typeof(Timers), nameof(JobCompletedPostfix)));
 
             Rules.Changed += OnRuleChanged;
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Touch(JobMissionTimer t)
+        {
+            if (t == null) return;
+            _ = t.bRunning; _ = t.playersData; _ = t.jobMission; _ = t.localControllers;
+            var d = t.playersData.Count > 0 ? t.playersData[0] : null;
+            if (d != null) { _ = d.timeRemaining; d.IsValid(); d.HasRanOutOfTime(); d.GetPlayerController(); }
         }
 
         /// <summary>A job finished for a local player while jobs have no time limit: on an online client, that's progress in their own world.</summary>
@@ -58,35 +57,41 @@ namespace CheatsMenu
         }
 
         /// <summary>Replaces the vanilla loop while the rule is on (JobMissionComponent.OnServerUpdate, the base, is empty).</summary>
-        private static bool ServerUpdatePrefix(JobMissionTimer __instance, bool ___bRunning)
+        private static bool ServerUpdatePrefix(JobMissionTimer __instance)
         {
             try
             {
                 if (!Rules.On(Rule.NoTimeLimits)) return true;
-                if (!___bRunning) return false;
-                var list = (IList)playersData.GetValue(__instance);
-                var mission = (JobMission)jobMissionField.GetValue(__instance);
-                for (int i = list.Count - 1; i >= 0; i--)
-                {
-                    var d = list[i];
-                    if (!(bool)isValid.Invoke(d, null)) { list.RemoveAt(i); continue; }
-                    if (!(bool)hasRanOut.Invoke(d, null)) continue;
-                    if (!mission) { list.RemoveAt(i); continue; }
-                    var pc = (PlayerController)getController.Invoke(d, null);
-                    var ok = __instance.onTimerFinishedShouldJobSuccess;
-                    if (ok != null && ok(pc))
-                    {
-                        list.RemoveAt(i);
-                        mission.ServerJobCompleted(pc);
-                    }
-                    // else: the job would fail on time, so the entry stays.
-                }
+                ServerUpdate(__instance);
                 return false;
             }
             catch (Exception e)
             {
                 if (!loggedUpdate) { loggedUpdate = true; Plugin.L.LogError($"Timers: OnServerUpdate prefix failed, vanilla runs: {e}"); }
                 return true;
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void ServerUpdate(JobMissionTimer timer)
+        {
+            if (!timer.bRunning) return;
+            var list = timer.playersData;
+            var mission = timer.jobMission;
+            for (int i = list.Count - 1; i >= 0; i--)
+            {
+                var d = list[i];
+                if (!d.IsValid()) { list.RemoveAt(i); continue; }
+                if (!d.HasRanOutOfTime()) continue;
+                if (!mission) { list.RemoveAt(i); continue; }
+                var pc = d.GetPlayerController();
+                var ok = timer.onTimerFinishedShouldJobSuccess;
+                if (ok != null && ok.Invoke(pc))
+                {
+                    list.RemoveAt(i);
+                    mission.ServerJobCompleted(pc);
+                }
+                // else: the job would fail on time, so the entry stays.
             }
         }
 
@@ -105,32 +110,38 @@ namespace CheatsMenu
             if (rule != Rule.NoTimeLimits) return;
             try
             {
-                foreach (var timer in UnityEngine.Object.FindObjectsOfType<JobMissionTimer>())
-                {
-                    var locals = (System.Collections.Generic.List<PlayerController>)localControllers.GetValue(timer);
-                    if (on)
-                    {
-                        foreach (var pc in locals.ToArray()) if (pc) timer.Hide(pc);
-                        continue;
-                    }
-                    // Off: show the countdown again, and restart the entries that were kept at 0 with a full timer.
-                    if (!(bool)runningField.GetValue(timer)) continue;
-                    foreach (var pc in locals.ToArray()) if (pc) timer.Show(pc);
-                    ulong seconds = timer.GetJobTimerInSeconds();
-                    if (seconds == 0) continue;
-                    ulong now = HawkNetworkManager.DefaultInstance.GetTimestep();
-                    var list = (IList)playersData.GetValue(timer);
-                    foreach (var d in list)
-                    {
-                        if (!(bool)isValid.Invoke(d, null) || !(bool)hasRanOut.Invoke(d, null)) continue;
-                        remaining.SetValue(d, seconds * 1000UL);   // the entry's Update() skips itself while this is 0
-                        timer.SetStartTimestep((PlayerController)getController.Invoke(d, null), now);   // also tells a remote player's client
-                    }
-                }
+                foreach (var timer in UnityEngine.Object.FindObjectsOfType<JobMissionTimer>()) Changed(timer, on);
             }
             catch (Exception e)
             {
                 if (!loggedChange) { loggedChange = true; Plugin.L.LogError($"Timers: handling the rule change failed: {e}"); }
+            }
+        }
+
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void Changed(JobMissionTimer timer, bool on)
+        {
+            var locals = new List<PlayerController>();
+            var src = timer.localControllers;
+            for (int i = 0; i < src.Count; i++) locals.Add(src[i]);
+            if (on)
+            {
+                foreach (var pc in locals) if (pc) timer.Hide(pc);
+                return;
+            }
+            // Off: show the countdown again, and restart the entries that were kept at 0 with a full timer.
+            if (!timer.bRunning) return;
+            foreach (var pc in locals) if (pc) timer.Show(pc);
+            ulong seconds = timer.GetJobTimerInSeconds();
+            if (seconds == 0) return;
+            ulong now = HawkNetworkManager.DefaultInstance.GetTimestep();
+            var list = timer.playersData;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var d = list[i];
+                if (!d.IsValid() || !d.HasRanOutOfTime()) continue;
+                d.timeRemaining = seconds * 1000UL;   // the entry's Update() skips itself while this is 0
+                timer.SetStartTimestep(d.GetPlayerController(), now);   // also tells a remote player's client
             }
         }
     }

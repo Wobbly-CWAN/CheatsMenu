@@ -2,6 +2,8 @@ using System;
 using HarmonyLib;
 using HawkNetworking;
 using UnityEngine;
+using System.Linq;
+using ModdingToolkit;
 using UnityEngine.AddressableAssets;
 
 namespace CheatsMenu
@@ -23,29 +25,36 @@ namespace CheatsMenu
 
         internal static void Patch(Harmony harmony)
         {
-            var spawn = AccessTools.Method(typeof(NetworkPrefab), nameof(NetworkPrefab.SpawnNetworkPrefab), new[]
+            // The spawn takes Vector3? and Quaternion?, which a patch hands back to the game broken on Game Pass: every network
+            // spawn would get garbage. Off there; spawning keeps the vanilla overlap vanish.
+            if (Edition.NoNullableArgs != null) throw new NotSupportedException(Edition.NoNullableArgs);
+            // (AssetReference, Action<HawkNetworkBehaviour>, Vector3?, Quaternion?, HawkConnection, bool, bool, bool, bool): matched by
+            // shape, because on Game Pass the callback and the nullables are IL2CPP types.
+            var spawn = AccessTools.GetDeclaredMethods(typeof(NetworkPrefab)).FirstOrDefault(m =>
             {
-                typeof(AssetReference), typeof(Action<HawkNetworkBehaviour>), typeof(Vector3?), typeof(Quaternion?),
-                typeof(HawkConnection), typeof(bool), typeof(bool), typeof(bool), typeof(bool),
+                if (m.Name != nameof(NetworkPrefab.SpawnNetworkPrefab) || m.IsGenericMethod) return false;
+                var ps = m.GetParameters();
+                return ps.Length == 9 && ps[0].ParameterType == typeof(AssetReference) && ps[1].ParameterType == typeof(SpawnDone)
+                    && ps[4].ParameterType == typeof(HawkConnection) && ps.Skip(5).All(p => p.ParameterType == typeof(bool));
             });
             if (spawn == null) throw new MissingMethodException(nameof(NetworkPrefab), "SpawnNetworkPrefab(AssetReference, Action<HawkNetworkBehaviour>, ...)");
             var vanish = AccessTools.Method(typeof(VanishComponent), nameof(VanishComponent.VanishAndDestroy), new[] { typeof(GameObject) });
             if (vanish == null) throw new MissingMethodException(nameof(VanishComponent), "VanishAndDestroy(GameObject)");
-            harmony.Patch(spawn, prefix: new HarmonyMethod(typeof(SpawnProtection), nameof(SpawnPrefix)));
-            harmony.Patch(vanish, prefix: new HarmonyMethod(typeof(SpawnProtection), nameof(VanishPrefix)));
+            Hook.Patch(harmony, spawn, prefix: new HarmonyMethod(typeof(SpawnProtection), nameof(SpawnPrefix)));
+            Hook.Patch(harmony, vanish, prefix: new HarmonyMethod(typeof(SpawnProtection), nameof(VanishPrefix)));
             Enabled = true;
         }
 
         // Runs for every network spawn on the host: one static check unless it's a spawn this mod let through.
-        private static void SpawnPrefix(ref Action<HawkNetworkBehaviour> onComplete)
+        private static void SpawnPrefix(ref SpawnDone onComplete)
         {
             if (!SandboxGate.SpawnOpened) return;
             var inner = onComplete;
             var requester = SandboxGate.Requester;
-            onComplete = x => RunGuarded(inner, x, requester);
+            onComplete = Edition.Wrap(x => RunGuarded(inner, x, requester));
         }
 
-        private static void RunGuarded(Action<HawkNetworkBehaviour> inner, HawkNetworkBehaviour spawned, PlayerController requester)
+        private static void RunGuarded(SpawnDone inner, HawkNetworkBehaviour spawned, PlayerController requester)
         {
             int outer = kept, mine;
             kept = 0;
@@ -134,7 +143,7 @@ namespace CheatsMenu
             {
                 if (!tag) continue;
                 var guid = tag.GetGUID();
-                if (guid == Guid.Empty) continue;
+                if (guid.ToGuid() == Guid.Empty) continue;
                 var same = manager.GetGUIDComponents(guid);
                 if (same == null) continue;
                 foreach (var other in same)

@@ -1,0 +1,34 @@
+// The Game Pass (IL2CPP) side of the few calls whose shape differs between the editions. Mono/Edition.Mono.cs has the same names.
+using System;
+using System.Collections.Generic;
+using Il2CppInterop.Runtime;
+using UnityEngine;
+
+namespace CheatsSelfTest
+{
+    internal static class Edition
+    {
+        /// <summary>A game list as a sequence for LINQ (an Il2CppSystem list here, a plain List on Steam).</summary>
+        internal static IEnumerable<T> Seq<T>(Il2CppSystem.Collections.Generic.List<T> l)
+        {
+            if (l == null) yield break;
+            foreach (var x in l) yield return x;
+        }
+
+        /// <summary>A cast that gives null when the object isn't a T (an interop object's own type is the game's, so `as` can't see it).</summary>
+        internal static T As<T>(Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase o) where T : Il2CppInterop.Runtime.InteropTypes.Il2CppObjectBase => o?.TryCast<T>();
+
+        internal static void OnPreSave(Action a) => SaveGameManager.onPreSave += DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(a);
+
+        /// <summary>A game component seen as its real type (Game Pass wraps it as the declared type, so it needs the interop's Cast).</summary>
+        internal static T Cast<T>(Component c) where T : Component => c.Cast<T>();
+
+        internal static Component AddComponent(GameObject go, Type t) => go.AddComponent(Il2CppType.From(t));
+
+        /// <summary>The owner a FishingAwaitingCatchable keeps: it has to be a game object here.</summary>
+        internal static Il2CppSystem.Object Owner(object self) => new Il2CppSystem.Object();
+
+        /// <summary>An interop object needs a game object behind it: there is no uninitialized one on Game Pass.</summary>
+        internal static T Uninitialized<T>() where T : class => null;
+    }
+}
