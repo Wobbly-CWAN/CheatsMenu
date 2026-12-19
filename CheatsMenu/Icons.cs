@@ -43,17 +43,27 @@ namespace CheatsMenu
         /// <summary>The Space icon in Space, else the island's.</summary>
         internal static ModIcon Here(ModIcon island, ModIcon space) => space != null && Where.InSpace() ? space : island;
 
-        /// <summary>A weather's icon by the words in its name ("Thunderstorm", "Heavy rain"); the thunder cloud for one it can't place.</summary>
+        /// <summary>
+        /// A weather's icon by the words in its name ("Thunderstorm", "Heavy rain"); the thunder cloud for one it can't place.
+        /// A picture the game hasn't loaded falls back to the next closest one (0.9.6.5 has no plain rain picture loaded).
+        /// </summary>
         internal static ModIcon ForWeather(string name)
         {
             string n = (name ?? "").ToLowerInvariant();
-            if (n.Contains("storm") || n.Contains("thunder") || n.Contains("lightning")) return Weather;
-            if (n.Contains("snow") || n.Contains("blizzard")) return Snow;
-            if ((n.Contains("fog") || n.Contains("mist")) && n.Contains("rain")) return FogRain;
-            if (n.Contains("fog") || n.Contains("mist")) return Fog;
-            if (n.Contains("rain") || n.Contains("drizzle") || n.Contains("shower")) return Rain;
-            if (n.Contains("sun") || n.Contains("clear") || n.Contains("default") || n.Contains("normal")) return Sunny;
-            return Weather;
+            if (n.Contains("storm") || n.Contains("thunder") || n.Contains("lightning")) return First(Weather);
+            if (n.Contains("snow") || n.Contains("blizzard")) return First(Snow, Weather);
+            if ((n.Contains("fog") || n.Contains("mist")) && n.Contains("rain")) return First(FogRain, Rain, Fog, Weather);
+            if (n.Contains("fog") || n.Contains("mist")) return First(Fog, FogRain, Weather);
+            if (n.Contains("rain") || n.Contains("drizzle") || n.Contains("shower")) return First(Rain, FogRain, Weather);
+            if (n.Contains("sun") || n.Contains("clear") || n.Contains("default") || n.Contains("normal")) return First(Sunny, Weather);
+            return First(Weather);
+        }
+
+        /// <summary>The first icon the game can draw, else the last one (its slot stays empty and the toolkit logs it once).</summary>
+        static ModIcon First(params ModIcon[] icons)
+        {
+            foreach (var i in icons) if (i.Sprite) return i;
+            return icons[icons.Length - 1];
         }
     }
 }
