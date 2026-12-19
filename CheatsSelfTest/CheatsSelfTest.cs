@@ -1186,7 +1186,7 @@ namespace CheatsSelfTest
                   Flat(after, target) > Flat(before, target) - 15f && Flat(after, target) > 30f,
                   $"{V(before)} -> {V(after)}, {Flat(before, target):0} m -> {Flat(after, target):0} m from the target");
             // The console refuses in the console. A request from elsewhere (the menu, the map marker) is refused by the host
-            // as a notice: the feed in the player's view (the mods menu shows the last one as a row), and the log line.
+            // as a notice: the feed in the player's view and the log line. The Cheats page doesn't repeat it (0.5.1).
             const string refusal = "Teleporting isn't allowed in this world.";
             var request = HarmonyLib.AccessTools.TypeByName("CheatsMenu.Teleport")?.GetMethod("RequestCoords", NonPublicStatic);
             var me = Net.LocalPlayers.FirstOrDefault();
@@ -1195,7 +1195,7 @@ namespace CheatsSelfTest
             var feed = FeedShown(Pc());
             Check("notice: a refusal shows in the player's feed, at the left above the minimap", feed.Any(t => t.Contains(refusal)), $"feed [{string.Join(" | ", feed)}]");
             yield return MenuRowsNow();
-            Check("notice: the Cheats page keeps the last message as a row", _rows.Any(t => t.Contains(refusal)), string.Join(" | ", _rows));
+            Check("notice: the Cheats page doesn't repeat the message", _rows.Count > 0 && !_rows.Any(t => t.Contains(refusal)), string.Join(" | ", _rows));
             Skip("teleport: `tp marker`", "a map marker can't be placed reliably without the map UI, and the probe already covers the marker capture");
             yield return EnsureAlive("teleport end", _home);
         }

@@ -110,7 +110,6 @@ namespace CheatsMenu
 
         private static void BuildMenu(MenuPage menu)
         {
-            Notice.AddRows(menu);
             menu.Text(ForEveryoneLine());
             Teleport.AddMenuItems(menu);
             Travel.AddMenuItems(menu);

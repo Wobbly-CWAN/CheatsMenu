@@ -34,7 +34,6 @@ namespace CheatsMenu
             if (player == null || !player.IsLocal || !Rules.On(Rule.AddMoney)) return;
             menu.SubMenu("Add money", page =>
             {
-                Notice.AddRows(page);   // "Added 10,000." shows here, where the player clicked
                 page.Text("Adds to your own balance. It stays after cheats are off.");
                 foreach (int amount in Amounts)
                 {

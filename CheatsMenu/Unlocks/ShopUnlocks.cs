@@ -380,7 +380,6 @@ namespace CheatsMenu
 
         private static void BuildPage(MenuPage page)
         {
-            Notice.AddRows(page);
             if (!Rules.On(Rule.UnlockShopItems)) { page.Text("Unlocking shop items isn't allowed in this world."); return; }
             var why = Character(page.Player, out _, out var u);
             if (why != null) { page.Text(why); return; }
@@ -408,7 +407,6 @@ namespace CheatsMenu
 
         private static void BuildConfirm(MenuPage page, UnlockKind kind)
         {
-            Notice.AddRows(page);
             var p = page.Player;
             if (!Rules.On(Rule.UnlockShopItems)) { page.Text("Unlocking shop items isn't allowed in this world."); return; }
             var j = job;
