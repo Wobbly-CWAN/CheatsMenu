@@ -1292,6 +1292,8 @@ namespace CheatsSelfTest
             // Weather lists two or more weathers wherever its row shows; the unlock page can be all text when everything's owned.
             foreach (var sub in new[] { "Weather", "Unlock shop items" })
             {
+                // Game Pass: weather is unavailable (#240, the Nullable argument), so its row isn't there.
+                if (sub == "Weather" && GamePass) { Check("icons: Game Pass: no \"Weather\" row (weather is unavailable there)", !KitProbe.Labels(player).Contains("Weather"), string.Join(" | ", KitProbe.Labels(player))); continue; }
                 if (!KitProbe.Press(player, sub)) { Check($"icons: the Cheats page opens \"{sub}\"", false, string.Join(" | ", KitProbe.Labels(player))); continue; }
                 yield return Frames(3);
                 yield return new WaitForSecondsRealtime(0.5f);
