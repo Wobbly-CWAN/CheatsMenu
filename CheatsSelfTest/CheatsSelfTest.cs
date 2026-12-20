@@ -170,12 +170,14 @@ namespace CheatsSelfTest
             WeatherData[] weathers = UnitySingleton<WeatherSystem>.InstanceExists ? UnitySingleton<WeatherSystem>.Instance.GetAllWeatherData() : null;
             var weather0 = weathers != null ? UnitySingleton<WeatherSystem>.Instance.GetCurrentWeatherData() : null;
 
+            // Another mod's mark from before (Game Pass keeps a world's mod settings between runs): Cheats adds none then.
+            bool offBefore = Achievements.Available && Achievements.OffInThisWorld && Achievements.OffReason.IndexOf("cheats", StringComparison.OrdinalIgnoreCase) < 0;
             yield return Guard("activation off", ActivationOff(emp), 120f);
             _wc.Activation.Value = true;
             yield return Settle();
             Check("activation: turning it on sticks", _wc.Activation.Value && _wc.IsActivated);
             Check("achievements: off in this world once cheats are on", Achievements.Available && Achievements.OffInThisWorld
-                  && Achievements.OffReason.IndexOf("cheats", StringComparison.OrdinalIgnoreCase) >= 0, $"available {Achievements.Available}, reason '{Achievements.OffReason}'");
+                  && (offBefore || Achievements.OffReason.IndexOf("cheats", StringComparison.OrdinalIgnoreCase) >= 0), $"available {Achievements.Available}, off before {offBefore}, reason '{Achievements.OffReason}'");
             yield return Guard("infinite money", Money(emp), 120f);
             yield return Guard("add money", AddMoneyCheck(emp), 60f);
             yield return Guard("no knockout", Knockout(), 120f);
