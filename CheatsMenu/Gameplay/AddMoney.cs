@@ -6,11 +6,9 @@ using ModdingToolkit;
 namespace CheatsMenu
 {
     /// <summary>
-    /// "Add money": a player adds a fixed amount to their own balance from the mods menu (or "money &lt;amount&gt;" in the console).
-    /// Money lives in each player's own save, so it's added on the player's own machine, through the game's UpdateMoney: the HUD
-    /// updates and Space adds to its own balance. The host decides whether it's allowed.
-    /// The island caps the balance at int.MaxValue, but Space's OnUpdateMoney doesn't (it would wrap negative, then reset to 0),
-    /// so the amount is cut to what fits.
+    /// "Add money": a player adds a fixed amount to their own balance from the mods menu. The console's money command is the
+    /// toolkit's. The money itself goes through the toolkit (ModPlayer.AddMoney), on the player's own machine, which keeps the
+    /// balance within the game's cap; the host decides whether it's allowed (the toolkit's permissions, see <see cref="Policy"/>).
     /// </summary>
     internal static class AddMoney
     {
@@ -20,18 +18,20 @@ namespace CheatsMenu
         /// </summary>
         internal static readonly int[] Amounts = { 100, 1000, 10000, 100000 };
 
+        private const string Capability = "moddingtoolkit.money";
+
         internal static void Init(Harmony harmony)
         {
             // Nothing to patch; fail here (not in a menu callback) if a game update renamed the method.
             if (AccessTools.Method(typeof(PlayerControllerEmployment), "UpdateMoney", new[] { typeof(int) }) == null)
                 throw new MissingMethodException("PlayerControllerEmployment.UpdateMoney(int)");
-            ModConsole.Add(Plugin.Instance, "money", "money <amount>: add money to your own balance", MoneyCommand);
         }
 
         internal static void AddMenuItems(MenuPage menu)
         {
             var player = menu.Player;
-            if (player == null || !player.IsLocal || !Rules.On(Rule.AddMoney)) return;
+            if (player == null || !player.IsLocal || !Rules.On(Rule.AddMoney)
+                || ModPermissions.Can(player, Capability).State != ModPermissionState.Yes) return;
             menu.AddSubMenu("Add money", Icons.Here(Icons.Money, Icons.SpaceMoney), page =>
             {
                 page.Info("Adds to your own balance. It stays after cheats are off.");
@@ -52,36 +52,30 @@ namespace CheatsMenu
             if (!Rules.On(Rule.AddMoney))
                 return Rules.Loaded ? "Adding money isn't allowed in this world." : "This world's cheat rules haven't arrived (does the host have Cheats Menu?).";
             if (amount <= 0) return "Pick an amount above 0.";
+            var can = ModPermissions.Can(player, Capability);
+            if (can.State != ModPermissionState.Yes) return can.State == ModPermissionState.No ? can.Reason : "Waiting for the host.";
             try
             {
-                var pc = player.GameController as PlayerController;
-                var emp = pc ? pc.GetPlayerControllerEmployment() : null;
-                if (!emp) return "You can't get money right now.";
-                // With infinite money on, GetLocalMoney shows a floor, so the before/after check only works with it off.
-                bool canCheck = !Rules.On(Rule.InfiniteMoney);
-                int before = emp.GetLocalMoney();
-                // With infinite money on, `before` may be the floor rather than the real balance; that only leaves less room.
-                int room = int.MaxValue - Math.Max(0, before);
-                if (room <= 0) return "Your balance is already at the most the game can hold.";
-                int add = Math.Min(amount, room);
-                emp.UpdateMoney(add);
-                if (canCheck && emp.GetLocalMoney() == before) return "That didn't work (your save isn't loaded yet?).";
-                Plugin.L.LogInfo($"Added {add} to {player}'s balance.");
-                return "Added " + Format(add) + (add < amount ? " (the most the game can hold)." : ".");
+                ModMoneyResult result = null;
+                player.AddMoney(Plugin.Instance, amount, r => result = r);
+                switch (result?.Status)
+                {
+                    case ModMoneyStatus.Done:
+                        int added = result.After.GetValueOrDefault() - result.Before.GetValueOrDefault();
+                        Plugin.L.LogInfo($"Added {added} to {player}'s balance.");
+                        return "Added " + Format(added) + (added < amount ? " (the most the game can hold)." : ".");
+                    case ModMoneyStatus.Unchanged: return "Your balance is already at the most the game can hold.";
+                    case ModMoneyStatus.NoSave:
+                    case ModMoneyStatus.NotInWorld: return "You can't get money right now.";
+                    case ModMoneyStatus.Failed: return "That didn't work (see the log).";
+                    default: return "That didn't work.";
+                }
             }
             catch (Exception e)
             {
                 Plugin.L.LogError("Adding money failed: " + e);
                 return "That didn't work.";
             }
-        }
-
-        private static void MoneyCommand(ConsoleCall call)
-        {
-            if (call.Player == null) { call.Error("No player."); return; }
-            if (!call.TryInt(0, out int amount) || amount <= 0) { call.Error("money <amount>, for example money 10000."); return; }
-            string result = Give(call.Player, amount);
-            if (result.StartsWith("Added", StringComparison.Ordinal)) call.Reply(result); else call.Error(result);
         }
     }
 }

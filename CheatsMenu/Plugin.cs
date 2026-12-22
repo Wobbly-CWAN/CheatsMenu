@@ -35,7 +35,7 @@ namespace CheatsMenu
                 page.Note(AchievementsNote);
                 page.Header("For everyone");
                 foreach (var r in Rules.ForEveryone) page.Toggle(Rules.Label(r), Rules.Setting(r));
-                page.Header("Allowed in the mods menu");
+                page.Header("Allowed for players");
                 foreach (var r in Rules.Allowed) page.Toggle(Rules.Label(r), Rules.Setting(r));
             });
             Channel.Init(this);
