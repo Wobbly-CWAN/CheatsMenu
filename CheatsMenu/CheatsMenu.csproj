@@ -14,7 +14,7 @@
     <!-- The oldest toolkit the mod needs (ModRpc, Game Pass): the package it builds against, MyPluginInfo.TOOLKIT_MIN and the
          netkan's min_version. A toolkit build that isn't on nuget.org yet: -p:ToolkitPackageVersion=0.5.0-dev.<stamp> with a
          NuGet config that has its feed (-p:RestoreConfigFile=...). -->
-    <ToolkitVersion>0.4.8</ToolkitVersion>
+    <ToolkitVersion>0.4.9</ToolkitVersion>
   </PropertyGroup>
 
   <ItemGroup>
