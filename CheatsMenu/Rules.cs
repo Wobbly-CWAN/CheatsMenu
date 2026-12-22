@@ -100,7 +100,7 @@ namespace CheatsMenu
         internal static void Bind(BaseUnityPlugin mod)
         {
             File = WorldConfig.For(mod);
-            File.UseActivation("Cheats on in this world", Plugin.AchievementsWarning);
+            File.UseCheatsSwitch();
             foreach (var r in All) settings[r] = File.Bind("Rules", r.ToString(), IsAllowRule(r), Description(r));
         }
 

@@ -27,7 +27,9 @@ namespace CheatsMenu
             Instance = this;
             L = Log;
             Rules.Bind(this);
+            Policy.Init();
             Rules.Changed += (r, on) => refreshMenus = true;
+            ModPermissions.Changed += () => refreshMenus = true;
             ModSettings.AddWorldPage(this, "Cheats Menu", page =>
             {
                 page.Note(AchievementsNote);
