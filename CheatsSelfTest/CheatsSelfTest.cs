@@ -184,9 +184,14 @@ namespace CheatsSelfTest
             // Another mod's mark from before (Game Pass keeps a world's mod settings between runs): Cheats adds none then.
             bool offBefore = Achievements.Available && Achievements.OffInThisWorld && Achievements.OffReason.IndexOf("cheats", StringComparison.OrdinalIgnoreCase) < 0;
             yield return Guard("activation off", ActivationOff(emp), 120f);
+            string ask0 = KitProbe.ActivationConfirmText(_wc);
+            if (!Achievements.Available || Achievements.OffInThisWorld)
+                Skip("switch: the Mods window warns once in a world that still earns achievements", "the world is marked already, or achievements can't be blocked");
+            else Check("switch: the Mods window warns once in a world that still earns achievements", ask0 != null && ask0.Contains("for good") && !ask0.Contains("cheats confirm"), ask0 ?? "null");
             _wc.Activation.Value = true;
             yield return Settle();
             Check("activation: turning it on sticks", _wc.Activation.Value && _wc.IsActivated);
+            Check("switch: in a marked world the Mods window asks nothing", KitProbe.ActivationConfirmText(_wc) == null, KitProbe.ActivationConfirmText(_wc) ?? "null");
             Check("achievements: off in this world once cheats are on", Achievements.Available && Achievements.OffInThisWorld
                   && (offBefore || Achievements.OffReason.IndexOf("cheats", StringComparison.OrdinalIgnoreCase) >= 0), $"available {Achievements.Available}, off before {offBefore}, reason '{Achievements.OffReason}'");
             yield return Guard("cheats switch", SwitchCheck(), 60f);

@@ -2,7 +2,7 @@
 
 Cheats for Wobbly Life's free-roam worlds. The host turns them on per world and decides which ones players may use; everyone uses those from the in-game mods menu.
 
-Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.4.8 or later. Works on game 0.9.6.5 to 1.2.
+Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.4.9 or later. Works on game 0.9.6.5 to 1.2.
 
 ## Turning cheats on
 
@@ -11,7 +11,9 @@ Needs [ModdingToolkit](https://github.com/Wobbly-CWAN/ModdingToolkit) 0.4.8 or l
 3. Switch on **Cheats on in this world**, choose the rules, and press **Apply**.
 4. Confirm. **Turning cheats on switches Steam achievements off in that world for good**, even if you turn cheats off later. The toolkit backs the world's save up first, to `CWAN-backups` next to your saves.
 
-Each world keeps its own choices; a new world starts with cheats off. Only player 1 on the host's PC can change them.
+Or from the console (F6): `cheats on`, then `cheats confirm` if the world still earns achievements; `cheats off` switches them off. It's the same switch as **Cheats on in this world**: ModdingToolkit's cheats switch, which the toolkit's own cheat commands, like `money`, follow too.
+
+Each world keeps its own choices; a new world starts with cheats off, and a world that had cheats on before keeps them on. Only player 1 on the host's PC can change them.
 
 The page has two groups:
 
@@ -28,11 +30,11 @@ The page has two groups:
 | Easy disco job | Wrong steps cost half as much |
 | Easy arcade games | Speedway forgives two hits and speeds up slowly, Worm Boppers gives you five lives and stays slow, and the Plumbers cabinet's water rises at half speed (the two Space games need game 1.0 or later) |
 
-| Allowed in the mods menu (on until you turn them off) | What players can do |
+| Allowed for players (on until you turn them off) | What players can do |
 |---|---|
 | Allow teleporting to the map marker | Land at the marker they placed on the map: on top of whatever is there, or on a flat open spot up to 6 m away when the marker is on a roof slope or under cover |
 | Allow travelling to space | "Go to space" on the island, "Back to the island" in Space: the game's own trip, so everyone votes Yes or No and the astronaut training must be done. This only hides the button; the NPC by the rocket is always there |
-| Allow adding money | Add 100, 1,000, 10,000 or 100,000 to their own balance. The money stays after cheats are off |
+| Allow changing money | Add 100, 1,000, 10,000 or 100,000 from the menu, or set, add or take away any amount with the console's `money` (below). The money stays after cheats are off. With Infinite money on, money can't be taken away |
 | Allow spawning things | The arcade's menu of props and vehicles. In Space there's also a "Space vehicles" list: the 14 ships, three hovercraft, the Moon Buggy and the Asteroid Rover. The game has no names or icons for these, so the names are the mod's own (`spawn list` shows them) |
 | Allow clearing spawned things | Remove everything spawned from the menu, everyone's |
 | Allow noclip | Fly through walls |
@@ -49,18 +51,20 @@ Teleporting takes the player out of a vehicle seat first. Seats the game locks (
 ## Console
 
 F6 opens the console.
-- Actions: `tp marker`, `tp x y z`, `travel`, `money <amount>`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
+- Actions: `tp marker`, `tp x y z`, `travel`, `spawn <name>` (`spawn list [filter]` shows the names), `clearspawned`, `noclip`, `speed <x>`, `jump <x>`, `time <hour>`, `weather <name>`.
+- Money (ModdingToolkit's command; Allow changing money and Infinite money apply): `money` shows your balance, `money 500` sets it to 500, `money +500` adds 500, `money -500` takes 500 away (never below 0).
 - Map icons: `presents`, `artifacts` and `fish` say how many icons you see. They're world settings, so there is nothing to switch from the console.
 - Unlocks: `unlock` shows what's left, `unlock clothes confirm` and `unlock vehicles confirm` unlock it.
-- Rules, player 1 on the host: `config cwan.cheatsmenu` lists them, `config cwan.cheatsmenu Rules.InfiniteMoney on` changes one. Switching cheats on from the console is `config cwan.cheatsmenu Toolkit.Active on confirm`.
+- Rules, player 1 on the host: `config cwan.cheatsmenu` lists them, `config cwan.cheatsmenu Rules.InfiniteMoney on` changes one. Cheats themselves go on with `cheats on` (above).
 
 ## Multiplayer
 
 Tested on two PCs across all host/guest combinations (both modded, host-only, guest-only, vanilla host/guest, and mixed versions). The host decides. With Cheats Menu on the host:
 
 - Players who have the mod get every action the host allows, and infinite money if it's on. Money they add and things they unlock go into their own save. Their own achievements are switched off in that world too.
-- A player's character is saved in one of their own worlds, so the first unlock or free purchase also marks that world as cheated, on their own PC, after backing it up. The unlock asks first; for free purchases, a notice says so when they join a world with infinite money on.
-- Players without it still get no knockouts, no drowning, no job time limits, the easy disco job and the easier Speedway (the host runs those), but not the menu, any money cheat, presents on the map, easy fishing, museum artifacts or uncaught fish on the map, Worm Boppers or the Plumbers cabinet (those run on each player's own PC).
+- A player's character is saved in one of their own worlds, so the first unlock, free purchase or added money also marks that world as cheated, on their own PC, after backing it up. The unlock and the Add money page say so first; for free purchases, a notice says so when they join a world with infinite money on.
+- Add money and the `money` command need ModdingToolkit 0.4.9 on the host too; with an older one the button is hidden and `money` says the host's toolkit is too old. Run Cheats Menu 0.6.0 on every PC: a PC with 0.5.1 keeps its old `money <amount>`, which only adds.
+- Players without it still get no knockouts, no drowning, no job time limits, the easy disco job and the easier Speedway (the host runs those), but not the menu, infinite money, presents on the map, easy fishing, museum artifacts or uncaught fish on the map, Worm Boppers or the Plumbers cabinet (those run on each player's own PC). With ModdingToolkit 0.4.9 they can still use the console's `money`.
 - The first time one of these cheats helps a player who joined, their own world is marked as cheated too, the same as for unlocks and free purchases.
 - The museum and fish icons follow each player's own record. A joining player's own world has its own found artifacts and caught fish, so an artifact the host already deposited can stay marked on a client's map. A deposit only counts on the machines of players within 20 m of the museum's collection point, so a client who stood far away may not have it either.
 
