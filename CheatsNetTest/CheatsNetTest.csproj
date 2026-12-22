@@ -11,7 +11,7 @@
     <BepInExPluginGuid>cwan.cheats.nettest</BepInExPluginGuid>
     <Nullable>disable</Nullable>
     <NoWarn>$(NoWarn);BepInEx001</NoWarn>
-    <ToolkitVersion>0.5.0</ToolkitVersion>
+    <ToolkitVersion>0.4.8</ToolkitVersion>
     <KitDll Condition="'$(KitDir)' != ''">$(KitDir)/$(TargetFramework)/ModdingToolkit.Testing.dll</KitDll>
   </PropertyGroup>
 
