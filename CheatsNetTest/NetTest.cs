@@ -82,6 +82,13 @@ namespace CheatsNetTest
 
         private static string ToolkitVersion => PluginVersion("cwan.moddingtoolkit") ?? "?";
 
+        /// <summary>A toolkit before 0.4.9 has no console cheats: a new client's money is refused against such a host.</summary>
+        private static bool BeforeConsoleCheats(string toolkit)
+        {
+            var v = ParseVersion(toolkit);
+            return v != null && v < new Version(0, 4, 9);
+        }
+
         /// <summary>A loaded plugin's instance and version, for the static helpers (the kit's lookups are protected; BepInEx 6 has no Chainloader).</summary>
         internal static object LoadedPlugin(string guid) => PluginInstance(guid);
         internal static Version LoadedVersion(string guid) => Version.TryParse(PluginVersion(guid) ?? "", out var v) ? v : null;
@@ -150,7 +157,10 @@ namespace CheatsNetTest
 
         // ================================================================== who is on the other side
 
-        private enum Mode { None, A, B, C, D, F, G }
+        private enum Mode { None, A, B, C, D, F, G, H, I }
+
+        /// <summary>The first Cheats Menu without its own money command (it takes the toolkit's, 0.4.9).</summary>
+        private static readonly Version ToolkitMoneyCheats = new Version(0, 5, 2);
 
         private static Version ParseVersion(string s)
         {
@@ -174,7 +184,13 @@ namespace CheatsNetTest
             if (cv == null) return Mode.B;
             var v = ParseVersion(cv);
             bool clientOld = v != null && v < new Version(0, 5, 0);
-            if (Cm.IsNew) return clientOld ? Mode.F : Mode.A;
+            if (Cm.IsNew)
+            {
+                if (clientOld) return Mode.F;
+                // H: a client below 0.5.2 (its own money command) on a new host; I: a new client on a host below 0.5.2.
+                bool hostBefore = Cm.Version < ToolkitMoneyCheats, clientBefore = v != null && v < ToolkitMoneyCheats;
+                return clientBefore && !hostBefore ? Mode.H : hostBefore && !clientBefore ? Mode.I : Mode.A;
+            }
             return clientOld ? Mode.None : Mode.G;
         }
 
@@ -217,6 +233,8 @@ namespace CheatsNetTest
                 case Mode.D: yield return Guard("CM-40 the host has the toolkit, not Cheats Menu", Cm40Host(), 90f); break;
                 case Mode.F: yield return RunF(); break;
                 case Mode.G: yield return RunG(); break;
+                case Mode.H: yield return RunH(); break;
+                case Mode.I: yield return RunI(); break;
             }
         }
 
@@ -240,6 +258,7 @@ namespace CheatsNetTest
             yield return Guard("CM-10 spawn and clear from the client", Cm10(), 180f);
             yield return Guard("CM-11 infinite money for a remote modded player", Cm11(), 150f);
             yield return Guard("CM-12 add money on the client", Cm12(), 120f);
+            yield return Guard("CM-49 the money command follows the host's money rules", Cm49(), 180f);
             yield return Guard("CM-13 split-screen on the client", Cm13(), 360f);
             yield return Guard("CM-15 a boost from before, on a host-side respawn", Cm15(), 180f);
             yield return Guard("CM-22 map icons come from the client's own save", Cm22(), 120f);
@@ -284,6 +303,16 @@ namespace CheatsNetTest
             yield return Guard("CM-47 new client, old host", Cm47(), 480f);
             yield return Guard("CM-48 travel and money with an old host", Cm48(), 420f);
             yield return Guard("CM-48 back on the island", BackOnIsland("CM-48"), 600f);
+        }
+
+        private IEnumerator RunH()
+        {
+            yield return Guard("CM-50 client below 0.5.2, new host", Cm50OldClient(), 300f);
+        }
+
+        private IEnumerator RunI()
+        {
+            yield return Guard("CM-50 new client, host below 0.5.2", Cm50OldHost(), 300f);
         }
 
         // ================================================================== client
@@ -333,7 +362,13 @@ namespace CheatsNetTest
                 case "cm10-off": return CCm10Off(me);
                 case "cm11-prep": return CCm11Prep(me);
                 case "cm11-pay": return CCm11Pay(me);
-                case "cm12": return CCm12(me);
+                case "cm12": return CCm12(me, arg);
+                case "cm49-infinite": return CCm49Infinite(me, arg);
+                case "cm49-off": return CCm49Off(me, arg);
+                case "cm49-on": return CCm49On(me, arg);
+                case "cm50-rules": return CCm50Rules(a);
+                case "cm50-old-money": return CCm50OldMoney(me);
+                case "cm50-take": return CCm50Take(me, arg);
                 case "cm12-off": return CCm12Off(arg);
                 case "cm13-join": return CCm13Join();
                 case "cm13-tp": return CCm13Tp(me, player, arg);

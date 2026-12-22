@@ -357,5 +357,53 @@ namespace CheatsNetTest
             yield return Cm12();
             yield return Cm19(id, false);
         }
+
+        // ---- CM-49 the toolkit's money command under this mod's rules (both new) ----
+
+        private IEnumerator Cm49()
+        {
+            yield return Baseline("CM-49", true, new Dictionary<string, bool> { { "InfiniteMoney", true } });
+            yield return Step("cm49-infinite", Cm.Bits(), 60f);
+            SetRule("AddMoney", false);
+            yield return Wait(0.8f);
+            yield return Step("cm49-off", Cm.Bits(), 60f);
+            SetRule("AddMoney", true);
+            SetRule("InfiniteMoney", false);
+            yield return Wait(0.8f);
+            yield return Step("cm49-on", Cm.Bits(), 60f);
+        }
+
+        // ---- CM-50 one side below 0.5.2 (its own money command and no cheats switch) ----
+
+        private IEnumerator Cm50OldClient()
+        {
+            yield return Baseline("CM-50", true, new Dictionary<string, bool> { { "InfiniteMoney", false } });
+            Cmd("cheats off");
+            yield return Wait(1f);
+            Check("CM-50 host: `cheats off` turns Cheats Menu off here", !Cm.Activated, $"activated {Cm.Activated}");
+            yield return Step("cm50-rules", Cm.Bits() + "|0", 60f);
+            Cmd("cheats on");
+            yield return Wait(1f);
+            Check("CM-50 host: `cheats on` turns Cheats Menu on here", Cm.Activated, $"activated {Cm.Activated}");
+            yield return Step("cm50-rules", Cm.Bits() + "|1", 60f);
+            yield return Step("cm50-old-money", "", 60f);
+        }
+
+        private IEnumerator Cm50OldHost()
+        {
+            yield return Baseline("CM-50", true, new Dictionary<string, bool> { { "InfiniteMoney", false } });
+            Cmd("cheats off");
+            yield return Wait(1f);
+            // The host's Cheats Menu keeps its own switch, so its rules stay on for the client with the toolkit's cheats off.
+            yield return Step("cm50-rules", Cm.Bits() + "|1", 60f);
+            yield return Step("cm50-take", "off", 60f);
+            Cmd("cheats on");
+            yield return Wait(1f);
+            yield return Step("cm50-take", "on", 60f);
+            Cmd("cheats off");
+            SetActive(false);
+            yield return Wait(1f);
+            yield return Step("cm50-rules", Cm.Bits() + "|0", 60f);
+        }
     }
 }

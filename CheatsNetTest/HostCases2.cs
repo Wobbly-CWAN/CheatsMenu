@@ -62,9 +62,10 @@ namespace CheatsNetTest
         {
             var pc = CliPc();
             int copy0 = G.Money(pc);
-            yield return Step("cm12", "", 60f);
+            yield return Step("cm12", ToolkitVersion, 60f);
             yield return Wait(1f);
             Info($"CM-12 host's copy of the client's balance: {copy0} -> {G.Money(pc)} (unchanged is expected: the money is added on the client)");
+            if (BeforeConsoleCheats(ToolkitVersion)) yield break;   // the client has checked that it is refused
             SetRule("AddMoney", false);
             yield return Wait(0.8f);
             yield return Step("cm12-off", Cm.Bits(), 60f);

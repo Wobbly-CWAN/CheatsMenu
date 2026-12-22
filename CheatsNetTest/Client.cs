@@ -466,8 +466,9 @@ namespace CheatsNetTest
             Check("CM-11 client: \"Buying for free marks your own world ...\" was shown once (in the whole run)", free == 1, $"{free} time(s)");
         }
 
-        private IEnumerator CCm12(ModPlayer me)
+        private IEnumerator CCm12(ModPlayer me, string hostToolkit)
         {
+            if (BeforeConsoleCheats(hostToolkit)) { yield return CCm12OldHost(me); yield break; }
             var pc = G.Pc(me);
             int b0 = G.Money(pc); int s0 = Cm.Shown.Count; int l0 = _log.Count;
             string msg = Cm.Give(me, 1000);
@@ -475,7 +476,11 @@ namespace CheatsNetTest
             Cm.NoticeShow(me, msg);
             yield return Wait(1f);
             Check("CM-12 client: the real balance rose by 1000", G.Money(pc) == b0 + 1000, $"{b0} -> {G.Money(pc)}");
-            Check("CM-12 client: adding money doesn't mark the world", !Since(l0).Any(l => l.Contains("Client mark")));
+            // The toolkit marks the client's own world. Its line is written once: an earlier case of this run (CM-11) may have marked it.
+            const string ownMark = "achievements are off for good in this machine's own world";
+            bool now = Since(l0).Any(l => l.Contains(ownMark)), earlier = !now && Since(0).Any(l => l.Contains(ownMark));
+            Check("CM-12 client: adding money marks this machine's own world (the toolkit's line, not Cheats Menu's)",
+                (now || earlier) && !Since(l0).Any(l => l.Contains("Client mark")), now ? "marked by this add" : earlier ? "marked earlier in this run" : "no mark line");
         }
 
         private IEnumerator CCm12Off(string arg)
@@ -484,10 +489,88 @@ namespace CheatsNetTest
             yield return Until(() => Cm.Bits() == arg, 10f, o);
             var pc = G.Pc(G.Local(0));
             int b0 = G.Money(pc); int l0 = _log.Count;
-            Cmd("money 1000");
+            yield return Until(() => ModPermissions.Can(G.Local(0), "moddingtoolkit.money").State == ModPermissionState.No, 5f);
+            Cmd("money +1000");
             yield return Wait(1f);
             var lines = Since(l0);
-            Check("CM-12 client: with AddMoney off the command is refused (\"isn't allowed\") and the balance is unchanged", G.Money(pc) == b0 && lines.Any(l => l.Contains("Adding money isn't allowed in this world.")), $"{b0} -> {G.Money(pc)}; {string.Join(" | ", lines.Take(3).ToArray())}");
+            Check("CM-12 client: with AddMoney off the command is refused (\"isn't allowed\") and the balance is unchanged", G.Money(pc) == b0 && lines.Any(l => l.Contains("Changing money isn't allowed in this world.")), $"{b0} -> {G.Money(pc)}; {string.Join(" | ", lines.Take(3).ToArray())}");
+        }
+
+        private IEnumerator CCm12OldHost(ModPlayer me)
+        {
+            yield return MenuRows(me);
+            Check("CM-48 client: with a host toolkit before 0.4.9 the Cheats page has no \"Add money\"", _rows.Count > 0 && !_rows.Any(t => t.StartsWith("Add money")), string.Join(" | ", _rows));
+            var pc = G.Pc(me); int b0 = G.Money(pc); int l0 = _log.Count;
+            Cmd("money +1000");
+            yield return Wait(1f);
+            Check("CM-48 client: `money +1000` says the host's toolkit is too old and the balance is unchanged",
+                G.Money(pc) == b0 && Since(l0).Any(l => l.Contains("too old for console cheats")), $"{b0} -> {G.Money(pc)}; {string.Join(" | ", Since(l0).Take(3).ToArray())}");
+        }
+
+        // ---- CM-49 the money command under the host's rules ----
+
+        /// <summary>Types a money command and checks that it is refused with <paramref name="reason"/> and the balance stays.</summary>
+        private IEnumerator MoneyRefused(ModPlayer me, string line, string reason)
+        {
+            int? b0 = me.Money; int l0 = _log.Count;
+            Cmd(line);
+            yield return Wait(1f);
+            Check($"CM-49 client: `{line}` is refused (\"{reason}\") and the balance is unchanged",
+                me.Money == b0 && Since(l0).Any(l => l.Contains(reason)), $"{b0} -> {me.Money}; {string.Join(" | ", Since(l0).Take(3).ToArray())}");
+        }
+
+        private static ModPermissionState MoneyCan(ModPlayer me, bool take) =>
+            ModPermissions.Can(me, take ? "moddingtoolkit.money.take" : "moddingtoolkit.money").State;
+
+        private IEnumerator CCm49Infinite(ModPlayer me, string bits)
+        {
+            yield return Until(() => Cm.Bits() == bits && MoneyCan(me, true) == ModPermissionState.No, 10f);
+            yield return MoneyRefused(me, "money -100", "Infinite money is on in this world, so money can't go down.");
+        }
+
+        private IEnumerator CCm49Off(ModPlayer me, string bits)
+        {
+            yield return Until(() => Cm.Bits() == bits && MoneyCan(me, false) == ModPermissionState.No, 10f);
+            yield return MoneyRefused(me, "money +100", "Changing money isn't allowed in this world.");
+        }
+
+        private IEnumerator CCm49On(ModPlayer me, string bits)
+        {
+            yield return Until(() => Cm.Bits() == bits && MoneyCan(me, false) == ModPermissionState.Yes && MoneyCan(me, true) == ModPermissionState.Yes, 10f);
+            int b0 = me.Money ?? -1;
+            Cmd("money -100");
+            yield return Wait(1f);
+            Check("CM-49 client: with both rules back, `money -100` takes 100", b0 >= 0 && me.Money == Math.Max(0, b0 - 100), $"{b0} -> {me.Money}");
+        }
+
+        // ---- CM-50 one side below 0.5.2 ----
+
+        private IEnumerator CCm50Rules(string[] a)
+        {
+            bool on = a.Length > 1 && a[1] == "1";
+            var o = new Outcome();
+            yield return Until(() => Cm.Activated == on && Cm.Bits() == a[0], 10f, o);
+            Check($"CM-50 client: Cheats Menu is {(on ? "on" : "off")} here, as on the host", o.Ok, $"activated {Cm.Activated}, on {Cm.Bits()}, host {a[0]}");
+        }
+
+        private IEnumerator CCm50OldMoney(ModPlayer me)
+        {
+            var pc = G.Pc(me); int b0 = G.Money(pc);
+            Cmd("money 100");
+            yield return Wait(1f);
+            Check("CM-50 client: this Cheats Menu's own `money 100` adds 100", G.Money(pc) == b0 + 100, $"{b0} -> {G.Money(pc)}");
+        }
+
+        private IEnumerator CCm50Take(ModPlayer me, string cheats)
+        {
+            bool on = cheats == "on";
+            yield return Until(() => MoneyCan(me, true) == (on ? ModPermissionState.Yes : ModPermissionState.No), 10f);
+            int b0 = me.Money ?? -1; int l0 = _log.Count;
+            Cmd("money -1");
+            yield return Wait(1f);
+            if (on) Check("CM-50 client: after the host's `cheats on`, `money -1` takes 1", b0 >= 0 && me.Money == Math.Max(0, b0 - 1), $"{b0} -> {me.Money}");
+            else Check("CM-50 client: after the host's `cheats off`, `money -1` is refused and the balance is unchanged",
+                me.Money == b0 && Since(l0).Any(l => l.Contains("Cheats are off")), $"{b0} -> {me.Money}; {string.Join(" | ", Since(l0).Take(3).ToArray())}");
         }
 
         // ---- CM-13 split-screen ----
@@ -827,8 +910,9 @@ namespace CheatsNetTest
             yield return Wait(1f);
             Check($"{id} client: `tp` says the cheat rules haven't arrived", Since(l0).Any(l => l.Contains("This world's cheat rules haven't arrived")), string.Join(" | ", Since(l0).Take(3).ToArray()));
             var pc = G.Pc(me); int b0 = G.Money(pc);
-            Cmd("money 1000");
+            Cmd("money +1000");
             yield return Wait(1f);
+            Check($"{id} client: `money +1000` says the host has no toolkit", Since(l0).Any(l => l.Contains("This host doesn't have ModdingToolkit, so cheats are off.")), string.Join(" | ", Since(l0).Take(3).ToArray()));
             Check($"{id} client: no money was added and nothing was marked", G.Money(pc) == b0 && !Since(l0).Any(l => l.Contains("Client mark")), $"{b0} -> {G.Money(pc)}");
             Check($"{id} client: no errors from the mod's own code", !Since(l0).Any(l => IsError(l) && l.Contains("heats")), string.Join(" | ", ErrorsSince(l0).Take(2).ToArray()));
         }
