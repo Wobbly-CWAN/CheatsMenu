@@ -68,6 +68,12 @@ namespace CheatsNetTest
         private static void OpenCheatsEntry(ModPlayer player) => ModdingToolkit.Testing.KitProbe.OpenEntry(player, "Cheats");
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static bool PressRow(ModPlayer player, string label) => ModdingToolkit.Testing.KitProbe.Press(player, label);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        private static List<string> AllLabels(ModPlayer player) => ModdingToolkit.Testing.KitProbe.Labels(player);
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
         private static List<string> KitRows(ModPlayer player) =>
             ModdingToolkit.Testing.KitProbe.Rows(player).Where(r => r.Kind != "back").Select(r => r.Label).ToList();
 
@@ -471,6 +477,17 @@ namespace CheatsNetTest
             if (BeforeConsoleCheats(hostToolkit)) { yield return CCm12OldHost(me); yield break; }
             var pc = G.Pc(me);
             int b0 = G.Money(pc); int s0 = Cm.Shown.Count; int l0 = _log.Count;
+            ModMenu.Open(me);
+            yield return Until(() => ModMenu.IsOpen(me), 8f);
+            yield return Wait(1f);
+            OpenCheatsEntry(me);
+            yield return null; yield return null; yield return null;
+            bool sub = PressRow(me, "Add money");
+            yield return null; yield return null; yield return null;
+            var labels = AllLabels(me);
+            Check("CM-12 client: the Add money page says this machine's own world will be marked", sub && labels.Any(t => t.StartsWith("Your own world")), $"pressed {sub}; {string.Join(" | ", labels.ToArray())}");
+            ModMenu.Close(me);
+            yield return Until(() => !ModMenu.IsOpen(me), 4f);
             string msg = Cm.Give(me, 1000);
             Check("CM-12 client: Give(1000) says \"Added 1,000.\"", msg == "Added 1,000.", msg);
             Cm.NoticeShow(me, msg);

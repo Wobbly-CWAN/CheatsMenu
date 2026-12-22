@@ -35,6 +35,7 @@ namespace CheatsMenu
             menu.AddSubMenu("Add money", Icons.Here(Icons.Money, Icons.SpaceMoney), page =>
             {
                 page.Info("Adds to your own balance. It stays after cheats are off.");
+                if (Net.IsOnlineClient && Achievements.Available) page.Info($"Your own world{ShopUnlocks.SlotText()} will be marked as cheated the first time: no achievements there. It's backed up first.");
                 foreach (int amount in Amounts)
                 {
                     int a = amount;
