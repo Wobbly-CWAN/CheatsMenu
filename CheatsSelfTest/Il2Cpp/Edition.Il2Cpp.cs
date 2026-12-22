@@ -20,6 +20,16 @@ namespace CheatsSelfTest
 
         internal static void OnPreSave(Action a) => SaveGameManager.onPreSave += DelegateSupport.ConvertDelegate<Il2CppSystem.Action>(a);
 
+        /// <summary>Hooks Unity's log (where the console's replies go); returns what <see cref="UnhookUnityLog"/> takes.</summary>
+        internal static object HookUnityLog(Action<string> line)
+        {
+            var cb = DelegateSupport.ConvertDelegate<Application.LogCallback>(new Action<string, string, LogType>((msg, stack, type) => line(msg)));
+            Application.add_logMessageReceived(cb);
+            return cb;
+        }
+
+        internal static void UnhookUnityLog(object token) => Application.remove_logMessageReceived((Application.LogCallback)token);
+
         /// <summary>A game component seen as its real type (Game Pass wraps it as the declared type, so it needs the interop's Cast).</summary>
         internal static T Cast<T>(Component c) where T : Component => c.Cast<T>();
 

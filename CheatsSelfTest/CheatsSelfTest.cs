@@ -106,6 +106,17 @@ namespace CheatsSelfTest
             try { DebugLogConsole.ExecuteCommand(line); }
             catch (Exception e) { L.LogError("[selftest] command '" + line + "' threw " + e); }
         }
+        /// <summary>Runs a console command and returns what it printed.</summary>
+        private static string CmdText(string line)
+        {
+            var lines = new List<string>();
+            var grab = Edition.HookUnityLog(m => lines.Add(m));
+            try { Cmd(line); }
+            finally { Edition.UnhookUnityLog(grab); }
+            var all = string.Join("\n", lines.ToArray());
+            Info("  printed: " + all.Replace("\n", " / "));
+            return all;
+        }
         private static void Rule(string name, bool on) => Cmd($"config cwan.cheatsmenu Rules.{name} {(on ? "on" : "off")}");
         private static void RulesAllOff() { foreach (var r in RuleNames) Rule(r, false); }
 
@@ -178,6 +189,7 @@ namespace CheatsSelfTest
             Check("activation: turning it on sticks", _wc.Activation.Value && _wc.IsActivated);
             Check("achievements: off in this world once cheats are on", Achievements.Available && Achievements.OffInThisWorld
                   && (offBefore || Achievements.OffReason.IndexOf("cheats", StringComparison.OrdinalIgnoreCase) >= 0), $"available {Achievements.Available}, off before {offBefore}, reason '{Achievements.OffReason}'");
+            yield return Guard("cheats switch", SwitchCheck(), 60f);
             yield return Guard("infinite money", Money(emp), 120f);
             yield return Guard("add money", AddMoneyCheck(emp), 60f);
             yield return Guard("no knockout", Knockout(), 120f);
@@ -190,6 +202,7 @@ namespace CheatsSelfTest
             yield return Guard("travel button", TravelButtonCheck(), 60f);
             yield return Guard("menu", MenuCheck(), 120f);
             yield return Guard("menu icons", IconChecks(), 120f);
+            yield return Guard("world page", WorldPageCheck(), 60f);
 
             // ---- restore ----
             RulesAllOff();
@@ -762,6 +775,70 @@ namespace CheatsSelfTest
             catch (Exception e) { Info("counter shot failed: " + e.Message); }
         }
 
+        // ---- the toolkit's cheats switch ----
+
+        /// <summary>"Cheats on in this world" and the toolkit's switch are one: each way of writing it, and the carry-over at a world load.</summary>
+        private IEnumerator SwitchCheck()
+        {
+            _wc.Activation.Value = true;
+            yield return Settle();
+            Check("switch: turning the mod's setting on turns cheats on", ModCheats.On && _wc.IsActivated, $"On {ModCheats.On}, IsActivated {_wc.IsActivated}");
+            Cmd("cheats off"); yield return Settle();
+            Check("switch: `cheats off` turns the mod's setting off", !_wc.Activation.Value && !_wc.IsActivated && !ModCheats.On,
+                $"setting {_wc.Activation.Value}, IsActivated {_wc.IsActivated}, On {ModCheats.On}");
+            Cmd("cheats on"); yield return Settle();
+            Check("switch: `cheats on` (the world is marked) turns the mod's setting on", _wc.Activation.Value && ModCheats.On,
+                $"setting {_wc.Activation.Value}, On {ModCheats.On}");
+
+            // Carry-over: the mod's setting on, the toolkit's switch off, as in a world from before the switch.
+            var log = new LogCapture();
+            BepInEx.Logging.Logger.Listeners.Add(log);
+            _wc.Activation.Value = true;
+            KitProbe.CheatsSetRaw(false);
+            Check("switch: (setup) the raw write leaves the mod's setting on", !ModCheats.On && _wc.Activation.Value);
+            KitProbe.CheatsCarryOverNow();
+            yield return Frames(2);
+            BepInEx.Logging.Logger.Listeners.Remove(log);
+            Check("switch: a world with the mod's setting on gets cheats on (carry-over)", ModCheats.On, $"On {ModCheats.On}");
+            Check("switch: the log says it was carried over", log.Lines.Any(l => l.Contains("carried over")));
+        }
+
+        // ---- the world settings page (pause > Mods > This world) ----
+
+        private IEnumerator WorldPageCheck()
+        {
+            var pc = Pc();
+            var pm = UnitySingleton<UIPauseMenuCanvas>.Instance;
+            var w = UnityEngine.Object.FindObjectsOfType<UICanvas>(true).FirstOrDefault(c => c && c.name == "Mods window (ModdingToolkit)");
+            if (!pc || !pm || !w) { Check("page: the pause menu and the Mods window exist", false); yield break; }
+            pm.TogglePauseMenu(pc);
+            yield return WaitFor(() => pm.IsShowing(), 3f);
+            yield return Frames(4);
+            var mods = pm.GetComponentsInChildren<Button>(false).FirstOrDefault(b =>
+            {
+                var t = b.GetComponentInChildren<TMP_Text>(true);
+                return t && string.Equals(t.text.Trim(), "Mods", StringComparison.OrdinalIgnoreCase);
+            });
+            if (mods) mods.onClick.Invoke();
+            yield return WaitFor(() => w.gameObject.activeSelf, 3f);
+            yield return Frames(3);
+            var entry = w.GetComponentsInChildren<Button>(false).FirstOrDefault(b => b.name == "Mod: Cheats Menu");
+            if (entry) entry.onClick.Invoke();
+            yield return Frames(3);
+            var rows = w.GetComponentsInChildren<UIOptionsMenuSettingBase>(false).Select(r => r.name).ToList();
+            var headers = w.GetComponentsInChildren<TMP_Text>(false).Where(t => t.name.StartsWith("Header: ")).Select(t => t.name.Substring(8)).ToList();
+            Check("page: the first row is \"Cheats on in this world\"", rows.FirstOrDefault() == "Row: Cheats on in this world", string.Join(" | ", rows));
+            Check("page: the allow rules are under \"Allowed for players\"", headers.Contains("Allowed for players"), string.Join(" | ", headers));
+            Check("page: there is an \"Allow changing money\" row", rows.Contains("Row: Allow changing money"), string.Join(" | ", rows));
+            yield return Shot("cheats-world-page");
+            var discard = w.GetComponentsInChildren<Button>(false).FirstOrDefault(b => b.name == "Discard Button");
+            if (discard) discard.onClick.Invoke();
+            yield return WaitFor(() => !w.gameObject.activeSelf, 3f);
+            yield return Frames(3);
+            if (pm.IsShowingPauseMenu()) pm.TogglePauseMenu(pc);
+            yield return Frames(3);
+        }
+
         // ---- add money ----
 
         private IEnumerator AddMoneyCheck(PlayerControllerEmployment emp)
@@ -771,15 +848,48 @@ namespace CheatsSelfTest
             Rule("AddMoney", true);
             yield return Settle();
             int b = emp.GetLocalMoney();
-            if (b > int.MaxValue - 1000) { Skip("add money: money 1000 adds 1000", $"the balance is already {b}"); yield break; }
-            Cmd("money 1000"); yield return null; yield return null;
+            if (b > int.MaxValue - 1000) { Skip("add money: money +1000 adds 1000", $"the balance is already {b}"); yield break; }
+            var help = CmdText("help money").Split('\n').FirstOrDefault(l => l.StartsWith("  money ")) ?? "";
+            Check("add money: the money command is the toolkit's", help.TrimEnd().EndsWith("[ModdingToolkit]"), help);
+            Cmd("money +1000"); yield return null; yield return null;
             int after = emp.GetLocalMoney();
-            Check("add money: with the rule on, money 1000 adds 1000 to the balance", after == b + 1000, $"{b} -> {after}");
+            Check("add money: with the rule on, money +1000 adds 1000 to the balance", after == b + 1000, $"{b} -> {after}");
             Rule("AddMoney", false);
             yield return Settle();
-            Cmd("money 1000"); yield return null; yield return null;
+            var refused = CmdText("money +1000"); yield return null; yield return null;
             int off = emp.GetLocalMoney();
-            Check("add money: with the rule off, money 1000 is refused", off == after, $"{after} -> {off}");
+            Check("add money: with the rule off, money +1000 is refused with the reason",
+                off == after && refused.Contains("Changing money isn't allowed in this world."), $"{after} -> {off}: {refused}");
+            Rule("AddMoney", true);
+            yield return Settle();
+
+            var player = Net.LocalPlayers.FirstOrDefault();
+            if (player == null) { Check("add money: a local player exists", false); yield break; }
+            // ModPlayer.Money reads the real balance; GetLocalMoney shows Infinite money's floor.
+            Rule("InfiniteMoney", true);
+            yield return Settle();
+            int? held = player.Money;
+            var take = CmdText("money -100"); yield return null; yield return null;
+            Check("add money: with InfiniteMoney on, money -100 is refused with the reason and the balance is unchanged",
+                player.Money == held && take.Contains("Infinite money is on in this world, so money can't go down."), $"{held} -> {player.Money}: {take}");
+            Rule("InfiniteMoney", false);
+            yield return Settle();
+
+            // The menu's Add money.
+            int m0 = emp.GetLocalMoney();
+            ModMenu.Open(player);
+            yield return WaitFor(() => ModMenu.IsOpen(player), 8f);
+            yield return new WaitForSecondsRealtime(1f);
+            KitProbe.OpenEntry(player, "Cheats");
+            yield return Frames(3);
+            bool sub = KitProbe.Press(player, "Add money");
+            Check("add money: with cheats on, the Cheats page has \"Add money\"", sub, string.Join(" | ", KitProbe.Labels(player)));
+            yield return Frames(3);
+            bool pressed = sub && KitProbe.Press(player, "+100");
+            yield return Frames(3);
+            Check("add money: the menu's +100 adds 100", pressed && emp.GetLocalMoney() == m0 + 100, $"pressed {pressed}, {m0} -> {emp.GetLocalMoney()}");
+            ModMenu.Close(player);
+            yield return WaitFor(() => !ModMenu.IsOpen(player), 4f);
         }
 
         // ---- infinite money ----

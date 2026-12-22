@@ -17,6 +17,16 @@ namespace CheatsSelfTest
 
         internal static void OnPreSave(Action a) => SaveGameManager.onPreSave += a;
 
+        /// <summary>Hooks Unity's log (where the console's replies go); returns what <see cref="UnhookUnityLog"/> takes.</summary>
+        internal static object HookUnityLog(Action<string> line)
+        {
+            Application.LogCallback cb = (msg, stack, type) => line(msg);
+            Application.logMessageReceived += cb;
+            return cb;
+        }
+
+        internal static void UnhookUnityLog(object token) => Application.logMessageReceived -= (Application.LogCallback)token;
+
         /// <summary>A game component seen as its real type (Game Pass wraps it as the declared type, so it needs the interop's Cast).</summary>
         internal static T Cast<T>(Component c) where T : Component => (T)c;
 
