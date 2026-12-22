@@ -58,7 +58,9 @@ namespace CheatsMenu
             try
             {
                 ModMoneyResult result = null;
-                player.AddMoney(Plugin.Instance, amount, r => result = r);
+                Money.ShowReal = true;
+                try { player.AddMoney(Plugin.Instance, amount, r => result = r); }
+                finally { Money.ShowReal = false; }
                 switch (result?.Status)
                 {
                     case ModMoneyStatus.Done:

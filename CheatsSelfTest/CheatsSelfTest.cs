@@ -273,6 +273,34 @@ namespace CheatsSelfTest
             Info("space: Space menu rows: " + string.Join(" | ", rows));
             Check("space: in Space the menu offers \"Back to the island\" and no time or weather", rows.Any(t => t.StartsWith("Back to the island")) && !rows.Any(t => t.StartsWith("Time of day")) && !rows.Any(t => t.StartsWith("Weather")), string.Join(" | ", rows));
 
+            // The menu's Add money under Infinite money: the toolkit must read Space's real balance, not the floor.
+            Rule("AddMoney", true);
+            Rule("InfiniteMoney", true);
+            yield return Settle();
+            var player = Net.LocalPlayers.FirstOrDefault();
+            if (player == null) Check("space: with Infinite money on, Add money +100 says it added 100", false, "no local player");
+            else
+            {
+                var log = new LogCapture();
+                BepInEx.Logging.Logger.Listeners.Add(log);
+                ModMenu.Open(player);
+                yield return WaitFor(() => ModMenu.IsOpen(player), 8f);
+                yield return new WaitForSecondsRealtime(1f);
+                KitProbe.OpenEntry(player, "Cheats");
+                yield return Frames(3);
+                bool sub = KitProbe.Press(player, "Add money");
+                yield return Frames(3);
+                bool pressed = sub && KitProbe.Press(player, "+100");
+                yield return Frames(3);
+                ModMenu.Close(player);
+                yield return WaitFor(() => !ModMenu.IsOpen(player), 4f);
+                BepInEx.Logging.Logger.Listeners.Remove(log);
+                var added = log.Since(0).Where(l => l.Contains("Added ")).ToList();
+                Check("space: with Infinite money on, Add money +100 says it added 100", added.Any(l => l.Contains("Added 100 to ")), $"pressed {pressed}; {string.Join(" | ", added)}");
+            }
+            Rule("InfiniteMoney", false);
+            yield return Settle();
+
             // Teleport a few metres along the station floor (refused everywhere in Space before 0.1.3).
             var start = Feet();
             var target = start + new Vector3(6f, 0f, 6f);

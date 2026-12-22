@@ -18,6 +18,10 @@ namespace CheatsMenu
         private static bool loggedSkip, loggedFloor;
         private static bool warned;   // per session: the notice
 
+        /// <summary>True only around Cheats Menu's own ModPlayer.AddMoney call (AddMoney.Give): GetLocalMoney returns the real
+        /// balance, so the toolkit's before/after reads in Space aren't the floor. Main thread only; the toolkit's change is synchronous.</summary>
+        internal static bool ShowReal;
+
         internal static void Init(Harmony harmony)
         {
             var emp = typeof(PlayerControllerEmployment);
@@ -80,7 +84,7 @@ namespace CheatsMenu
         {
             try
             {
-                if (__result >= Floor || !Rules.On(Rule.InfiniteMoney)) return;
+                if (ShowReal || __result >= Floor || !Rules.On(Rule.InfiniteMoney)) return;
                 var pc = ControllerOf(__instance);
                 if (pc != null && pc.IsLocal()) __result = Floor;
             }
