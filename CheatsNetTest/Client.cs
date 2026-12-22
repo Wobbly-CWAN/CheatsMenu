@@ -557,7 +557,7 @@ namespace CheatsNetTest
             int b0 = me.Money ?? -1;
             Cmd("money -100");
             yield return Wait(1f);
-            Check("CM-49 client: with both rules back, `money -100` takes 100", b0 >= 0 && me.Money == Math.Max(0, b0 - 100), $"{b0} -> {me.Money}");
+            Check("CM-49 client: with Allow changing money on and Infinite money off, `money -100` takes 100", b0 >= 0 && me.Money == Math.Max(0, b0 - 100), $"{b0} -> {me.Money}");
         }
 
         // ---- CM-50 one side below 0.5.2 ----

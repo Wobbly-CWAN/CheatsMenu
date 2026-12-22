@@ -5,7 +5,7 @@
 Needs ModdingToolkit 0.4.9.
 - "Cheats on in this world" is now the toolkit's cheats switch: `cheats on` and `cheats off` in the console do the same. Worlds where it was on stay on.
 - The `money` command is now the toolkit's: `money 500` sets your money, `money +500` adds, `money -500` takes away. **Allow changing money** (before: Allow adding money) and **Infinite money** are its rules: with the first off, money can't be changed; with Infinite money on, it can't go down.
-- **Add money** on a joined world now marks your own world as cheated, like the other cheats that change your save.
+- **Add money** on a joined world needs ModdingToolkit 0.4.9 on the host too (with an older host toolkit the button is hidden and `money` says the host's toolkit is too old). It now switches achievements off for good in your own world (backed up first), like unlocking shop items and free purchases; the Add money page says so first.
 - With Cheats Menu 0.5.1 on another PC, that PC keeps its old `money` command, which adds.
 - On the host, the sandbox requests (spawn, noclip, speed, jump, clear) are now checked through the toolkit's RPC guard (`ModRpc`) instead of patches on the game's handlers; they work the same.
 - Also builds for PC Game Pass (BepInEx 6, IL2CPP), from the same source. Not released for Game Pass yet. There, changing the weather and the vehicle spawn protection are off for now: the game's calls for them take optional numbers that the IL2CPP bridge can't pass yet.

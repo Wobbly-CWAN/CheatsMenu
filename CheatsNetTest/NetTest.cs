@@ -2,7 +2,8 @@
 // The plan is scratch/toolkit-work/net-test-plan.md (section 3, case ids CM-xx; PRE-n for the run preamble).
 //
 // One DLL for every pairing (A to G). It reaches the mod by name (Cm.cs), so it runs beside Cheats Menu 0.5.0, beside 0.4.0 and
-// with no Cheats Menu at all, and it is compiled against toolkit 0.4.4, so a 0.4.4 machine can run either side:
+// with no Cheats Menu at all. It is compiled against toolkit 0.4.9; the 0.4.9 types are only used in client steps, so an old host
+// (pairing G) runs its side only if its kit loads there (not checked):
 //   host   HostBeforeJoin sets the late-join state; HostCases picks its list from who is on the other side (HostMode) and drives
 //          the client with Step/StepFor; each case asserts what the plan puts on the host and has the client assert its part
 //   client ClientStep answers by case name; ClientCases is the client alone (pairing E, a host without the toolkit)
