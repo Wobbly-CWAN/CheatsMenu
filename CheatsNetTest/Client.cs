@@ -906,7 +906,7 @@ namespace CheatsNetTest
             yield return Wait(2f);
             Check("CM-40 client: the world values are the defaults and loaded here", Cm.Loaded && !Cm.Activated && Cm.Bits().All(c => c == '0'), $"loaded {Cm.Loaded}, activated {Cm.Activated}, on {Cm.Bits()}");
             yield return MenuRows(me);
-            Check("CM-40 client: the menu says \"For everyone: no rules on\"", _rows.Any(t => t == "For everyone: no rules on"), string.Join(" | ", _rows));
+            Check("CM-40 client: the Mods menu doesn't list Cheats (the host hasn't got it) and says \"No mods are on in this world\"", _rows.Contains("No mods are on in this world"), string.Join(" | ", _rows));
             int s0 = Cm.Shown.Count; int l0 = _log.Count;
             Cm.RequestCoords(me, NearSpots[0]);
             yield return Wait(2f);
@@ -928,7 +928,7 @@ namespace CheatsNetTest
             if (!Cm.Present) { Skip($"{id} client: the mod's checks", "Cheats Menu isn't installed on this machine"); yield break; }
             Check($"{id} client: the world's rules aren't loaded and cheats are off", !Cm.Loaded && !Cm.Activated && Cm.Bits().All(c => c == '0'), $"loaded {Cm.Loaded}, on {Cm.Bits()}");
             yield return MenuRows(me);
-            Check($"{id} client: the menu says \"This world's rules aren't loaded yet.\"", _rows.Any(t => t == "This world's rules aren't loaded yet."), string.Join(" | ", _rows));
+            Check($"{id} client: the Mods menu doesn't list Cheats (it's off in this world) and says \"No mods are on in this world\"", _rows.Contains("No mods are on in this world"), string.Join(" | ", _rows));
             int l0 = _log.Count; int s0 = Cm.Shown.Count;
             Cmd("tp 100 0 100");
             yield return Wait(1f);
