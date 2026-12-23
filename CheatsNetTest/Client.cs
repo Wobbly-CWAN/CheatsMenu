@@ -467,7 +467,14 @@ namespace CheatsNetTest
             // The plan: infinite money marks the client's own world, with a backup first, and tells the player once.
             var marks = Since(_l0).Where(l => l.Contains("Client mark:") && l.Contains("is marked as cheated")).ToList();
             Check("CM-11 client: the purchase marked this client's own world as cheated (one \"Client mark\" line)", marks.Count == 1, $"{marks.Count} line(s): {string.Join(" | ", marks.ToArray())}");
-            Check("CM-11 client: the own world was backed up before it was marked", Since(_l0).Any(l => l.Contains("backed up this machine's own world before marking it")), string.Join(" | ", Since(_l0).Where(l => l.Contains("[achievements]") || l.Contains("achievements")).Take(3).ToArray()));
+            // The toolkit backs a world up on its first mark only (AchievementsMine.MarkOnDisk). The prep's top-up through Add
+            // money, or an earlier case, may have made that mark, so look at the whole run.
+            var run = Since(0);
+            int backup = run.FindIndex(l => l.Contains("backed up this machine's own world before marking it") || l.Contains("was backed up since the game's last save"));
+            int first = run.FindIndex(l => l.Contains("achievements are off for good in this machine's own world"));
+            if (first < 0) Skip("CM-11 client: the own world was backed up before its first mark", "no first mark in this run: the world was marked before it started");
+            else Check("CM-11 client: the own world was backed up before its first mark (whole run)", backup >= 0 && backup < first,
+                $"backup at line {backup}, first mark at line {first}: " + string.Join(" | ", run.Where(l => l.Contains("[achievements]") && l.Contains("own world")).Take(3).ToArray()));
             int free = Cm.Shown.Count(n => n.Text.StartsWith("Buying for free marks your own world"));
             Check("CM-11 client: \"Buying for free marks your own world ...\" was shown once (in the whole run)", free == 1, $"{free} time(s)");
         }
