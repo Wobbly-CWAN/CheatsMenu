@@ -184,6 +184,15 @@ namespace CheatsSelfTest
             // Another mod's mark from before (Game Pass keeps a world's mod settings between runs): Cheats adds none then.
             bool offBefore = Achievements.Available && Achievements.OffInThisWorld && Achievements.OffReason.IndexOf("cheats", StringComparison.OrdinalIgnoreCase) < 0;
             yield return Guard("activation off", ActivationOff(emp), 120f);
+            // The run's world may carry an earlier run's mark (realcopy-1 slot 5 does). Clear it in memory so the first-time warning
+            // shows; turning the switch on below marks it again (CheatsSwitch.SetOn), and the runner puts the copy's saves back.
+            var mark = KitProbe.AchievementsMark();
+            if (Achievements.Available && !string.IsNullOrEmpty(mark.Value))
+            {
+                Info($"switch: clearing this world's earlier achievements mark for the warn-once check: '{mark.Value}'");
+                mark.Value = "";
+                yield return Settle();
+            }
             string ask0 = KitProbe.ActivationConfirmText(_wc);
             if (!Achievements.Available || Achievements.OffInThisWorld)
                 Skip("switch: the Mods window warns once in a world that still earns achievements", "the world is marked already, or achievements can't be blocked");
@@ -366,9 +375,15 @@ namespace CheatsSelfTest
         private IEnumerator TravelAndWait(string tag, LoadScene to)
         {
             var gi = UnitySingleton<GameInstance>.Instance;
-            Cmd("travel");
             var wp = new W();
-            yield return Until(() => PromptButtons().Count > 0, 10f, wp);
+            float tr = Time.realtimeSinceStartup;
+            while (true)
+            {
+                Cmd("travel");
+                yield return Until(() => PromptButtons().Count > 0, 10f, wp);
+                if (wp.ok || Time.realtimeSinceStartup - tr >= 120f) break;
+                yield return Wait(5f);
+            }
             var buttons = PromptButtons();
             Check($"space: `travel` ({tag}) shows the game's own Yes/No prompt", buttons.Count >= 2, $"{buttons.Count} buttons");
             if (buttons.Count == 0) yield break;
