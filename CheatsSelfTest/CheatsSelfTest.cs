@@ -212,6 +212,7 @@ namespace CheatsSelfTest
             yield return Guard("time", TimeCheck(), 60f);
             yield return Guard("weather", WeatherCheck(weathers), 60f);
             yield return Guard("spawn", SpawnCheck(), 90f);
+            yield return Guard("big spawns", BigSpawnCheck(), 420f);
             yield return Guard("teleport", TeleportCheck(), 120f);
             yield return Guard("travel button", TravelButtonCheck(), 60f);
             yield return Guard("menu", MenuCheck(), 120f);
@@ -1260,6 +1261,131 @@ namespace CheatsSelfTest
             Rule("ClearSpawned", false);
             Rule("Spawning", false);
             yield return Settle();
+        }
+
+        /// <summary>The boats and the longest vehicles, spawned facing four ways on the flat and uphill on a slope: clear of the player, not in the ground.</summary>
+        private IEnumerator BigSpawnCheck()
+        {
+            if (GamePass) { Skip("big spawns: boats and long vehicles land clear of the player", "the spawn hook is off on Game Pass, so the game's own placement stays"); yield break; }
+            yield return EnsureAlive("big spawns", _home);
+            var sm = UnityEngine.Object.FindObjectOfType<SandboxManager>();
+            var entries = Type.GetType("CheatsMenu.SpawnCatalog, CheatsMenu")?.GetMethod("Entries", NonPublicStatic)?.Invoke(null, null) as IList;
+            var keys = new List<string>();
+            if (entries != null)
+                foreach (var e in entries)
+                {
+                    const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
+                    var t = e.GetType();
+                    string k = t.GetField("Key", F)?.GetValue(e) as string, g = t.GetField("Group", F)?.GetValue(e) as string;
+                    if (string.IsNullOrEmpty(k) || !string.Equals(g, "Vehicles", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (new[] { "boat", "yacht", "ferry", "ship", "bus", "harvester" }.Any(k.Contains) && !keys.Contains(k)) keys.Add(k);
+                }
+            Info("big spawns: " + string.Join(", ", keys));
+            Check("big spawns: the catalog has boats", sm && keys.Any(k => k.Contains("boat")), $"{keys.Count} picked");
+            if (!sm || keys.Count == 0) yield break;
+            // The longest first, whatever this game version has of them.
+            string[] first = { "yacht", "transportboat", "tugboat", "fishingboat", "motorboat", "bus" };
+            keys = keys.OrderBy(k => { int i = Array.IndexOf(first, k); return i < 0 ? first.Length : i; }).Take(6).ToList();
+
+            Rule("Spawning", true); Rule("ClearSpawned", true);
+            yield return Settle();
+            var spots = new List<KeyValuePair<Vector3, Quaternion>>();
+            for (int i = 0; i < 4; i++) spots.Add(new KeyValuePair<Vector3, Quaternion>(_home, Quaternion.Euler(0f, i * 90f, 0f)));
+            if (Slope(_home, out var foot, out var uphill)) spots.Add(new KeyValuePair<Vector3, Quaternion>(foot, uphill));
+            else Info("big spawns: no open slope within 150 m of home, so the uphill case isn't checked");
+
+            int done = 0; var bad = new List<string>();
+            foreach (var spot in spots)
+                foreach (var key in keys)
+                {
+                    Cmd("clearspawned");
+                    yield return Until(() => SpawnedCount(sm) == 0, 8f, new W());
+                    if (!Ch()) yield return EnsureAlive("big spawns", _home);
+                    Ch().SetPlayerPositionAndRotation(spot.Key, spot.Value);
+                    if (Out()) Ch().GetRagdollController().Wakeup();
+                    yield return Until(() => !Out(), 5f, new W());
+                    yield return Wait(0.7f);
+                    bool outBefore = Out();
+                    string at = $"{key} facing {spot.Value.eulerAngles.y:0} at {V(spot.Key)}";
+                    Cmd("spawn " + key);
+                    var w = new W();
+                    yield return Until(() => SpawnedCount(sm) > 0, 15f, w);
+                    var v = w.ok ? UnityEngine.Object.FindObjectsOfType<PlayerVehicle>().OrderBy(x => Flat(x.transform.position, Feet())).FirstOrDefault(x => sm.spawnedObjects.Contains(x)) : null;
+                    if (!v) { bad.Add(at + ": not spawned"); continue; }
+                    float near = Nearest(v, Feet());
+                    var start = v.transform.position;
+                    // It may tip or roll: how near it ever comes, and whether the player is knocked out (traffic can do that too).
+                    float closest = near, outAt = -1f, t0 = Time.realtimeSinceStartup;
+                    while (v && Ch() && Time.realtimeSinceStartup - t0 < 4f)
+                    {
+                        float n = Nearest(v, Feet());
+                        if (n < closest) closest = n;
+                        if (!outBefore && outAt < 0f && Out())
+                        {
+                            outAt = Time.realtimeSinceStartup - t0;
+                            var by = UnityEngine.Object.FindObjectsOfType<PlayerVehicle>().OrderBy(x => Nearest(x, Feet())).FirstOrDefault();
+                            Info($"big spawns: {at}: knocked out after {outAt:0.0} s, the spawned one {n:0.0} m away; nearest vehicle {(by ? by.name : "none")} at {(by ? Nearest(by, Feet()) : -1f):0.0} m");
+                            if (n < 2f || by == v) bad.Add($"{at}: it knocked the player out");
+                        }
+                        yield return null;
+                    }
+                    if (!v) { bad.Add($"{at}: gone after 4 s"); continue; }
+                    float ground = float.NegativeInfinity;
+                    var ter = Terrain.activeTerrains.FirstOrDefault(x => x && x.terrainData.bounds.Contains(new Vector3(v.transform.position.x - x.transform.position.x, x.terrainData.bounds.center.y, v.transform.position.z - x.transform.position.z)));
+                    if (ter) ground = ter.SampleHeight(v.transform.position) + ter.transform.position.y;
+                    float top = v.GetComponentsInChildren<Collider>().Where(c => c.enabled && !c.isTrigger).Select(c => c.bounds.max.y).DefaultIfEmpty(float.NegativeInfinity).Max();
+                    var m = Mv();
+                    Info($"big spawns: {at}: {near:0.0} m from the player (closest {closest:0.0}), dropped {start.y - v.transform.position.y:0.0} m, top {top - ground:0.0} m over the terrain");
+                    if (near < 1.5f) bad.Add($"{at}: {near:0.0} m from the player");
+                    if (top < ground + 0.3f) bad.Add($"{at}: under the ground");
+                    if (!Ch() || !m) bad.Add($"{at}: the player died");
+                    done++;
+                    if (key == keys[0]) yield return Shot("big-spawn-" + spots.IndexOf(spot));
+                }
+            Check("big spawns: boats and long vehicles land clear of the player and above the ground", done > 0 && bad.Count == 0, $"{done} of {spots.Count * keys.Count} measured; {string.Join("; ", bad)}");
+            Cmd("clearspawned");
+            yield return Until(() => SpawnedCount(sm) == 0, 10f, new W());
+            Rule("ClearSpawned", false); Rule("Spawning", false);
+            yield return Settle();
+            yield return EnsureAlive("big spawns", _home);
+            if (Out()) Ch().GetRagdollController().Wakeup();
+            yield return Until(() => !Out(), 5f, new W());
+            yield return Wait(1f);
+        }
+
+        private static bool Out() { var c = Ch(); var r = c ? c.GetRagdollController() : null; return r && r.IsKnockedout(); }
+
+        private static float Nearest(PlayerVehicle v, Vector3 feet)
+        {
+            float best = float.PositiveInfinity;
+            foreach (var c in v.GetComponentsInChildren<Collider>())
+            {
+                if (!c.enabled || c.isTrigger) continue;
+                bool exact = !(c is MeshCollider mc) || mc.convex;
+                var p = exact && !(c is WheelCollider) ? c.ClosestPoint(feet + Vector3.up) : c.bounds.ClosestPoint(feet + Vector3.up);
+                best = Mathf.Min(best, Vector3.Distance(p, feet + Vector3.up));
+            }
+            return best;
+        }
+
+        /// <summary>An open terrain slope (about 20 to 35 degrees) near a point, and the way up it.</summary>
+        private static bool Slope(Vector3 near, out Vector3 foot, out Quaternion uphill)
+        {
+            foot = near; uphill = Quaternion.identity;
+            for (float r = 20f; r <= 150f; r += 10f)
+                for (int k = 0; k < 16; k++)
+                {
+                    float a = k * Mathf.PI / 8f;
+                    var from = new Vector3(near.x + Mathf.Cos(a) * r, near.y + 120f, near.z + Mathf.Sin(a) * r);
+                    if (!Physics.Raycast(from, Vector3.down, out var h, 240f, ~0, QueryTriggerInteraction.Collide)) continue;
+                    if (!(h.collider is TerrainCollider) || h.normal.y > 0.94f || h.normal.y < 0.82f) continue;
+                    var up = -Vector3.ProjectOnPlane(h.normal, Vector3.up).normalized;
+                    // Still climbing 8 m on, so a vehicle at the old height would start inside the hill.
+                    if (!Physics.Raycast(h.point + up * 8f + Vector3.up * 60f, Vector3.down, out var h2, 120f, ~0, QueryTriggerInteraction.Collide) || !(h2.collider is TerrainCollider) || h2.point.y < h.point.y + 2.5f) continue;
+                    foot = h.point + Vector3.up * 0.2f; uphill = Quaternion.LookRotation(up);
+                    return true;
+                }
+            return false;
         }
 
         // ---- teleport ----

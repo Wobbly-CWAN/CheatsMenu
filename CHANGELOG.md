@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1 (2026-12-28)
+
+- Fixed: big things (boats, trucks, ships) no longer spawn on top of you or inside a slope. They now appear in the nearest spot with enough room, ahead of you when possible, just above the ground or the water. If there's no room nearby, a message says so and they appear where the game puts them. On the host's PC only, so players who join get it too. Not on Game Pass yet.
+
 ## 0.6.0 (2026-12-23)
 
 Needs ModdingToolkit 0.4.9.

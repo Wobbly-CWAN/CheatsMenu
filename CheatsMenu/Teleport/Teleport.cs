@@ -391,7 +391,7 @@ namespace CheatsMenu
             return false;
         }
 
-        private static bool WaterAt(float x, float z, float minAbove, out float surfaceY, out bool deep)
+        internal static bool WaterAt(float x, float z, float minAbove, out float surfaceY, out bool deep)
         {
             surfaceY = float.NegativeInfinity; deep = false;
             bool found = false;

@@ -14,10 +14,13 @@ namespace CheatsMenu
     /// <c>NetworkPrefab.SpawnNetworkPrefab</c> synchronously, so for a request the gate let through, a prefix there wraps
     /// it. While a wrapped callback runs, <c>VanishAndDestroy</c> keeps vehicles that are in use: occupied, personal, or
     /// spawned by a delivery job. If one was kept, the new vehicle is removed instead (it would sit inside the kept one
-    /// and could fling it), and the requester is told. Other vanishes, and every arcade spawn, are untouched.
+    /// and could fling it), and the requester is told. Otherwise <see cref="SpawnPlacement"/> moves a big one to a free spot.
+    /// Other vanishes, and every arcade spawn, are untouched.
     /// </summary>
     internal static class SpawnProtection
     {
+        private const float WaitHeight = 60f;   // m above the game's spot, until the callback
+
         private static int depth;   // > 0 while a wrapped spawn callback runs
         private static int kept;    // vehicles kept during the innermost one
 
@@ -46,22 +49,33 @@ namespace CheatsMenu
         }
 
         // Runs for every network spawn on the host: one static check unless it's a spawn this mod let through.
-        private static void SpawnPrefix(ref SpawnDone onComplete)
+        // The game instantiates it at once but calls back a frame or so later, and physics runs in between: a long boat 6 m
+        // ahead would already be inside the player and knock them out. So it starts high above, and goes back for the callback.
+        private static void SpawnPrefix(ref SpawnDone onComplete, ref Vector3? position)
         {
             if (!SandboxGate.SpawnOpened) return;
+            var at = position;
+            if (at.HasValue) position = at.Value + Vector3.up * WaitHeight;
             var inner = onComplete;
             var requester = SandboxGate.Requester;
-            onComplete = Edition.Wrap(x => RunGuarded(inner, x, requester));
+            onComplete = Edition.Wrap(x => RunGuarded(inner, x, requester, at));
         }
 
-        private static void RunGuarded(SpawnDone inner, HawkNetworkBehaviour spawned, PlayerController requester)
+        private static void RunGuarded(SpawnDone inner, HawkNetworkBehaviour spawned, PlayerController requester, Vector3? at)
         {
+            if (spawned && at.HasValue) SpawnPlacement.Move(spawned.transform, at.Value, spawned.transform.rotation);
             int outer = kept, mine;
             kept = 0;
             depth++;
             try { inner?.Invoke(spawned); }
             finally { depth--; mine = kept; kept = outer; }
-            if (mine > 0) RemoveNew(spawned, requester);
+            if (mine > 0) { RemoveNew(spawned, requester); return; }
+            try
+            {
+                if (!SpawnPlacement.Place(spawned, requester))
+                    Notice.Send(SandboxState.PlayerOf(requester), "Spawn: there isn't enough room here, so it may land on something.");
+            }
+            catch (Exception e) { SandboxGate.Once("placement", "Sandbox: couldn't find a free spot for a spawn, so it stays at the game's own: " + e); }
         }
 
         private static void RemoveNew(HawkNetworkBehaviour spawned, PlayerController requester)
