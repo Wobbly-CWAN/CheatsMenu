@@ -51,6 +51,12 @@ namespace CheatsMenu
         /// <summary>Steam: every game method has a body of its own, so any can be patched.</summary>
         internal static void NeedBody(System.Reflection.MethodBase target) { }
 
+        /// <summary>Whether this game has the call <see cref="SetWeather"/> makes.</summary>
+        internal static bool CanSetWeather => true;
+
+        /// <summary>Host: switches to the weather at <paramref name="index"/> of the WeatherSystem's list.</summary>
+        internal static void SetWeather(WeatherSystem w, int index) => w.ServerSetWeatherByIndex(index, true);
+
         /// <summary>Why a game call that takes a Nullable argument can't be made on this edition, or null when it can.</summary>
         internal static readonly string NoNullableArgs = null;
     }

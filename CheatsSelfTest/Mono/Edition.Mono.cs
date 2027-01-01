@@ -32,6 +32,12 @@ namespace CheatsSelfTest
 
         internal static Component AddComponent(GameObject go, Type t) => go.AddComponent(t);
 
+        /// <summary>Where <paramref name="cur"/> is in the weather list, or -1.</summary>
+        internal static int IndexOf(WeatherData[] all, WeatherData cur) => Array.IndexOf(all, cur);
+
+        /// <summary>The game's own weather call, as the mod makes it; the test puts the weather back with it.</summary>
+        internal static void SetWeather(WeatherSystem w, int index) => w.ServerSetWeatherByIndex(index, true);
+
         /// <summary>The owner a FishingAwaitingCatchable keeps (any object; only compared, never called).</summary>
         internal static object Owner(object self) => self;
 

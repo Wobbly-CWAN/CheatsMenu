@@ -84,6 +84,15 @@ namespace CheatsMenu
                 throw new NotSupportedException($"{m.DeclaringType?.Name}.{m.Name} has an empty body on Game Pass, which IL2CPP shares with other methods: it can't be patched");
         }
 
+        // The game's call has a trailing float? (the expiry override). ModInterop leaves it at its default.
+        private static readonly System.Reflection.MethodInfo SetWeatherMethod = ModInterop.Method(typeof(WeatherSystem), "ServerSetWeatherByIndex", typeof(int), typeof(bool));
+
+        /// <summary>Whether this game has the call <see cref="SetWeather"/> makes.</summary>
+        internal static bool CanSetWeather => SetWeatherMethod != null;
+
+        /// <summary>Host: switches to the weather at <paramref name="index"/> of the WeatherSystem's list.</summary>
+        internal static void SetWeather(WeatherSystem w, int index) => ModInterop.Call(SetWeatherMethod, w, index, true);
+
         /// <summary>
         /// Why a game call that takes a Nullable argument can't be made on this edition, or null when it can. Il2CppInterop
         /// passes a Nullable as a pointer to its boxed value, and a null or boxed-T one reaches the game as garbage (#240);

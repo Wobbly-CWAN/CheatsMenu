@@ -35,6 +35,14 @@ namespace CheatsSelfTest
 
         internal static Component AddComponent(GameObject go, Type t) => go.AddComponent(Il2CppType.From(t));
 
+        /// <summary>Where <paramref name="cur"/> is in the weather list, or -1 (compared by pointer: each read makes a new wrapper).</summary>
+        internal static int IndexOf(WeatherData[] all, WeatherData cur) => cur == null ? -1 : Array.FindIndex(all, w => w != null && w.Pointer == cur.Pointer);
+
+        private static readonly System.Reflection.MethodInfo SetWeatherMethod = ModdingToolkit.ModInterop.Method(typeof(WeatherSystem), "ServerSetWeatherByIndex", typeof(int), typeof(bool));
+
+        /// <summary>The game's own weather call, as the mod makes it; the test puts the weather back with it.</summary>
+        internal static void SetWeather(WeatherSystem w, int index) => ModdingToolkit.ModInterop.Call(SetWeatherMethod, w, index, true);
+
         /// <summary>The owner a FishingAwaitingCatchable keeps: it has to be a game object here.</summary>
         internal static Il2CppSystem.Object Owner(object self) => new Il2CppSystem.Object();
 

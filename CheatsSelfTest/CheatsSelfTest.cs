@@ -1181,17 +1181,10 @@ namespace CheatsSelfTest
 
         private IEnumerator WeatherCheck(WeatherData[] all)
         {
-            if (GamePass)
-            {
-                // The game's weather call takes a float? (Il2CppInterop #240: Nullable arguments can't be passed yet), so the mod
-                // marks the rule unavailable there and the test can't put the weather back either.
-                Skip("weather: `weather <n>` changes the weather", "Game Pass: Il2CppInterop can't pass the Nullable argument of ServerSetWeatherByIndex (#240)");
-                yield break;
-            }
             if (!UnitySingleton<WeatherSystem>.InstanceExists || all == null) { Check("weather: WeatherSystem exists", false); yield break; }
             var ws = UnitySingleton<WeatherSystem>.Instance;
             var orig = ws.GetCurrentWeatherData();
-            int origIdx = Array.IndexOf(all, orig);
+            int origIdx = Edition.IndexOf(all, orig);
             int want = 1;
             if (want == origIdx || want >= all.Length || all[want] == null || all[want].data == null) want = Enumerable.Range(0, all.Length).FirstOrDefault(i => i != origIdx && all[i] != null && all[i].data != null);
             Rule("Weather", true);
@@ -1199,12 +1192,15 @@ namespace CheatsSelfTest
             if (want == 1) Cmd("weather 1"); else Cmd("weather " + want);
             yield return Wait(1.5f);
             var cur = ws.GetCurrentWeatherData();
-            int curIdx = Array.IndexOf(all, cur);
+            int curIdx = Edition.IndexOf(all, cur);
             Check($"weather: `weather {want}` changes the weather index", curIdx == want && curIdx != origIdx, $"{origIdx} -> {curIdx} (asked {want}{(want == 1 ? "" : ", 1 was the current one")})");
             Rule("Weather", false);
             yield return Settle();
-            if (origIdx >= 0) { ws.ServerSetWeatherByIndex(origIdx, true); yield return Wait(1f); }
-            Info($"weather: restored to {origIdx}, now {Array.IndexOf(all, ws.GetCurrentWeatherData())}");
+            if (origIdx < 0) { Check("weather: the weather before the test is one of the list", false); yield break; }
+            Edition.SetWeather(ws, origIdx);
+            yield return Wait(1f);
+            int back = Edition.IndexOf(all, ws.GetCurrentWeatherData());
+            Check("weather: the weather is put back", back == origIdx, $"now {back}, was {origIdx}");
         }
 
         // ---- spawning (the host's SandboxManager, through the mod's catalog and the gated vanilla RPC) ----
@@ -1578,8 +1574,6 @@ namespace CheatsSelfTest
             // Weather lists two or more weathers wherever its row shows; the unlock page can be all text when everything's owned.
             foreach (var sub in new[] { "Weather", "Unlock shop items" })
             {
-                // Game Pass: weather is unavailable (#240, the Nullable argument), so its row isn't there.
-                if (sub == "Weather" && GamePass) { Check("icons: Game Pass: no \"Weather\" row (weather is unavailable there)", !KitProbe.Labels(player).Contains("Weather"), string.Join(" | ", KitProbe.Labels(player))); continue; }
                 if (!KitProbe.Press(player, sub)) { Check($"icons: the Cheats page opens \"{sub}\"", false, string.Join(" | ", KitProbe.Labels(player))); continue; }
                 yield return Frames(3);
                 yield return new WaitForSecondsRealtime(0.5f);

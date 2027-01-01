@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.2 (unreleased)
+
+- Changing the weather now works on PC Game Pass: the Weather page in the menu and the `weather` command. Steam works as before.
+
 ## 0.6.1 (2026-12-28)
 
 - Fixed: big things (boats, trucks, ships) no longer spawn on top of you or inside a slope. They now appear in the nearest spot with enough room, ahead of you when possible, just above the ground or the water. If there's no room nearby, a message says so and they appear where the game puts them. On the host's PC only, so players who join get it too. Not on Game Pass yet.
@@ -12,7 +16,7 @@ Needs ModdingToolkit 0.4.9.
 - **Add money** on a joined world needs ModdingToolkit 0.4.9 on the host too (with an older host toolkit the button is hidden and `money` says the host's toolkit is too old). It now switches achievements off for good in your own world (backed up first), like unlocking shop items and free purchases; the Add money page says so first.
 - With Cheats Menu 0.5.1 on another PC, that PC keeps its old `money` command, which adds.
 - On the host, the sandbox requests (spawn, noclip, speed, jump, clear) are now checked through the toolkit's RPC guard (`ModRpc`) instead of patches on the game's handlers; they work the same.
-- Also builds for PC Game Pass (BepInEx 6, IL2CPP), from the same source. Not in the CWAN catalog for Game Pass yet. There, changing the weather and the vehicle spawn protection are off for now: the game's calls for them take optional numbers that the IL2CPP bridge can't pass yet.
+- Also builds for PC Game Pass (BepInEx 6, IL2CPP), from the same source. Not in the CWAN catalog for Game Pass yet. There, the vehicle spawn protection is off for now, and so was changing the weather before 0.6.2.
 
 ## 0.5.1
 

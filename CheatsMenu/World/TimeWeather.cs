@@ -25,8 +25,7 @@ namespace CheatsMenu
             // Nothing to patch: only public game calls. Fail early if the types are gone.
             if (typeof(DayNightCycle).GetMethod("SetTimeOfDay") == null) throw new MissingMethodException("DayNightCycle.SetTimeOfDay");
             if (typeof(WeatherSystem).GetMethod("ServerSetWeatherByIndex") == null) throw new MissingMethodException("WeatherSystem.ServerSetWeatherByIndex");
-            // The weather call takes a float? (the expiry override), which can't be passed on Game Pass yet: weather is off there.
-            if (Edition.NoNullableArgs != null) Rules.MarkUnavailable(Rule.Weather, "not available on Game Pass yet");
+            if (!Edition.CanSetWeather) Rules.MarkUnavailable(Rule.Weather, "not available on this game version");
             Channel.On(MsgTime, OnTime);
             Channel.On(MsgWeather, OnWeather);
             ModConsole.Add(Plugin.Instance, "time", "time <hour 0-24>: set the time of day (an earlier time starts the next day)", TimeCommand);
@@ -158,12 +157,12 @@ namespace CheatsMenu
             int index = r.ReadInt32();
             if (!Net.IsAuthority || !Channel.Owns(from, player)) return;
             if (!Rules.On(Rule.Weather)) { Notice.Send(player, "Changing the weather isn't allowed in this world."); return; }
-            if (Edition.NoNullableArgs != null) { Notice.Send(player, "Changing the weather isn't available on Game Pass yet."); return; }
+            if (!Edition.CanSetWeather) { Notice.Send(player, "Changing the weather isn't available on this game version."); return; }
             try
             {
                 var names = WeatherNames();
                 if (index < 0 || index >= names.Count) { Notice.Send(player, "There is no such weather."); return; }
-                UnitySingleton<WeatherSystem>.Instance.ServerSetWeatherByIndex(index, true);
+                Edition.SetWeather(UnitySingleton<WeatherSystem>.Instance, index);
                 Notice.Send(player, "The weather is now " + names[index] + ".");
             }
             catch (Exception e) { LogOnce(e); Notice.Send(player, "That didn't work."); }
