@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.2 (unreleased)
+## 0.6.2 (2027-01-02)
 
 - Changing the weather now works on PC Game Pass: the Weather page in the menu and the `weather` command. Steam works as before.
 
